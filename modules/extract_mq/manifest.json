@@ -2,13 +2,33 @@
   "id": "extract_mq",
   "name": "Извлечение M и Q",
   "layer": "base",
-  "input_types": ["s_params"],
-  "output_types": ["coupling_matrix", "s_params", "trust_report"],
+  "input_types": [
+    "s_params"
+  ],
+  "output_types": [
+    "coupling_matrix",
+    "s_params",
+    "trust_report"
+  ],
   "config_schema": {
-    "method": {"type": "string", "default": "cnn"},
-    "checkpoint": {"type": "string"},
-    "bounds": {"type": "array"},
-    "method_options": {"type": "object"}
+    "method": {
+      "type": "string",
+      "default": "cnn"
+    },
+    "checkpoint": {
+      "type": "string"
+    },
+    "bounds": {
+      "type": "array"
+    },
+    "method_options": {
+      "type": "object"
+    },
+    "stability": {
+      "type": "object"
+    }
   },
-  "adaptation": ["local_refine"]
+  "adaptation": [
+    "local_refine"
+  ]
 }

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from apps.service.inference import InferenceService
-from docs.case02_reference import POSITIONS
+from docs.case02_reference import POSITIONS, matrix_group_errors
 
 
 def _check(kind, status='unknown', value=None, threshold=None, reason='', **details):
@@ -95,7 +95,46 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
         checks[2] = _check('reconstruction', 'unknown' if limit is None else
                            ('pass' if recon <= limit else 'fail'), recon, limit,
                            'Комплексный RMSE для S11, S21 и S22; порог требует калибровки')
-        checks[3] = _check('stability', reason='Уровень возмущений и пороги устойчивости не откалиброваны')
+        stability = config.get('stability')
+        if stability is not None:
+            noise_level = float(stability['noise_level'])
+            perturbations = stability['perturbations']
+            seed = stability['seed']
+            if (not np.isfinite(noise_level) or noise_level < 0 or
+                    not isinstance(perturbations, int) or isinstance(perturbations, bool) or perturbations < 1 or
+                    not isinstance(seed, int) or isinstance(seed, bool) or seed < 0):
+                raise ValueError('Некорректные параметры проверки устойчивости')
+            limits = passport.get('thresholds', {}).get('stability') or {}
+            limit_m, limit_q = limits.get('max_group_mae_m'), limits.get('max_relative_change_q')
+            for threshold in (limit_m, limit_q):
+                if threshold is not None and (not np.isfinite(threshold) or threshold < 0):
+                    raise ValueError('Некорректный порог устойчивости в паспорте')
+            rng = np.random.default_rng(seed)
+            m_errors, q_errors = [], []
+            stability_error = None
+            for _ in range(perturbations):
+                noise = noise_level * (rng.standard_normal(s.shape) + 1j * rng.standard_normal(s.shape)) / np.sqrt(2)
+                changed = service.infer_arrays(f, s + noise, method=result['method']['name'])
+                if changed['status'] != 'ok':
+                    stability_error = changed['error']
+                    break
+                changed_output = changed['result']
+                m_errors.append(max(matrix_group_errors(output['M'], changed_output['M']).values()))
+                q_errors.append(abs(changed_output['Q'] - output['Q']) / output['Q'])
+            if stability_error is not None:
+                checks[3] = _check('stability', reason='Ошибка расчёта на возмущённом входе',
+                                   error=stability_error, completed=len(m_errors))
+            else:
+                m_error, q_error = max(m_errors), max(q_errors)
+                failed = ((limit_m is not None and m_error > limit_m) or
+                          (limit_q is not None and q_error > limit_q))
+                status = 'fail' if failed else 'unknown' if limit_m is None or limit_q is None else 'pass'
+                checks[3] = _check('stability', status, m_error, limit_m,
+                                   'Максимальная групповая MAE M после согласования знаков и относительное изменение Q',
+                                   max_relative_change_q=q_error, threshold_q=limit_q,
+                                   noise_level=noise_level, perturbations=perturbations, seed=seed)
+        else:
+            checks[3] = _check('stability', reason='Параметры возмущений не заданы')
         statuses = [item['status'] for item in checks]
         if statuses[0] == 'fail' or statuses[2] == 'fail':
             trust, reason = 'red', 'Не пройдена проверка применимости или восстановления'
