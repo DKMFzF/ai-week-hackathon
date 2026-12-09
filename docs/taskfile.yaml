@@ -28,6 +28,7 @@ statuses:
   local_result: Результат есть в локальных артефактах.
   partial: Часть задачи уже есть, остаётся выполнить критерий приёмки.
   todo: Реализация или результат в репозитории пока не найдены.
+  done: Критерии задачи выполнены; результат доступен в указанной ветке.
 
 stages:
   1: Контракты, подготовка данных и правила совета.
@@ -38,6 +39,8 @@ start_first: [ARCH-01, ARCH-03, ML-01, ML-02, AG-01]
 scheduling: >
   Внутри этапа задачи начинаются по готовности depends_on.
   Между этапами можно работать параллельно, как только закрыты зависимости.
+  Выбор релизной модели и оценка holdout выполняются после улучшений и сравнения кандидатов.
+  Указанные ветки ещё не объединены в main; локальные отчёты и веса в Git не хранятся.
 
 research_notes: >
   Планы исследований не являются результатами экспериментов. В обзоре Кирилла описан
@@ -139,6 +142,7 @@ sections:
         stage: 1
         priority: P0
         status: partial
+        progress: "ml/em-split-audit: проверены точные совпадения геометрий; независимость близких вариантов не доказана."
         depends_on: [BASE-01, BASE-02]
         acceptance: >
           Сохранены манифесты и идентификаторы synthetic train/val/test и непересекающихся EM-dev/EM-holdout.
@@ -151,6 +155,7 @@ sections:
         stage: 1
         priority: P0
         status: partial
+        progress: "ml/grid-audit и ml/training-grid-validation: сетка проверена на части train и val, полный аудит и EM остаются."
         depends_on: [BASE-01, BASE-02]
         acceptance: >
           На примерах обоих наборов подтверждены единицы Гц/ГГц, порядок S11/S21/S12/S22 и интерполяция комплексных
@@ -161,7 +166,8 @@ sections:
         title: "Добавить оценку текущей CNN на EM-dev"
         stage: 2
         priority: P0
-        status: partial
+        status: done
+        progress: "main: evaluate_em и локальный отчёт em-dev.json, 4826 файлов без сбоев."
         depends_on: [ML-01, ML-02, BASE-03]
         acceptance: >
           Отдельная команда или режим оценки обрабатывает EM без чтения меток. Отчёт содержит комплексный R² по
@@ -172,6 +178,7 @@ sections:
         stage: 2
         priority: P0
         status: partial
+        progress: "main: docs/case02_baseline.md, веса и отчёты локальны; воспроизводимость требует завершения."
         depends_on: [ML-01, ML-02, BASE-03]
         acceptance: >
           К отчёту привязаны веса, версия кода, размер выборок, seed, нормализация и сетка. Текущий синтетический
@@ -181,7 +188,8 @@ sections:
         title: "Оценить CNN с локальным численным уточнением"
         stage: 2
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/trf-comparison и ml/trf-em-evaluation: есть раннее сравнение, выборки малы, границы экспериментальные."
         depends_on: [ML-03, ML-04, ML-20, ML-21]
         acceptance: >
           Если базовая CNN не проходит согласованные критерии, сравниваются CNN и CNN с уточнением на одинаковых
@@ -192,7 +200,8 @@ sections:
         title: "Измерить устойчивость извлечения M и Q"
         stage: 3
         priority: P0
-        status: todo
+        status: partial
+        progress: "ml/stability-profile и ml/noise-sensitivity: предварительные измерения, реалистичный шум и пороги не согласованы."
         depends_on: [ARCH-04, ML-04]
         acceptance: >
           Выполнено исследование чувствительности при нескольких явно заданных уровнях шума и без шума;
@@ -215,6 +224,7 @@ sections:
         stage: 4
         priority: P0
         status: partial
+        progress: "main: синтетический test ранее оценён, EM-holdout не использован; финальная оценка после выбора модели."
         depends_on: [ML-07]
         acceptance: >
           Отчёт по одной версии весов содержит четыре групповых MAE M после согласования знаков и MAPE Q на
@@ -226,6 +236,7 @@ sections:
         stage: 4
         priority: P0
         status: partial
+        progress: "ml/inference-benchmark и ml/training-provenance: замеры отдельных запусков, полный отчёт ещё нужен."
         depends_on: [ML-07]
         acceptance: >
           Отдельно измерены подготовка данных и обучение, а также обработка одного образца с предобработкой,
@@ -237,6 +248,7 @@ sections:
         stage: 4
         priority: P0
         status: partial
+        progress: "ml/em-error-analysis: крайние EM-примеры исследованы; синтетика и анализ причин остаются."
         depends_on: [ML-08]
         acceptance: >
           Подготовлены исходные и восстановленные графики S11, S21 и S22 с причиной расхождения. Для синтетики
@@ -246,7 +258,8 @@ sections:
         title: Сохранить распределение ошибок на validation и EM-dev
         stage: 2
         priority: P0
-        status: todo
+        status: done
+        progress: "ml/error-distributions: отчёты по каждой записи и перцентили для synthetic val и EM-dev."
         depends_on: [ML-03, ML-04]
         acceptance: >
           Для каждого примера сохранены RMSE комплексного отклика и ошибки по S11, S21, S22;
@@ -257,7 +270,8 @@ sections:
         title: Сравнить объём синтетического обучения
         stage: 2
         priority: P1
-        status: todo
+        status: done
+        progress: "ml/train-20k-experiment: сравнение 10k и 20k на одинаковых val и EM-dev, один seed."
         depends_on: [ML-04]
         acceptance: >
           На одинаковых val и EM-dev сравнить текущие 10 тысяч примеров с большим train-поднабором.
@@ -267,7 +281,8 @@ sections:
         title: Исследовать влияние неоднозначности знаков M при обучении
         stage: 2
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/sign-analysis: у первых 10000 train единый шаблон; обучение с альтернативной функцией потерь не сравнивалось."
         depends_on: [ML-04]
         acceptance: >
           Сравнить текущие метки с согласованным представлением или функцией потерь с учётом эквивалентных знаков.
@@ -308,7 +323,8 @@ sections:
         title: Сравнить локальное уточнение с CNN по равному бюджету
         stage: 3
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/trf-20k-comparison и ml/trf-em-evaluation: первые сравнения, полноценный равный бюджет и масштаб остаются."
         depends_on: [ML-05, ML-11]
         acceptance: >
           Сохранить решения и метрики до и после уточнения на одинаковых val и EM-dev. Учесть время,
@@ -329,7 +345,8 @@ sections:
         title: Зафиксировать воспроизводимость и стоимость обучения
         stage: 2
         priority: P0
-        status: todo
+        status: partial
+        progress: "ml/training-provenance и ml/train-seed-7: есть метаданные и повтор, seed и устройство менялись одновременно."
         depends_on: [ML-04]
         acceptance: >
           Сохранить версии библиотек, устройство, seed, конфигурацию, набор, длительность подготовки и обучения,
@@ -339,7 +356,8 @@ sections:
         title: Согласовать границы и масштаб 30 параметров
         stage: 2
         priority: P0
-        status: todo
+        status: partial
+        progress: "ml/parameter-range-analysis и ml/case-parameter-guidance: статистика и диапазоны генерации, физические границы не подтверждены."
         depends_on: [ML-01, ML-02]
         acceptance: >
           Опираясь на диапазоны генерации статьи и статистику train, определить экспериментальные границы
@@ -351,7 +369,8 @@ sections:
         title: Реализовать классический baseline ограниченного TRF
         stage: 2
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/trf-multistart: реализация и один пример, сравнение на выборках не закончено."
         depends_on: [ML-20]
         acceptance: >
           Для S11, S21 и S22 минимизируется вещественный вектор из Re и Im комплексной невязки на исходной сетке.
@@ -408,7 +427,8 @@ sections:
         title: Согласовать условия пилота с инженером СВЧ
         stage: 2
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/case-parameter-guidance: известны диапазоны генерации, уровень шума прибора и критерии не заданы."
         depends_on: [ML-02]
         acceptance: >
           Запросить у куратора точность прибора и уровень шума S, допустимое время и критерии качества;
