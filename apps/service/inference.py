@@ -137,6 +137,28 @@ class InferenceService:
             envelope['validation']['input'] = 'fail'
             envelope['error'] = {'code': 'invalid_input', 'message': str(exc)}
             return envelope
+        return self.infer_arrays(frequencies, s, method=method, input_sha256=hashlib.sha256(content).hexdigest())
+
+    def infer_arrays(self, frequencies, s, *, method='cnn', input_sha256=None):
+        """Инференс по уже прочитанным частотам и комплексным S."""
+        envelope = {'schema_version': '1.0', 'status': 'error',
+                    'method': {'name': method if isinstance(method, str) else None, 'version': None},
+                    'result': None, 'validation': _validation(),
+                    'provenance': None, 'diagnostics': None, 'error': None}
+        if not isinstance(method, str) or method not in self.methods:
+            envelope['error'] = {'code': 'unsupported_method', 'message': 'Неизвестный метод извлечения'}
+            return envelope
+        try:
+            frequencies = np.asarray(frequencies, dtype=float)
+            s = np.asarray(s, dtype=complex)
+            if (frequencies.ndim != 1 or len(frequencies) < 2 or s.shape != (len(frequencies), 2, 2)
+                    or not np.isfinite(frequencies).all() or np.any(frequencies <= 0)
+                    or np.any(np.diff(frequencies) <= 0) or not np.isfinite(s).all()):
+                raise ValueError('Нужны возрастающие частоты в Гц и конечные S двухпортового устройства')
+        except (ValueError, TypeError) as exc:
+            envelope['validation']['input'] = 'fail'
+            envelope['error'] = {'code': 'invalid_input', 'message': str(exc)}
+            return envelope
         envelope['validation']['input'] = 'pass'
         try:
             uses_model = method in ('cnn', 'cnn_trf', 'cnn_local')
@@ -164,7 +186,7 @@ class InferenceService:
             envelope.update({'status': 'ok', 'result': result,
                              'validation': _validation('pass', 'pass', error,
                                                        'pass' if uses_model else 'unknown'),
-                             'provenance': {'input_sha256': hashlib.sha256(content).hexdigest(),
+                             'provenance': {'input_sha256': input_sha256,
                                             'model_sha256': model_hash, 'bounds_sha256': bounds_hash},
                              'diagnostics': {'duration_seconds': time.perf_counter() - start,
                                              'method': diagnostics,

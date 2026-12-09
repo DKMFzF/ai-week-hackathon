@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "status": "draft",
+  "topology": {"id": "case02_12", "n_resonators": 12, "cross": [[2, 11], [3, 10], [4, 9], [5, 8]]},
+  "f0_hz": 12730000000,
+  "bw_hz": 41000000,
+  "band_hz": [12627912000, 12832914000],
+  "input_sources": ["synthetic", "cst"],
+  "param_ranges": null,
+  "thresholds": {"reconstruction_complex_rmse": null, "stability": null},
+  "calibration": null,
+  "metrics": null,
+  "notes": "Черновик: полоса по материалам кейса; диапазоны, пороги и применимость весов требуют подтверждения. Не является паспортом принятой модели."
+}

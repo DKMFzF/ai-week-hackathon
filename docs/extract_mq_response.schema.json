@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ответ плагина extract_mq",
+  "type": "object",
+  "required": ["schema_version", "status", "method", "coupling_matrix", "s_params", "checks", "trust", "metrics", "provenance", "diagnostics", "error"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "status": {"enum": ["ok", "error"]},
+    "method": {"type": ["object", "null"], "properties": {"name": {"type": ["string", "null"]}, "version": {"type": ["string", "null"]}}, "required": ["name", "version"]},
+    "coupling_matrix": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["M", "Q"], "properties": {"M": {"type": "array", "minItems": 14, "maxItems": 14, "items": {"type": "array", "minItems": 14, "maxItems": 14, "items": {"type": "number"}}}, "Q": {"type": "number", "exclusiveMinimum": 0}}}]},
+    "s_params": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["f_hz", "observed", "reconstructed"], "properties": {"f_hz": {"type": "array", "minItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}}, "observed": {"$ref": "#/$defs/complex_s"}, "reconstructed": {"$ref": "#/$defs/complex_s"}}}]},
+    "checks": {"type": "array", "minItems": 4, "maxItems": 4, "prefixItems": [{"allOf": [{"$ref": "#/$defs/check"}, {"properties": {"kind": {"const": "conditions"}}}]}, {"allOf": [{"$ref": "#/$defs/check"}, {"properties": {"kind": {"const": "ranges"}}}]}, {"allOf": [{"$ref": "#/$defs/check"}, {"properties": {"kind": {"const": "reconstruction"}}}]}, {"allOf": [{"$ref": "#/$defs/check"}, {"properties": {"kind": {"const": "stability"}}}]}]},
+    "trust": {"type": "object", "required": ["status", "reason"], "properties": {"status": {"enum": ["green", "yellow", "red", "unknown"]}, "reason": {"type": "string"}}},
+    "metrics": {"type": ["object", "null"], "required": ["complex_rmse", "mag_mae", "time_ms"], "properties": {"complex_rmse": {"type": "number", "minimum": 0}, "mag_mae": {"type": "number", "minimum": 0}, "time_ms": {"type": "number", "minimum": 0}}},
+    "provenance": {"type": ["object", "null"]}, "diagnostics": {"type": ["object", "null"]},
+    "error": {"type": ["object", "null"], "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}}}
+  },
+  "oneOf": [{"properties": {"status": {"const": "ok"}, "coupling_matrix": {"type": "object"}, "s_params": {"type": "object"}, "error": {"type": "null"}}}, {"properties": {"status": {"const": "error"}, "coupling_matrix": {"type": "null"}, "s_params": {"type": "null"}, "error": {"type": "object"}}}],
+  "$defs": {
+    "check": {"type": "object", "required": ["kind", "status", "value", "threshold", "passed", "details"], "properties": {"kind": {"enum": ["conditions", "ranges", "reconstruction", "stability"]}, "status": {"enum": ["pass", "fail", "unknown"]}, "value": {"type": ["number", "null"]}, "threshold": {"type": ["number", "null"]}, "passed": {"type": ["boolean", "null"]}, "details": {"type": "object", "required": ["reason"]}}},
+    "complex_s": {"type": "object", "required": ["real", "imag"], "properties": {"real": {"$ref": "#/$defs/s_array"}, "imag": {"$ref": "#/$defs/s_array"}}},
+    "s_array": {"type": "array", "minItems": 2, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}}
+  }
+}
