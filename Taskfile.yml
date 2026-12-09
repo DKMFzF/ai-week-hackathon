@@ -52,6 +52,18 @@ tasks:
     cmds:
       - ./scripts/refresh-yc-token.sh
 
+  db-init:
+    desc: Создать таблицы платформы СВЧ в YDB (идемпотентно)
+    dir: apps/service/backend
+    cmds:
+      - uv run python -m app.db.init_tables
+
+  db-seed:
+    desc: Наполнить таблицы YDB мок-данными (идемпотентно)
+    dir: apps/service/backend
+    cmds:
+      - uv run python -m app.db.seed
+
   check-deps:
     desc: Проверить доступность Valkey и YDB через API
     cmds:

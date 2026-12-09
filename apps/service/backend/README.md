@@ -76,6 +76,44 @@ task valkey-down   # остановить контейнер
 
 Чтобы вернуться к облачному кластеру, удалите `.env.local`.
 
+## Схема данных в YDB
+
+Структуры хранения описаны в `app/db/schema.py` — единый источник правды (таблицы,
+колонки, первичные ключи, вторичные индексы). Типизированные строки тех же таблиц —
+в `app/db/models.py`. Соответствие моделей и схемы проверяется тестом.
+
+```bash
+task db-init
+# или напрямую
+cd apps/service/backend && uv run python -m app.db.init_tables
+```
+
+Создание идемпотентно (`CREATE TABLE IF NOT EXISTS`), повторный запуск безопасен.
+Связи «один ко многим» опираются на глобальные вторичные индексы по колонкам-внешним
+ключам.
+
+Наполнить таблицы мок-данными (описаны в `app/db/mock_data.py`, пишутся через `UPSERT`):
+
+```bash
+task db-seed
+# или напрямую
+cd apps/service/backend && uv run python -m app.db.seed
+```
+
+| Таблица | Назначение | Ключ | Индексы |
+| --- | --- | --- | --- |
+| `object` | Объект (топология, номиналы, канал) | `id` | — |
+| `requirement` | Требование ТЗ | `id` | `object_id` |
+| `version` | Версия объекта | `id` | `object_id` |
+| `data_type` | Тип данных результата | `code` | — |
+| `module` | Модуль (base/addon) | `id` | — |
+| `model` | Модель | `id` | `module_id` |
+| `dataset` | Обучающий набор | `id` | `model_id` |
+| `run` | Запуск | `id` | `version_id`, `model_id` |
+| `result` | Результат запуска | `id` | `run_id` |
+| `check` | Проверка запуска | `id` | `run_id` |
+| `decision` | Решение по версии | `id` | `version_id` |
+
 ## Проверки
 
 ```bash
@@ -94,6 +132,11 @@ app/
   clients/         подключения к Valkey и YDB
   core/config.py   настройки через pydantic-settings
   core/errors.py   единый формат ошибок
+  db/schema.py     схема данных YDB: таблицы, ключи и индексы (DDL)
+  db/models.py     Pydantic-модели строк YDB
+  db/mock_data.py  мок-данные для наполнения таблиц
+  db/init_tables.py создание таблиц в YDB (task db-init)
+  db/seed.py       наполнение таблиц мок-данными (task db-seed)
   schemas/         Pydantic-схемы ответов
 tests/             pytest + httpx TestClient
 ```
