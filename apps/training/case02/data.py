@@ -1,6 +1,7 @@
 """Доступ к размеченным примерам; метки никогда не входят во вход сети."""
 
 import csv
+import json
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,10 @@ def target_from_file(path):
 class SyntheticDataset(Dataset):
     def __init__(self, root, split, limit=None):
         self.root = Path(root)
+        info = json.loads((self.root / 'dataset_info.json').read_text(encoding='utf-8'))
+        self.frequencies_hz = np.asarray(info['frequencies_hz'], dtype=np.float64)
+        if self.frequencies_hz.shape != (256,) or not np.isfinite(self.frequencies_hz).all():
+            raise ValueError('В dataset_info.json ожидается сетка из 256 конечных частот')
         with (self.root / f'manifest_{split}.csv').open(newline='', encoding='utf-8-sig') as file:
             rows = csv.DictReader(file)
             self.paths = []
@@ -35,8 +40,11 @@ class SyntheticDataset(Dataset):
     def __getitem__(self, index):
         path = self.root / self.paths[index]
         frequencies, s = read_s2p(path)
-        if len(frequencies) != 256:
-            raise ValueError(f'Ожидалось 256 частотных точек: {path}')
+        if (frequencies.shape != self.frequencies_hz.shape
+                or not np.allclose(frequencies, self.frequencies_hz, rtol=0, atol=1e-3)):
+            raise ValueError(f'Частотная сетка отличается от dataset_info.json: {path}')
+        if not np.isfinite(s).all():
+            raise ValueError(f'S-параметры содержат NaN или Inf: {path}')
         return channels_from_s(s), torch.tensor(target_from_file(path), dtype=torch.float32)
 
 
