@@ -80,3 +80,18 @@ python -m apps.training.case02.evaluate_em data/ds_filter_12order --manifest art
 ## Полезные ссылки
 
 - [Просмотр S-параметров](https://tersaeda.com/ru/tools/touchstone-viewer)
+
+## Экспорт CNN в ONNX
+
+Для экспорта и проверки нужны дополнительные пакеты `onnx` и `onnxruntime`.
+После обучения выполните:
+
+```bash
+python -m apps.training.case02.export_onnx --checkpoint artifacts/case02/cnn-full.pt --output artifacts/case02/cnn-full.onnx
+```
+
+Экспорт включает денормировку, построение симметричной M и преобразование log(Q)
+в Q; сравнивает результат ONNX Runtime с PyTorch. Рядом сохраняется JSON с частотной
+сеткой и порядком шести входных каналов. Интерполяция S на эту сетку и прямой
+расчёт восстановленных S выполняются вне ONNX. Оба файла и исходный checkpoint
+остаются в `artifacts/`, который не отслеживается Git.
