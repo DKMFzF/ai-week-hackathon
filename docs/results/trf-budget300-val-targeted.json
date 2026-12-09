@@ -1,0 +1,396 @@
+{
+  "source_report": "docs/results/compact-comparison-val100.json",
+  "source_report_sha256": "ca91cba1715aadb1bad5bd0964c34bd1a45668b800d67f94c1579a07857aa5fe",
+  "checkpoint_sha256": "7098bb98d1706ae173fbd20e119edcc9a442dbb4f12f7c25bc38b1467378bd55",
+  "ranges_sha256": "79faa18519cab01e392f07eca6ea3486ffe9302ec0fc4f4471f41aa45ce66299",
+  "manifest_sha256": "43668518c6b830650c153fbfd6a30bdf92452b50950e025fb77f5c1d0e944156",
+  "max_nfev": 300,
+  "samples": [
+    {
+      "path": "val/va_000028.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 4.477007167006377,
+      "response_rmse": 0.01173712803852415,
+      "m_group_mae": {
+        "diagonal": 0.37284131784805763,
+        "near": 0.0564915405180934,
+        "cross": 0.004981941969122816,
+        "ports": 0.00036917498833344276
+      },
+      "q_ape_percent": 1.1037729541395058,
+      "diagnostics": {
+        "duration_seconds": 4.438333791971672,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 5613
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000036.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 3.5784964580088854,
+      "response_rmse": 0.010114983342179673,
+      "m_group_mae": {
+        "diagonal": 0.5324775804315128,
+        "near": 0.06017581995727161,
+        "cross": 0.002777250305635459,
+        "ports": 0.0007429806776197978
+      },
+      "q_ape_percent": 0.44156026439879975,
+      "diagnostics": {
+        "duration_seconds": 3.5731903749983758,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 4373
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000043.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 4.59239704196807,
+      "response_rmse": 0.004531701402421368,
+      "m_group_mae": {
+        "diagonal": 0.04978143260188489,
+        "near": 0.02233301852340053,
+        "cross": 0.006129018879334114,
+        "ports": 0.00039395470878367256
+      },
+      "q_ape_percent": 0.738164356565896,
+      "diagnostics": {
+        "duration_seconds": 4.585367124993354,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 5799
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000060.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 2.5781265419791453,
+      "response_rmse": 0.009944722739254295,
+      "m_group_mae": {
+        "diagonal": 0.3253907898266705,
+        "near": 0.044954662213470255,
+        "cross": 0.009712271880470084,
+        "ports": 0.000646178729812763
+      },
+      "q_ape_percent": 0.3440818556312379,
+      "diagnostics": {
+        "duration_seconds": 2.5735701670055278,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 3226
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000066.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 3.230667750001885,
+      "response_rmse": 4.156105310468774e-05,
+      "m_group_mae": {
+        "diagonal": 0.0008290016245895825,
+        "near": 0.0004491889449262982,
+        "cross": 1.2816486722262016e-05,
+        "ports": 3.575698373281533e-06
+      },
+      "q_ape_percent": 0.003286968969249104,
+      "diagnostics": {
+        "duration_seconds": 3.2197440000018105,
+        "method": {
+          "optimizer_status": 1,
+          "forward_calls": 4075
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000067.s2p",
+      "selection": "prior_failure",
+      "status": "error",
+      "error": {
+        "code": "method_failed",
+        "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+      },
+      "seconds": 7.1254626250010915
+    },
+    {
+      "path": "val/va_000069.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 3.2509077499853447,
+      "response_rmse": 3.6735569381002694e-05,
+      "m_group_mae": {
+        "diagonal": 3.41438553251155e-05,
+        "near": 2.1347393075758653e-05,
+        "cross": 6.166236533254295e-06,
+        "ports": 3.2268222533993196e-06
+      },
+      "q_ape_percent": 0.0015682784768462836,
+      "diagnostics": {
+        "duration_seconds": 3.098522584012244,
+        "method": {
+          "optimizer_status": 1,
+          "forward_calls": 3847
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000071.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 2.5723992499988526,
+      "response_rmse": 3.3717614056812535e-05,
+      "m_group_mae": {
+        "diagonal": 2.7218611703209647e-05,
+        "near": 1.1159762735468703e-05,
+        "cross": 1.0347249233351365e-05,
+        "ports": 1.8353634417822562e-06
+      },
+      "q_ape_percent": 0.0018146413562075338,
+      "diagnostics": {
+        "duration_seconds": 2.563034292019438,
+        "method": {
+          "optimizer_status": 1,
+          "forward_calls": 3164
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000082.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 3.596303624974098,
+      "response_rmse": 0.02174081105874828,
+      "m_group_mae": {
+        "diagonal": 0.10292105106569294,
+        "near": 0.04976961021087425,
+        "cross": 0.0041585167851076995,
+        "ports": 0.0013152132080564982
+      },
+      "q_ape_percent": 5.5022224809135025,
+      "diagnostics": {
+        "duration_seconds": 3.5903866669978015,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 4590
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000094.s2p",
+      "selection": "prior_failure",
+      "status": "ok",
+      "error": null,
+      "seconds": 3.1987878340296447,
+      "response_rmse": 0.034411518638497264,
+      "m_group_mae": {
+        "diagonal": 0.09492545005907839,
+        "near": 0.06464134394870653,
+        "cross": 0.009289031532672609,
+        "ports": 0.0016645345886098228
+      },
+      "q_ape_percent": 4.453406042931168,
+      "diagnostics": {
+        "duration_seconds": 3.1944763750070706,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 4032
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000005.s2p",
+      "selection": "cross_degradation",
+      "status": "ok",
+      "error": null,
+      "seconds": 0.8082906670169905,
+      "response_rmse": 0.038182679709510614,
+      "m_group_mae": {
+        "diagonal": 0.34569951343897154,
+        "near": 0.033974546464168455,
+        "cross": 0.018100019582197993,
+        "ports": 0.0013057366855214747
+      },
+      "q_ape_percent": 5.7658790193921945,
+      "diagnostics": {
+        "duration_seconds": 0.79472991701914,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 994
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000012.s2p",
+      "selection": "cross_degradation",
+      "status": "ok",
+      "error": null,
+      "seconds": 1.0126422089524567,
+      "response_rmse": 0.11293494807347627,
+      "m_group_mae": {
+        "diagonal": 0.2356119396911633,
+        "near": 0.07686041744155515,
+        "cross": 0.017782797958352595,
+        "ports": 0.01040335615589627
+      },
+      "q_ape_percent": 26.508484473964522,
+      "diagnostics": {
+        "duration_seconds": 0.8417838329914957,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 1056
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000017.s2p",
+      "selection": "cross_degradation",
+      "status": "ok",
+      "error": null,
+      "seconds": 0.7122004160191864,
+      "response_rmse": 0.0535164764057247,
+      "m_group_mae": {
+        "diagonal": 0.30486554149159983,
+        "near": 0.03664330921450419,
+        "cross": 0.013499189089634451,
+        "ports": 0.0006510750010273458
+      },
+      "q_ape_percent": 9.446795368253042,
+      "diagnostics": {
+        "duration_seconds": 0.6185156250139698,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 777
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000096.s2p",
+      "selection": "cross_degradation",
+      "status": "ok",
+      "error": null,
+      "seconds": 0.5661427089944482,
+      "response_rmse": 0.02316521659761753,
+      "m_group_mae": {
+        "diagonal": 0.38841230580412045,
+        "near": 0.06645028404382336,
+        "cross": 0.014250769436440304,
+        "ports": 0.0005061627631237631
+      },
+      "q_ape_percent": 1.9568422680503261,
+      "diagnostics": {
+        "duration_seconds": 0.5613065829966217,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 715
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000042.s2p",
+      "selection": "cross_degradation",
+      "status": "ok",
+      "error": null,
+      "seconds": 0.5271523750270717,
+      "response_rmse": 0.03242891194174839,
+      "m_group_mae": {
+        "diagonal": 0.18383558410626055,
+        "near": 0.061974637923420686,
+        "cross": 0.013625282249995502,
+        "ports": 0.00045463424224712057
+      },
+      "q_ape_percent": 0.6175179592507191,
+      "diagnostics": {
+        "duration_seconds": 0.5225222500157543,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 653
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    },
+    {
+      "path": "val/va_000014.s2p",
+      "selection": "cross_degradation",
+      "status": "ok",
+      "error": null,
+      "seconds": 0.60607116605388,
+      "response_rmse": 0.11843896424642512,
+      "m_group_mae": {
+        "diagonal": 0.3157858261805532,
+        "near": 0.05105291380939911,
+        "cross": 0.013067377914558158,
+        "ports": 0.004035914910306193
+      },
+      "q_ape_percent": 5.199934768283049,
+      "diagnostics": {
+        "duration_seconds": 0.6001631250255741,
+        "method": {
+          "optimizer_status": 2,
+          "forward_calls": 746
+        },
+        "options": {
+          "max_nfev": 300
+        }
+      }
+    }
+  ],
+  "note": "Отобраны все прежние отказы и шесть наибольших ухудшений cross-MAE; выборка смещена."
+}
