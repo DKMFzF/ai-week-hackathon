@@ -58,3 +58,39 @@ DE при данном малом бюджете дал cross-MAE 0,00684 и MAP
 Среднее время всех попыток CNN→TRF — 15,19 с на файл. Меток M/Q на EM нет;
 при таком малом размере выборки делать вывод о лучшем методе нельзя. Нужны
 согласованные границы, больше парных входов и сравнимые бюджеты.
+
+## Расширенный прогон compact: 100 val и 10 EM-dev
+
+На 100 первых файлах synthetic val и 10 первых файлах EM-dev повторён тот же
+пилот с теми же checkpoint, эмпирическими границами и настройками. Подробные
+результаты по файлам, ошибки, настройки и хеши входных манифестов, весов и границ:
+[val](results/compact-comparison-val100.json) и [EM-dev](results/compact-comparison-em10.json).
+У DE из диагностики удалена копия матрицы кандидата ради компактности; статусы,
+время и число вызовов сохранены. Выборка — первые записи манифестов, не случайная;
+synthetic test и EM-holdout не использованы.
+
+На val CNN вернула 100/100, CNN→TRF — 90/100, DE — 100/100 допустимых кандидатов.
+Все 10 отказов CNN→TRF — исчерпание `max_nfev=100`. На тех же 90 успешно
+обработанных файлах средний комплексный RMSE S равен 0,16479 для CNN и 0,01761
+для CNN→TRF. MAE M: диагональ 0,22337 → 0,10171; соседние связи 0,03467 →
+0,02271; перекрёстные 0,004798 → 0,003996; порты 0,009366 → 0,000835.
+MAPE Q 6,10% → 2,70%. При этом у 35 из 90 файлов cross-MAE ухудшилась, хотя
+RMSE S снизился; по одному среднему значению этот риск не виден. Время на все
+попытки, включая неуспешные: CNN 0,0274, CNN→TRF 1,178 и DE 0,0878 с/файл.
+
+На EM-dev CNN и DE дали по 10/10 результатов, CNN→TRF — 8/10; два отказа
+связаны с лимитом итераций. На восьми общих успешных файлах средний RMSE S
+составил 0,14553 для CNN и 0,003752 для CNN→TRF. Среднее время всех попыток:
+0,0500, 6,371 и 0,631 с/файл соответственно. Истинная ошибка M/Q для EM
+неизвестна из-за отсутствия меток. На обоих наборах ни один запуск DE не заявил
+формальной сходимости при бюджете 2 поколения: ответы `ok` означают только
+возврат допустимого кандидата. Бюджеты методов различаются, диапазоны являются
+исследовательскими, а размер особенно EM-выборки мал; вывод о лучшем методе и
+инженерной пригодности преждевременен.
+
+Команды запуска (для EM добавить указанные manifest/root и `--limit 10`):
+
+```bash
+python -m apps.training.case02.compare_methods --checkpoint artifacts/case02/cnn-compact.pt --ranges artifacts/case02/parameter-ranges.json --methods cnn cnn_trf de --method-options '{"cnn_trf":{"max_nfev":100},"de":{"seed":42,"maxiter":2,"popsize":1}}' --output artifacts/case02/compact-val100.json --limit 100
+python -m apps.training.case02.compare_methods --checkpoint artifacts/case02/cnn-compact.pt --ranges artifacts/case02/parameter-ranges.json --methods cnn cnn_trf de --method-options '{"cnn_trf":{"max_nfev":100},"de":{"seed":42,"maxiter":2,"popsize":1}}' --em-root data/ds_filter_12order --em-manifest artifacts/case02/em-splits/dev.json --output artifacts/case02/compact-em10.json --limit 10
+```

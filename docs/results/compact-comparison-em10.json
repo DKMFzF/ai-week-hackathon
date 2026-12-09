@@ -1,0 +1,633 @@
+{
+  "split": "em",
+  "selection": "первые записи манифеста",
+  "checkpoint": "artifacts/case02/cnn-compact.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "method_options": {
+    "cnn_trf": {
+      "max_nfev": 100
+    },
+    "de": {
+      "seed": 42,
+      "maxiter": 2,
+      "popsize": 1
+    }
+  },
+  "summary": {
+    "cnn": {
+      "attempted": 10,
+      "succeeded": 10,
+      "mean_response_rmse": 0.15217050985601172,
+      "mean_seconds_all": 0.05001480410574004,
+      "response_metrics": {
+        "r2": 0.7808708360184242,
+        "magnitude_mae": 0.0297823305692776
+      }
+    },
+    "cnn_trf": {
+      "attempted": 10,
+      "succeeded": 8,
+      "mean_response_rmse": 0.0037517713933043913,
+      "mean_seconds_all": 6.371085687505547,
+      "response_metrics": {
+        "r2": 0.9998472704926815,
+        "magnitude_mae": 0.0012251653301248897
+      }
+    },
+    "de": {
+      "attempted": 10,
+      "succeeded": 10,
+      "mean_response_rmse": 0.35334322498960125,
+      "mean_seconds_all": 0.6307357290002983,
+      "response_metrics": {
+        "r2": -0.1420482614959513,
+        "magnitude_mae": 0.057029991514495414
+      }
+    }
+  },
+  "samples": {
+    "cnn": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 0.08813912497134879,
+        "error": null,
+        "response_rmse": 0.19949607384271412,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.021855333005078137,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+        "status": "ok",
+        "seconds": 0.040154874965082854,
+        "error": null,
+        "response_rmse": 0.09086336863037707,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.02048599999397993,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+        "status": "ok",
+        "seconds": 0.04210691602202132,
+        "error": null,
+        "response_rmse": 0.1579939788248359,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.021435875038150698,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000005_WIN-5TDSQ03HJNO_2feec7.s2p",
+        "status": "ok",
+        "seconds": 0.037122667010407895,
+        "error": null,
+        "response_rmse": 0.1453215702444694,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.018234874994959682,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000006_WIN-5TDSQ03HJNO_06bdad.s2p",
+        "status": "ok",
+        "seconds": 0.03993562504183501,
+        "error": null,
+        "response_rmse": 0.1593960060204137,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.020445375004783273,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000007_WIN-5TDSQ03HJNO_6b5101.s2p",
+        "status": "ok",
+        "seconds": 0.04290608299197629,
+        "error": null,
+        "response_rmse": 0.19646091342222521,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.02012812503380701,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000008_WIN-5TDSQ03HJNO_424238.s2p",
+        "status": "ok",
+        "seconds": 0.03569037502165884,
+        "error": null,
+        "response_rmse": 0.11203233754048843,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.018288583029061556,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000009_WIN-5TDSQ03HJNO_04214c.s2p",
+        "status": "ok",
+        "seconds": 0.03882929199608043,
+        "error": null,
+        "response_rmse": 0.13498037017433712,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.019686040992382914,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000012_WIN-5TDSQ03HJNO_aff1ff.s2p",
+        "status": "ok",
+        "seconds": 0.03830387501511723,
+        "error": null,
+        "response_rmse": 0.16642557862058358,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.018985499977134168,
+          "method": {},
+          "options": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000013_WIN-5TDSQ03HJNO_5a2e76.s2p",
+        "status": "ok",
+        "seconds": 0.09695920802187175,
+        "error": null,
+        "response_rmse": 0.15873490123967277,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.017390332999639213,
+          "method": {},
+          "options": {}
+        }
+      }
+    ],
+    "cnn_trf": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "error",
+        "seconds": 20.333651125023607,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+        "status": "ok",
+        "seconds": 3.2346103329909965,
+        "error": null,
+        "response_rmse": 0.0021402159908840684,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.215786083950661,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 498
+          },
+          "options": {
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+        "status": "error",
+        "seconds": 20.10195320897037,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000005_WIN-5TDSQ03HJNO_2feec7.s2p",
+        "status": "ok",
+        "seconds": 3.4227387090213597,
+        "error": null,
+        "response_rmse": 0.00302226887619561,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.4048256669775583,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 529
+          },
+          "options": {
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000006_WIN-5TDSQ03HJNO_06bdad.s2p",
+        "status": "ok",
+        "seconds": 2.242545125016477,
+        "error": null,
+        "response_rmse": 0.0038273350389943657,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 2.223517583042849,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 343
+          },
+          "options": {
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000007_WIN-5TDSQ03HJNO_6b5101.s2p",
+        "status": "ok",
+        "seconds": 2.289898750022985,
+        "error": null,
+        "response_rmse": 0.003741903878641941,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 2.2725533330230974,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 343
+          },
+          "options": {
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000008_WIN-5TDSQ03HJNO_424238.s2p",
+        "status": "ok",
+        "seconds": 2.666958208021242,
+        "error": null,
+        "response_rmse": 0.002190946939456461,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 2.6495999170001596,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 436
+          },
+          "options": {
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000009_WIN-5TDSQ03HJNO_04214c.s2p",
+        "status": "ok",
+        "seconds": 1.887076708022505,
+        "error": null,
+        "response_rmse": 0.005401514026847718,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.8681687920470722,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 281
+          },
+          "options": {
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000012_WIN-5TDSQ03HJNO_aff1ff.s2p",
+        "status": "ok",
+        "seconds": 4.984189125010744,
+        "error": null,
+        "response_rmse": 0.0050662712688181255,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 4.965453583048657,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 746
+          },
+          "options": {
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000013_WIN-5TDSQ03HJNO_5a2e76.s2p",
+        "status": "ok",
+        "seconds": 2.5472355829551816,
+        "error": null,
+        "response_rmse": 0.004623715126596841,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 2.462731000036001,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 343
+          },
+          "options": {
+            "max_nfev": 100
+          }
+        }
+      }
+    ],
+    "de": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 0.6285066659911536,
+        "error": null,
+        "response_rmse": 0.3872087480066221,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.6090357080101967,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.3872087480066221,
+            "de_forward_calls": 90,
+            "de_seconds": 0.6012794999987818,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+        "status": "ok",
+        "seconds": 0.5933630419895053,
+        "error": null,
+        "response_rmse": 0.27719348023364626,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.576168833009433,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.27719348023364626,
+            "de_forward_calls": 90,
+            "de_seconds": 0.5682496249792166,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+        "status": "ok",
+        "seconds": 0.5938336250255816,
+        "error": null,
+        "response_rmse": 0.3566298624208548,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.5768415000056848,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.3566298624208548,
+            "de_forward_calls": 90,
+            "de_seconds": 0.5696612499887124,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000005_WIN-5TDSQ03HJNO_2feec7.s2p",
+        "status": "ok",
+        "seconds": 0.6501169580151327,
+        "error": null,
+        "response_rmse": 0.36161479830138,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.6336087090312503,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.36161479830138,
+            "de_forward_calls": 90,
+            "de_seconds": 0.6260328330099583,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000006_WIN-5TDSQ03HJNO_06bdad.s2p",
+        "status": "ok",
+        "seconds": 0.6073552499874495,
+        "error": null,
+        "response_rmse": 0.3333476117706993,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.5875412500463426,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.3333476117706993,
+            "de_forward_calls": 90,
+            "de_seconds": 0.580074166005943,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000007_WIN-5TDSQ03HJNO_6b5101.s2p",
+        "status": "ok",
+        "seconds": 0.5692280829534866,
+        "error": null,
+        "response_rmse": 0.391567891666804,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.552963083027862,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.391567891666804,
+            "de_forward_calls": 90,
+            "de_seconds": 0.5455465000122786,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000008_WIN-5TDSQ03HJNO_424238.s2p",
+        "status": "ok",
+        "seconds": 0.5984749580384232,
+        "error": null,
+        "response_rmse": 0.3821314542379968,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.5821712500182912,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.3821314542379968,
+            "de_forward_calls": 90,
+            "de_seconds": 0.573551082983613,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000009_WIN-5TDSQ03HJNO_04214c.s2p",
+        "status": "ok",
+        "seconds": 0.6031009170110337,
+        "error": null,
+        "response_rmse": 0.35457709409746135,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.5865038330084644,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.35457709409746135,
+            "de_forward_calls": 90,
+            "de_seconds": 0.57924341596663,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000012_WIN-5TDSQ03HJNO_aff1ff.s2p",
+        "status": "ok",
+        "seconds": 0.6918599579948932,
+        "error": null,
+        "response_rmse": 0.31422954825191535,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.5666093330364674,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.31422954825191535,
+            "de_forward_calls": 90,
+            "de_seconds": 0.5590344999800436,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000013_WIN-5TDSQ03HJNO_5a2e76.s2p",
+        "status": "ok",
+        "seconds": 0.7715178329963237,
+        "error": null,
+        "response_rmse": 0.37493176090863206,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.7032793329562992,
+          "method": {
+            "de_converged": false,
+            "de_message": "Maximum number of iterations has been exceeded.",
+            "de_complex_rmse": 0.37493176090863206,
+            "de_forward_calls": 90,
+            "de_seconds": 0.6947756659938022,
+            "forward_calls": 90,
+            "initialization": "random",
+            "trf_status": null,
+            "trf_seconds": null
+          },
+          "options": {
+            "seed": 42,
+            "maxiter": 2,
+            "popsize": 1,
+            "max_nfev": 100
+          }
+        }
+      }
+    ]
+  },
+  "note": "Эмпирические границы с запасом не являются физическими. Бюджеты методов различаются; время включает загрузку модели и сериализацию ответа.",
+  "checkpoint_sha256": "7098bb98d1706ae173fbd20e119edcc9a442dbb4f12f7c25bc38b1467378bd55",
+  "ranges_sha256": "79faa18519cab01e392f07eca6ea3486ffe9302ec0fc4f4471f41aa45ce66299",
+  "manifest_sha256": "08531cd410f447a5916ae03aca2d77cca3aa67f283854a1128c4c23f6adf1b74"
+}
