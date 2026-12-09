@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ответ инференса СВЧ-фильтра",
+  "type": "object",
+  "required": ["schema_version", "status", "method", "result", "validation", "provenance", "diagnostics", "error"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "status": {"enum": ["ok", "error"]},
+    "method": {
+      "type": "object", "required": ["name", "version"],
+      "properties": {"name": {"type": ["string", "null"]}, "version": {"type": ["string", "null"]}}
+    },
+    "result": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object", "required": ["M", "Q", "frequencies_hz", "s_observed", "s_reconstructed"],
+          "properties": {
+            "M": {"type": "array", "minItems": 14, "maxItems": 14,
+              "items": {"type": "array", "minItems": 14, "maxItems": 14, "items": {"type": "number"}}},
+            "Q": {"type": "number", "exclusiveMinimum": 0},
+            "frequencies_hz": {"type": "array", "minItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}},
+            "s_observed": {"$ref": "#/$defs/complex_s"},
+            "s_reconstructed": {"$ref": "#/$defs/complex_s"}
+          }
+        }
+      ]
+    },
+    "validation": {
+      "type": "object", "required": ["input", "parameters", "response_rmse", "confidence", "checks"],
+      "properties": {
+        "input": {"enum": ["pass", "fail", "unknown"]},
+        "parameters": {"enum": ["pass", "fail", "unknown"]},
+        "response_rmse": {"type": ["number", "null"], "minimum": 0},
+        "confidence": {"const": "unknown"},
+        "checks": {"type": "object", "required": ["conditions", "range", "response", "stability"],
+          "properties": {
+            "conditions": {"$ref": "#/$defs/check"}, "range": {"$ref": "#/$defs/check"},
+            "response": {"$ref": "#/$defs/check"}, "stability": {"$ref": "#/$defs/check"}
+          }}
+      }
+    },
+    "provenance": {"type": ["object", "null"]},
+    "diagnostics": {"type": ["object", "null"]},
+    "error": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "required": ["code", "message"],
+         "properties": {"code": {"enum": ["unsupported_method", "invalid_input", "method_failed"]},
+                        "message": {"type": "string"}}}
+      ]
+    }
+  },
+  "oneOf": [
+    {"properties": {"status": {"const": "ok"}, "result": {"type": "object"}, "error": {"type": "null"}}},
+    {"properties": {"status": {"const": "error"}, "result": {"type": "null"}, "error": {"type": "object"}}}
+  ],
+  "$defs": {
+    "check": {"type": "object", "required": ["status", "reason"],
+      "properties": {"status": {"enum": ["pass", "fail", "unknown"]}, "reason": {"type": "string"}}},
+    "complex_s": {
+      "type": "object", "required": ["real", "imag"],
+      "properties": {"real": {"$ref": "#/$defs/s_array"}, "imag": {"$ref": "#/$defs/s_array"}}
+    },
+    "s_array": {
+      "type": "array", "minItems": 2,
+      "items": {"type": "array", "minItems": 2, "maxItems": 2,
+        "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}
+    }
+  }
+}
