@@ -1,6 +1,7 @@
 """Диагностика результата извлечения параметров фильтра."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -63,6 +64,32 @@ def analyze(extractor, frequencies_hz, s, *, topology=None, response_limit=None,
     return result
 
 
+def _sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def analyze_file(checkpoint_path, file_path, **options):
+    """Вернуть JSON-совместимый результат анализа файла без чтения его меток."""
+    input_hash, model_hash = _sha256(file_path), _sha256(checkpoint_path)
+    frequencies, s = read_s2p(file_path)
+    result = analyze(Extractor(checkpoint_path), frequencies, s, **options)
+    if input_hash != _sha256(file_path) or model_hash != _sha256(checkpoint_path):
+        raise ValueError('Входной файл или веса изменились во время анализа')
+    reconstructed = result.pop('s_reconstructed')
+    result['M'] = result['M'].tolist()
+    result['frequencies_hz'] = frequencies.tolist()
+    result['s_input'] = {'real': s.real.tolist(), 'imag': s.imag.tolist()}
+    result['s_reconstructed'] = {'real': reconstructed.real.tolist(), 'imag': reconstructed.imag.tolist()}
+    result['model'] = str(checkpoint_path)
+    result['provenance'] = {'input_file': str(file_path), 'input_sha256': input_hash,
+                            'model_sha256': model_hash}
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file', type=Path)
@@ -73,16 +100,9 @@ def main():
     parser.add_argument('--stability-limit', type=float)
     parser.add_argument('--q-stability-limit', type=float)
     args = parser.parse_args()
-    frequencies, s = read_s2p(args.file)
-    result = analyze(Extractor(args.checkpoint), frequencies, s, topology=args.topology,
-                     response_limit=args.response_limit, stability_limit=args.stability_limit,
-                     q_stability_limit=args.q_stability_limit)
-    reconstructed = result.pop('s_reconstructed')
-    result['M'] = result['M'].tolist()
-    result['frequencies_hz'] = frequencies.tolist()
-    result['s_input'] = {'real': s.real.tolist(), 'imag': s.imag.tolist()}
-    result['s_reconstructed'] = {'real': reconstructed.real.tolist(), 'imag': reconstructed.imag.tolist()}
-    result['model'] = str(args.checkpoint)
+    result = analyze_file(args.checkpoint, args.file, topology=args.topology,
+                          response_limit=args.response_limit, stability_limit=args.stability_limit,
+                          q_stability_limit=args.q_stability_limit)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
 
