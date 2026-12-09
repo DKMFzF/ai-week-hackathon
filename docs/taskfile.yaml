@@ -149,7 +149,7 @@ sections:
         stage: 1
         priority: P0
         status: partial
-        progress: "ml/em-split-audit и ml/synthetic-split-audit: проверены точные совпадения геометрий и манифесты; близкие варианты и совпадения откликов с разными заголовками остаются."
+        progress: "ml/em-split-audit, ml/synthetic-split-audit и ml/data-integrity-audit: проверены точные совпадения и целостность части файлов; близкие варианты и совпадения откликов с разными заголовками остаются."
         depends_on: [BASE-01, BASE-02]
         acceptance: >
           Сохранены манифесты и идентификаторы synthetic train/val/test и непересекающихся EM-dev/EM-holdout.
@@ -311,7 +311,8 @@ sections:
         title: Проверить более детальное представление резонансов
         stage: 2
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/em-grid-information-loss: измерены потери интерполяции на 1000 EM-dev, альтернативный вход сети не сравнивался."
         depends_on: [ML-11]
         acceptance: >
           На validation и EM-dev сравнить базовую сетку с одним согласованным способом повышения детализации
@@ -321,7 +322,8 @@ sections:
         title: Исследовать перенос модели с синтетики на EM
         stage: 2
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/synthetic-em-drift: сравнены ошибки на synthetic val и EM-dev для двух CNN; причины различий и аугментации не проверены."
         depends_on: [ML-03, ML-11]
         acceptance: >
           Сравнить распределения входов и ошибок на synthetic val и EM-dev, проверить гипотезы о шуме,
@@ -391,7 +393,8 @@ sections:
         title: Оценить локальное дообучение CNN по синтетике вокруг оценки
         stage: 3
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/local-cnn-adaptation: реализован пилот на одном примере, обновление отклонено из-за ухудшения S; сравнение на выборках остаётся."
         depends_on: [ML-03, ML-04, ML-20]
         acceptance: >
           Как отдельную гипотезу воспроизвести ограниченное по бюджету локальное дообучение головы CNN
@@ -403,7 +406,8 @@ sections:
         title: Сравнить ограниченную дифференциальную эволюцию и TRF
         stage: 3
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/de-trf-search: реализован DE→TRF и выполнен пилот на одном примере; сравнение при сопоставимом бюджете на выборках остаётся."
         depends_on: [ML-20, ML-21]
         acceptance: >
           На небольшом заранее выбранном val и EM-dev сравнить DE и DE→TRF с теми же границами и невязкой,
