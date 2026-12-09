@@ -1,0 +1,186 @@
+{
+  "file": "data/ds_filter_12order/asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+  "file_sha256": "faadbf1c28d82402478777f2c30a7e9cb84004d66c7d7992d0160f583a5e17f6",
+  "checkpoint_sha256": "7098bb98d1706ae173fbd20e119edcc9a442dbb4f12f7c25bc38b1467378bd55",
+  "ranges_sha256": "79faa18519cab01e392f07eca6ea3486ffe9302ec0fc4f4471f41aa45ce66299",
+  "frequency_count": 2001,
+  "device": "cpu",
+  "batch_size": 1,
+  "torch_threads": 1,
+  "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "python": "3.12.10",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "scikit-rf": "2.3.0"
+  },
+  "dtype": {
+    "S_and_forward": "complex128 / float64",
+    "cnn_input": "float32"
+  },
+  "process_peak_rss_bytes": 401211392,
+  "stages": {
+    "read_s2p": {
+      "first_seconds": 0.07475970801897347,
+      "warm_median_seconds": 0.004309584037400782,
+      "warm_p95_seconds": 0.004449795885011554,
+      "samples_seconds": [
+        0.07475970801897347,
+        0.004465374979190528,
+        0.004309584037400782,
+        0.004096707969438285
+      ]
+    },
+    "load_checkpoint": {
+      "first_seconds": 0.01766729197697714,
+      "warm_median_seconds": 0.0026522499974817038,
+      "warm_p95_seconds": 0.0027352381206583233,
+      "samples_seconds": [
+        0.01766729197697714,
+        0.002744459023233503,
+        0.002592792036011815,
+        0.0026522499974817038
+      ]
+    },
+    "extractor_including_reconstruction": {
+      "first_seconds": 0.00729245797265321,
+      "warm_median_seconds": 0.00695229199482128,
+      "warm_p95_seconds": 0.007282928581116721,
+      "samples_seconds": [
+        0.00729245797265321,
+        0.006777999980840832,
+        0.007319665979593992,
+        0.00695229199482128
+      ]
+    },
+    "forward_reconstruction_only": {
+      "first_seconds": 0.006296792009379715,
+      "warm_median_seconds": 0.006166915991343558,
+      "warm_p95_seconds": 0.006439503497676924,
+      "samples_seconds": [
+        0.006296792009379715,
+        0.006166915991343558,
+        0.006060333049390465,
+        0.006469790998380631
+      ]
+    }
+  },
+  "methods": {
+    "cnn": {
+      "first_seconds": 0.055590333009604365,
+      "warm_median_seconds": 0.04734200000530109,
+      "warm_p95_seconds": 0.04921576220076531,
+      "samples": [
+        {
+          "wall_seconds": 0.055590333009604365,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.018532541987951845,
+          "forward_calls": null
+        },
+        {
+          "wall_seconds": 0.04256108298432082,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.019036000012420118,
+          "forward_calls": null
+        },
+        {
+          "wall_seconds": 0.04942395800026134,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.020338292000815272,
+          "forward_calls": null
+        },
+        {
+          "wall_seconds": 0.04734200000530109,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.019147582992445678,
+          "forward_calls": null
+        }
+      ]
+    },
+    "cnn_trf": {
+      "first_seconds": 3.255581166013144,
+      "warm_median_seconds": 3.254436832969077,
+      "warm_p95_seconds": 3.6068018701800613,
+      "samples": [
+        {
+          "wall_seconds": 3.255581166013144,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 3.2326149999862537,
+          "forward_calls": 498
+        },
+        {
+          "wall_seconds": 3.254436832969077,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 3.156572458043229,
+          "forward_calls": 498
+        },
+        {
+          "wall_seconds": 3.1667528329999186,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 3.1474935419973917,
+          "forward_calls": 498
+        },
+        {
+          "wall_seconds": 3.6459535409812815,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 3.626323791977484,
+          "forward_calls": 498
+        }
+      ]
+    },
+    "de": {
+      "first_seconds": 0.6717711669625714,
+      "warm_median_seconds": 0.6420077920192853,
+      "warm_p95_seconds": 0.9455818420101423,
+      "samples": [
+        {
+          "wall_seconds": 0.6717711669625714,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.6480915420106612,
+          "forward_calls": 90,
+          "de_converged": false
+        },
+        {
+          "wall_seconds": 0.6420077920192853,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.6213232500012964,
+          "forward_calls": 90,
+          "de_converged": false
+        },
+        {
+          "wall_seconds": 0.6401462919893675,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.6204891670495272,
+          "forward_calls": 90,
+          "de_converged": false
+        },
+        {
+          "wall_seconds": 0.9793122920091264,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.6277982920291834,
+          "forward_calls": 90,
+          "de_converged": false
+        }
+      ]
+    }
+  },
+  "note": "Первый вызов в текущем процессе, не холодный запуск ОС. Пиковая память относится ко всему процессу; ru_maxrss в байтах на macOS. TRF и DE используют экспериментальные границы; DE может не сойтись."
+}

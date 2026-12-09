@@ -1,0 +1,238 @@
+{
+  "file": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/val/va_000000.s2p",
+  "file_sha256": "f0bbf887f0814f82877bb20bdaf2079548b9ed93ac8b04daf42c8637c4da6ec2",
+  "checkpoint_sha256": "7098bb98d1706ae173fbd20e119edcc9a442dbb4f12f7c25bc38b1467378bd55",
+  "ranges_sha256": "79faa18519cab01e392f07eca6ea3486ffe9302ec0fc4f4471f41aa45ce66299",
+  "frequency_count": 256,
+  "device": "cpu",
+  "batch_size": 1,
+  "torch_threads": 1,
+  "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "python": "3.12.10",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "scikit-rf": "2.3.0"
+  },
+  "dtype": {
+    "S_and_forward": "complex128 / float64",
+    "cnn_input": "float32"
+  },
+  "process_peak_rss_bytes": 265535488,
+  "stages": {
+    "read_s2p": {
+      "first_seconds": 0.034921458980534226,
+      "warm_median_seconds": 0.0006316669750958681,
+      "warm_p95_seconds": 0.0007673664018511772,
+      "samples_seconds": [
+        0.034921458980534226,
+        0.0006750000175088644,
+        0.0006316669750958681,
+        0.000611333001870662,
+        0.0006163749494589865,
+        0.0007904579979367554
+      ]
+    },
+    "load_checkpoint": {
+      "first_seconds": 0.019980209006462246,
+      "warm_median_seconds": 0.0023454170441254973,
+      "warm_p95_seconds": 0.0026063585886731745,
+      "samples_seconds": [
+        0.019980209006462246,
+        0.0025831250241026282,
+        0.0023454170441254973,
+        0.002320250030606985,
+        0.002159208001103252,
+        0.002612166979815811
+      ]
+    },
+    "extractor_including_reconstruction": {
+      "first_seconds": 0.02447599999140948,
+      "warm_median_seconds": 0.0010770829976536334,
+      "warm_p95_seconds": 0.0011683501885272562,
+      "samples_seconds": [
+        0.02447599999140948,
+        0.0011764169903472066,
+        0.0010770829976536334,
+        0.0011360829812474549,
+        0.001039957976900041,
+        0.0009943339973688126
+      ]
+    },
+    "forward_reconstruction_only": {
+      "first_seconds": 0.0007051660213619471,
+      "warm_median_seconds": 0.0007525419932790101,
+      "warm_p95_seconds": 0.0009816829697228968,
+      "samples_seconds": [
+        0.0007051660213619471,
+        0.0006948329973965883,
+        0.0007525419932790101,
+        0.0007327499915845692,
+        0.0009530829847790301,
+        0.0009888329659588635
+      ]
+    }
+  },
+  "methods": {
+    "cnn": {
+      "first_seconds": 0.16781958402134478,
+      "warm_median_seconds": 0.08691029204055667,
+      "warm_p95_seconds": 0.08785450798459352,
+      "samples": [
+        {
+          "wall_seconds": 0.16781958402134478,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.006212375010363758,
+          "forward_calls": null
+        },
+        {
+          "wall_seconds": 0.08796833298401907,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.006110957998316735,
+          "forward_calls": null
+        },
+        {
+          "wall_seconds": 0.08168591599678621,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.007291458023246378,
+          "forward_calls": null
+        },
+        {
+          "wall_seconds": 0.08739920798689127,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.0070961249875836074,
+          "forward_calls": null
+        },
+        {
+          "wall_seconds": 0.08691029204055667,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.005954749998636544,
+          "forward_calls": null
+        },
+        {
+          "wall_seconds": 0.07984000002034009,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.005874832975678146,
+          "forward_calls": null
+        }
+      ]
+    },
+    "cnn_trf": {
+      "first_seconds": 0.7724656249629334,
+      "warm_median_seconds": 0.7806805419968441,
+      "warm_p95_seconds": 0.8290307500166818,
+      "samples": [
+        {
+          "wall_seconds": 0.7724656249629334,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.7064237919985317,
+          "forward_calls": 901
+        },
+        {
+          "wall_seconds": 0.8154587500030175,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.7216124999686144,
+          "forward_calls": 901
+        },
+        {
+          "wall_seconds": 0.7638799590058625,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.709731916023884,
+          "forward_calls": 901
+        },
+        {
+          "wall_seconds": 0.7714697500341572,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.7131861670059152,
+          "forward_calls": 901
+        },
+        {
+          "wall_seconds": 0.8324237500200979,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.7374782499973662,
+          "forward_calls": 901
+        },
+        {
+          "wall_seconds": 0.7806805419968441,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.7261457499698736,
+          "forward_calls": 901
+        }
+      ]
+    },
+    "de": {
+      "first_seconds": 0.0974708329886198,
+      "warm_median_seconds": 0.12271304201567546,
+      "warm_p95_seconds": 0.13662333299871535,
+      "samples": [
+        {
+          "wall_seconds": 0.0974708329886198,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.08099312504054978,
+          "forward_calls": 90,
+          "de_converged": false
+        },
+        {
+          "wall_seconds": 0.1349788330262527,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.07199220900656655,
+          "forward_calls": 90,
+          "de_converged": false
+        },
+        {
+          "wall_seconds": 0.11659662501187995,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.0846185419941321,
+          "forward_calls": 90,
+          "de_converged": false
+        },
+        {
+          "wall_seconds": 0.10611245798645541,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.07834641699446365,
+          "forward_calls": 90,
+          "de_converged": false
+        },
+        {
+          "wall_seconds": 0.137034457991831,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.08726850000675768,
+          "forward_calls": 90,
+          "de_converged": false
+        },
+        {
+          "wall_seconds": 0.12271304201567546,
+          "status": "ok",
+          "error": null,
+          "duration_seconds": 0.07432604097994044,
+          "forward_calls": 90,
+          "de_converged": false
+        }
+      ]
+    }
+  },
+  "note": "Первый вызов в текущем процессе, не холодный запуск ОС. Пиковая память относится ко всему процессу; ru_maxrss в байтах на macOS. TRF и DE используют экспериментальные границы; DE может не сойтись."
+}
