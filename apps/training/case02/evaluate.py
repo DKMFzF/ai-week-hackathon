@@ -20,6 +20,7 @@ def main():
     parser.add_argument('--split', choices=['val', 'test'], default='test')
     parser.add_argument('--limit', type=int, default=None)
     parser.add_argument('--output', type=Path, default=Path('artifacts/case02/evaluation.json'))
+    parser.add_argument('--plots', type=Path, help='Каталог графиков лучшего и худшего отклика')
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error('--limit должен быть положительным')
@@ -54,9 +55,12 @@ def main():
             failures.append({'path': path, 'error': str(exc)})
     if not matrices:
         raise RuntimeError('Не удалось обработать ни одного примера')
+    best = min(samples, key=lambda sample: sample['complex_rmse'])
+    worst = max(samples, key=lambda sample: sample['complex_rmse'])
     result = {'checkpoint': str(args.checkpoint), 'split': args.split,
               'attempted': len(dataset), 'succeeded': len(matrices), 'failures': failures,
               'samples': samples,
+              'extremes_by_complex_rmse': {'best': best, 'worst': worst},
               'complex_rmse_percentiles': {
                   str(p): float(np.percentile([sample['complex_rmse'] for sample in samples], p))
                   for p in (50, 90, 95)},
@@ -64,6 +68,29 @@ def main():
               'response_metrics': response_metrics(responses, reconstructions)}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    if args.plots:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+
+        args.plots.mkdir(parents=True, exist_ok=True)
+        for label, sample in [('best', best), ('worst', worst)]:
+            frequencies, observed = read_s2p(dataset.root / sample['path'])
+            reconstructed = extractor.extract(frequencies, observed)['s_reconstructed']
+            fig, axes = plt.subplots(3, 2, figsize=(12, 9), sharex=True, constrained_layout=True)
+            for row, (name, i, j) in enumerate([('S11', 0, 0), ('S21', 1, 0), ('S22', 1, 1)]):
+                for column, component in enumerate(('real', 'imag')):
+                    ax = axes[row, column]
+                    ax.plot(frequencies / 1e9, getattr(observed[:, i, j], component), label='Исходный')
+                    ax.plot(frequencies / 1e9, getattr(reconstructed[:, i, j], component), label='Модель')
+                    ax.set_ylabel(f'{component} {name}')
+                    ax.grid(True)
+                    ax.legend()
+            for ax in axes[-1]:
+                ax.set_xlabel('Частота, ГГц')
+            fig.suptitle(f"{label}: complex RMSE = {sample['complex_rmse']:.5g}")
+            fig.savefig(args.plots / f'{label}.png', dpi=150)
+            plt.close(fig)
     print(json.dumps({key: value for key, value in result.items() if key != 'samples'},
                      indent=2, ensure_ascii=False))
 
