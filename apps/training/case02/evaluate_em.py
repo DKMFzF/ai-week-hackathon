@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--checkpoint', type=Path, default=Path('artifacts/case02/cnn.pt'))
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--limit', type=int)
+    parser.add_argument('--plots', type=Path, help='Каталог графиков лучшего и худшего примера')
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error('--limit должен быть положительным')
@@ -41,6 +42,8 @@ def main():
     first_s = None
     constant = True
     reference_grid = None
+    best = None
+    worst = None
     for path in paths:
         try:
             frequencies, s = read_s2p(path)
@@ -60,6 +63,13 @@ def main():
             sum_power += float(np.sum(np.abs(selected) ** 2))
             squared_error += float(np.sum(np.abs(selected - predicted) ** 2))
             magnitude_error += float(np.sum(np.abs(np.abs(selected) - np.abs(predicted))))
+            sample_error = float(np.sqrt(np.mean(np.abs(selected - predicted) ** 2)))
+            sample = {'path': str(path), 'complex_rmse': sample_error,
+                      'magnitude_mae': float(np.mean(np.abs(np.abs(selected) - np.abs(predicted))))}
+            if best is None or sample_error < best['complex_rmse']:
+                best = sample
+            if worst is None or sample_error > worst['complex_rmse']:
+                worst = sample
             count += 1
         except (OSError, ValueError, np.linalg.LinAlgError, OverflowError) as exc:
             failures.append({'path': str(path), 'error': str(exc)})
@@ -70,9 +80,33 @@ def main():
     report = {'checkpoint': str(args.checkpoint), 'directory': str(args.directory),
               'manifest': str(args.manifest) if args.manifest else None,
               'attempted': len(paths), 'succeeded': count, 'failures': failures,
+              'extremes_by_complex_rmse': {'best': best, 'worst': worst},
               'response_metrics': {'r2': r2, 'magnitude_mae': magnitude_error / (count * first_s.size)}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    if args.plots:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+
+        args.plots.mkdir(parents=True, exist_ok=True)
+        for label, sample in [('best', best), ('worst', worst)]:
+            frequencies, s = read_s2p(sample['path'])
+            reconstructed = extractor.extract(frequencies, s)['s_reconstructed']
+            fig, axes = plt.subplots(3, 2, figsize=(12, 9), sharex=True, constrained_layout=True)
+            for row, (name, i, j) in enumerate([('S11', 0, 0), ('S21', 1, 0), ('S22', 1, 1)]):
+                for column, component in enumerate(('real', 'imag')):
+                    ax = axes[row, column]
+                    ax.plot(frequencies / 1e9, getattr(s[:, i, j], component), label='Исходный')
+                    ax.plot(frequencies / 1e9, getattr(reconstructed[:, i, j], component), label='Модель')
+                    ax.set_ylabel(f'{component} {name}')
+                    ax.grid(True)
+                    ax.legend()
+            for ax in axes[-1]:
+                ax.set_xlabel('Частота, ГГц')
+            fig.suptitle(f"{label}: complex RMSE = {sample['complex_rmse']:.5g}")
+            fig.savefig(args.plots / f'{label}.png', dpi=150)
+            plt.close(fig)
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
