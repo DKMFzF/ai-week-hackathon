@@ -155,7 +155,7 @@ sections:
         stage: 1
         priority: P0
         status: partial
-        progress: "ml/grid-audit и ml/training-grid-validation: сетка проверена на части train и val, полный аудит и EM остаются."
+        progress: "ml/grid-audit, ml/training-grid-validation и ml/forward-model-audit: проверены сетки части train/val и прямой расчёт на 1000 val, полный аудит и EM остаются."
         depends_on: [BASE-01, BASE-02]
         acceptance: >
           На примерах обоих наборов подтверждены единицы Гц/ГГц, порядок S11/S21/S12/S22 и интерполяция комплексных
@@ -335,7 +335,8 @@ sections:
         title: Откалибровать проверки и оценить долю ошибок доверия
         stage: 3
         priority: P0
-        status: todo
+        status: partial
+        progress: "ml/confidence-diagnostic-study: оценены связи диагностик с ошибками на 1000 val для двух CNN; калибровка порогов и оценка доли ошибочных решений остаются."
         depends_on: [ML-06, ML-11, ARCH-04]
         acceptance: >
           На val и EM-dev определить пороги проверки отклика и устойчивости и частоту срабатываний.
