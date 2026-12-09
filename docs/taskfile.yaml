@@ -29,6 +29,7 @@ statuses:
   partial: Часть задачи уже есть, остаётся выполнить критерий приёмки.
   todo: Реализация или результат в репозитории пока не найдены.
   done: Критерии задачи выполнены; результат доступен в указанной ветке.
+  deferred: Отложено по решению пользователя.
 
 stages:
   1: Контракты, подготовка данных и правила совета.
@@ -101,6 +102,7 @@ sections:
         stage: 1
         priority: P0
         status: partial
+        progress: "ml/model-output-contract: JSON-результат с M/Q, S, проверками и SHA-256 исходных данных и весов; общий HTTP-контракт ещё не согласован."
         depends_on: [BASE-01, BASE-02]
         acceptance: >
           В спецификации и примере входа заданы частоты в Гц и комплексные S формы (F, 2, 2). Выход содержит M
@@ -196,7 +198,7 @@ sections:
         stage: 2
         priority: P1
         status: partial
-        progress: "ml/trf-comparison и ml/trf-em-evaluation: есть раннее сравнение, выборки малы, границы экспериментальные."
+        progress: "ml/trf-extended-evaluation: оценены 50 synthetic val и 30 EM-dev; есть несошедшиеся запуски, границы экспериментальные."
         depends_on: [ML-03, ML-04, ML-20, ML-21]
         acceptance: >
           Если базовая CNN не проходит согласованные критерии, сравниваются CNN и CNN с уточнением на одинаковых
@@ -300,7 +302,8 @@ sections:
         title: Оценить функцию потерь с учётом комплексного отклика
         stage: 2
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/differentiable-forward и ml/physics-loss-pilot: дифференцируемый прямой расчёт, один аудит производных и малый пилот обучения; полноценное сравнение ещё нужно."
         depends_on: [ML-04]
         acceptance: >
           Сравнить базовый Huber по параметрам с добавлением ошибки действительной и мнимой частей S.
@@ -334,7 +337,7 @@ sections:
         stage: 3
         priority: P1
         status: partial
-        progress: "ml/trf-20k-comparison и ml/trf-em-evaluation: первые сравнения, полноценный равный бюджет и масштаб остаются."
+        progress: "ml/trf-extended-evaluation и ml/model-method-comparison: раннее сравнение методов, равный бюджет и масштаб остаются."
         depends_on: [ML-05, ML-11]
         acceptance: >
           Сохранить решения и метрики до и после уточнения на одинаковых val и EM-dev. Учесть время,
@@ -394,7 +397,7 @@ sections:
         stage: 3
         priority: P1
         status: partial
-        progress: "ml/local-cnn-adaptation: реализован пилот на одном примере, обновление отклонено из-за ухудшения S; сравнение на выборках остаётся."
+        progress: "ml/local-adaptation-evaluation и ml/local-adaptation-baselines: две CNN оценены на малых val и EM-dev; полноразмерное сравнение и анализ остаются."
         depends_on: [ML-03, ML-04, ML-20]
         acceptance: >
           Как отдельную гипотезу воспроизвести ограниченное по бюджету локальное дообучение головы CNN
@@ -418,7 +421,8 @@ sections:
         title: Изучить vector fitting как альтернативный старт
         stage: 3
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/vector-fitting-pilot: получена аппроксимация S с предупреждениями, преобразование в M/Q не реализовано."
         depends_on: [ML-20]
         acceptance: >
           Оценить доступность инструмента, стоимость извлечения полюсов и преобразования матрицы в заданную
@@ -429,7 +433,8 @@ sections:
         title: Проверить квантовый слой как отдельную гипотезу
         stage: 3
         priority: P1
-        status: todo
+        status: deferred
+        progress: "Отложено по запросу пользователя; дальнейшая работа сосредоточена на модели и потоке S → M/Q → S."
         depends_on: [ML-04]
         acceptance: >
           При доступном бюджете сравнить CNN с квантовым блоком и классическим блоком сопоставимого размера
@@ -452,7 +457,8 @@ sections:
         title: Исследовать ускорение прямой модели и уточнения с JAX и GPU
         stage: 3
         priority: P1
-        status: todo
+        status: partial
+        progress: "ml/jax-metal-feasibility: ограничения JAX Metal описаны, код JAX и ускорение не реализованы и не измерены."
         depends_on: [ML-02, ML-04, ML-05]
         acceptance: >
           Перенести прямой расчёт и комплексную невязку в JAX с учётом фазовых участков портов и сравнить
