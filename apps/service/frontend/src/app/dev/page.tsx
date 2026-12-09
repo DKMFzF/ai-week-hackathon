@@ -39,7 +39,7 @@ const scenario = [
   "Принять решение и сохранить в истории",
 ];
 
-export default function Home() {
+export default function DevPage() {
   return (
     <div className="page-shell">
       <header className="page-header">
@@ -61,7 +61,7 @@ export default function Home() {
               </Flex>
             </Flex>
             <Label size="m" theme="utility">
-              MVP
+              DEV · служебная страница
             </Label>
           </Flex>
         </Container>
@@ -75,11 +75,6 @@ export default function Home() {
             </Text>
             <Text as="h1" variant="display-2">
               Извлечение M и Q из отклика фильтра
-            </Text>
-            <Text as="p" variant="body-2" color="secondary" className="hero-text">
-              Инженер загружает S2P, получает матрицу связи, добротность и восстановленный
-              отклик. Проверки показывают, можно ли доверять результату, а решение сохраняется в
-              истории версий.
             </Text>
           </Flex>
 
