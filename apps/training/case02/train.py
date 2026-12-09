@@ -28,6 +28,7 @@ def main():
     parser.add_argument('--batch-size', type=int, default=64)
     parser.add_argument('--workers', type=int, default=0)
     parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--device', choices=['auto', 'cpu', 'cuda', 'mps'], default='auto')
     args = parser.parse_args()
     if min(args.train_limit, args.val_limit, args.epochs, args.batch_size) < 1 or args.workers < 0:
         parser.error('Размеры выборок, число эпох и batch-size должны быть положительными')
@@ -36,8 +37,15 @@ def main():
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
-    device = torch.device('cuda' if torch.cuda.is_available() else
-                          'mps' if torch.backends.mps.is_available() else 'cpu')
+    selected_device = args.device
+    if selected_device == 'auto':
+        selected_device = ('cuda' if torch.cuda.is_available() else
+                           'mps' if torch.backends.mps.is_available() else 'cpu')
+    if selected_device == 'cuda' and not torch.cuda.is_available():
+        parser.error('CUDA недоступна в текущем окружении')
+    if selected_device == 'mps' and not torch.backends.mps.is_available():
+        parser.error('MPS недоступен в текущем окружении')
+    device = torch.device(selected_device)
     train = SyntheticDataset(args.data, 'train', args.train_limit)
     val = SyntheticDataset(args.data, 'val', args.val_limit)
     mean, std = target_stats(train)
