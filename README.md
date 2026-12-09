@@ -34,6 +34,14 @@ python -m apps.training.case02.train --epochs 10 --train-limit 10000 --val-limit
 
 Результат сохраняется в `artifacts/case02/cnn.pt`. Использование из Python:
 
+Для фиксации происхождения весов и данных можно создать локальный манифест:
+
+```bash
+python -m apps.training.case02.experiment_manifest --checkpoint artifacts/case02/cnn.pt --dataset-info data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/dataset_info.json --manifest data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/manifest_train.csv --manifest data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/manifest_val.csv --output artifacts/case02/experiment-manifest.json
+```
+
+Манифест записывает хеши файлов, метаданные чекпойнта, текущий Git-коммит и версии окружения. Текущий коммит не обязательно использовался при обучении, а хеши манифестов не подтверждают содержимое отдельных файлов данных.
+
 ```python
 from apps.service.case02 import Extractor
 
