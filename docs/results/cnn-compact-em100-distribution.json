@@ -1,0 +1,21 @@
+{
+  "source": "docs/results/cnn-compact-em100.json",
+  "source_sha256": "dc971052b098136f7ef1d30488446c90bf0754608d97823a142d70d4075a555d",
+  "split": "em",
+  "selection": "первые записи манифеста",
+  "summary": {
+    "cnn": {
+      "attempted": 100,
+      "succeeded": 100,
+      "failures": [],
+      "quantiles_successful_only": {
+        "response_rmse": {
+          "median": 0.1535523651113432,
+          "p90": 0.20528762833786193,
+          "p95": 0.22470674183052045
+        }
+      }
+    }
+  },
+  "note": "Квантили только для успешных файлов; при разных отказах сравнение не парное."
+}

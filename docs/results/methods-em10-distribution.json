@@ -1,0 +1,60 @@
+{
+  "source": "docs/results/compact-comparison-em10.json",
+  "source_sha256": "89d7dfa53a0aa9caa19f66fa1d082a956428abf6c4d0c12718623e84c91d1a42",
+  "split": "em",
+  "selection": "первые записи манифеста",
+  "summary": {
+    "cnn": {
+      "attempted": 10,
+      "succeeded": 10,
+      "failures": [],
+      "quantiles_successful_only": {
+        "response_rmse": {
+          "median": 0.15836444003225433,
+          "p90": 0.1967644294642741,
+          "p95": 0.1981302516534941
+        }
+      }
+    },
+    "cnn_trf": {
+      "attempted": 10,
+      "succeeded": 8,
+      "failures": [
+        {
+          "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        }
+      ],
+      "quantiles_successful_only": {
+        "response_rmse": {
+          "median": 0.003784619458818153,
+          "p90": 0.005166844096227003,
+          "p95": 0.00528417906153736
+        }
+      }
+    },
+    "de": {
+      "attempted": 10,
+      "succeeded": 10,
+      "failures": [],
+      "quantiles_successful_only": {
+        "response_rmse": {
+          "median": 0.3591223303611174,
+          "p90": 0.3876446623726403,
+          "p95": 0.3896062770197221
+        }
+      }
+    }
+  },
+  "note": "Квантили только для успешных файлов; при разных отказах сравнение не парное."
+}

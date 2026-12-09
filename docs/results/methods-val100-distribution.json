@@ -1,0 +1,191 @@
+{
+  "source": "docs/results/compact-comparison-val100.json",
+  "source_sha256": "ca91cba1715aadb1bad5bd0964c34bd1a45668b800d67f94c1579a07857aa5fe",
+  "split": "val",
+  "selection": "первые записи манифеста",
+  "summary": {
+    "cnn": {
+      "attempted": 100,
+      "succeeded": 100,
+      "failures": [],
+      "quantiles_successful_only": {
+        "response_rmse": {
+          "median": 0.16653406522605285,
+          "p90": 0.21339788852769837,
+          "p95": 0.2188258406373299
+        },
+        "q_ape_percent": {
+          "median": 5.3631164469274015,
+          "p90": 12.184672174018793,
+          "p95": 13.579569621631618
+        },
+        "m_mae_diagonal": {
+          "median": 0.2262696997495368,
+          "p90": 0.29121748061928276,
+          "p95": 0.322174277472853
+        },
+        "m_mae_near": {
+          "median": 0.034563809633255005,
+          "p90": 0.04583882283080708,
+          "p95": 0.04710753736170856
+        },
+        "m_mae_cross": {
+          "median": 0.00475783902220428,
+          "p90": 0.006781342660542578,
+          "p95": 0.006968081241939216
+        },
+        "m_mae_ports": {
+          "median": 0.0091991126537323,
+          "p90": 0.015968096256256104,
+          "p95": 0.017567449808120725
+        }
+      }
+    },
+    "cnn_trf": {
+      "attempted": 100,
+      "succeeded": 90,
+      "failures": [
+        {
+          "path": "val/va_000028.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000036.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000043.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000060.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000066.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000067.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000069.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000071.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000082.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        },
+        {
+          "path": "val/va_000094.s2p",
+          "error": {
+            "code": "method_failed",
+            "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+          }
+        }
+      ],
+      "quantiles_successful_only": {
+        "response_rmse": {
+          "median": 4.489307632186325e-05,
+          "p90": 0.0530618834581731,
+          "p95": 0.06569360718624569
+        },
+        "q_ape_percent": {
+          "median": 0.0012774534716195837,
+          "p90": 7.585764974453072,
+          "p95": 13.796001876917098
+        },
+        "m_mae_diagonal": {
+          "median": 5.939364796684846e-05,
+          "p90": 0.3156198054854763,
+          "p95": 0.34477324851475993
+        },
+        "m_mae_near": {
+          "median": 3.7080930702103714e-05,
+          "p90": 0.06648287548581894,
+          "p95": 0.07310172804097506
+        },
+        "m_mae_cross": {
+          "median": 1.4146558815042128e-05,
+          "p90": 0.011875950666905711,
+          "p95": 0.013431167954695403
+        },
+        "m_mae_ports": {
+          "median": 2.9486249727983527e-06,
+          "p90": 0.0020314026161138096,
+          "p95": 0.004850409160745746
+        }
+      }
+    },
+    "de": {
+      "attempted": 100,
+      "succeeded": 100,
+      "failures": [],
+      "quantiles_successful_only": {
+        "response_rmse": {
+          "median": 0.3421456852207998,
+          "p90": 0.3925093655002807,
+          "p95": 0.40308355601110907
+        },
+        "q_ape_percent": {
+          "median": 8.901539127870858,
+          "p90": 20.11901467363944,
+          "p95": 23.27117893284578
+        },
+        "m_mae_diagonal": {
+          "median": 0.6079841883210725,
+          "p90": 0.769146072696035,
+          "p95": 0.7885288372159392
+        },
+        "m_mae_near": {
+          "median": 0.07182762990277078,
+          "p90": 0.09235511311214492,
+          "p95": 0.09556861399973456
+        },
+        "m_mae_cross": {
+          "median": 0.007114179335150775,
+          "p90": 0.010017980548194068,
+          "p95": 0.010909659209770682
+        },
+        "m_mae_ports": {
+          "median": 0.06119028478136851,
+          "p90": 0.10880189600244838,
+          "p95": 0.11976613950600144
+        }
+      }
+    }
+  },
+  "note": "Квантили только для успешных файлов; при разных отказах сравнение не парное."
+}
