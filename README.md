@@ -71,6 +71,14 @@ python -m apps.training.case02.evaluate_em data/ds_filter_12order --manifest art
 
 В `artifacts/case02/em-splits/` создаются `dev.json` и `holdout.json`. Отложенную выборку используют после выбора модели и фиксации настроек. При добавлении файлов существующие назначения не меняются, но состав выборок и отчёт нужно зафиксировать заново.
 
+Для оценки диапазонов 29 элементов M и log(Q) по train и их покрытия на validation:
+
+```bash
+python -m apps.training.case02.parameter_ranges --output artifacts/case02/parameter-ranges.json
+```
+
+По умолчанию используются первые 10 000 train и 1 000 val из манифестов. Наблюдаемые минимумы и максимумы не являются физическими границами; их необходимо согласовать перед применением в оптимизаторе.
+
 ## Полезные ссылки
 
 - [Просмотр S-параметров](https://tersaeda.com/ru/tools/touchstone-viewer)
