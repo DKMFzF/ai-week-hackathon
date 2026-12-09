@@ -19,6 +19,63 @@ uv run uvicorn app.main:app --reload --port 8000
 Настройки читаются из окружения с префиксом `CASE02_` (см. `.env.example`). Источники CORS
 перечисляются через запятую: `CASE02_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000`.
 
+## Облачные сервисы
+
+Бэкенд подключается к Yandex Managed Service for Valkey и Yandex Managed Service for YDB.
+
+| Переменная | Назначение |
+| --- | --- |
+| `CASE02_VALKEY_HOST`, `CASE02_VALKEY_PORT` | Хост и порт Valkey (TLS + публичный доступ → 6380) |
+| `CASE02_VALKEY_USERNAME`, `CASE02_VALKEY_PASSWORD` | Пользователь и пароль Valkey |
+| `CASE02_VALKEY_DB`, `CASE02_VALKEY_TLS` | Номер базы и режим TLS |
+| `CASE02_VALKEY_CA_CERT_FILE` | Путь к корневому сертификату Yandex Cloud |
+| `CASE02_VALKEY_SSL_CHECK_HOSTNAME` | Проверять соответствие hostname сертификату (по умолчанию `true`) |
+| `CASE02_YDB_ENDPOINT`, `CASE02_YDB_DATABASE` | grpcs-эндпоинт и путь базы YDB |
+| `CASE02_YDB_TOKEN` | IAM-токен для YDB (живёт около 12 часов) |
+
+`task token` перевыпускает IAM-токен, кладёт его в `~/my_token` и обновляет
+`apps/service/backend/.env`. Если `CASE02_YDB_TOKEN` пуст, используется
+`ydb.credentials_from_env_variables()` — ключ сервисного аккаунта или метаданные ВМ.
+
+Состояние подключений отдаёт `GET /api/v1/health/dependencies`:
+
+```json
+{
+  "status": "degraded",
+  "valkey": {"status": "unavailable", "latency_ms": null, "error": "..."},
+  "ydb": {"status": "ok", "latency_ms": 91.16, "error": null}
+}
+```
+
+Возможные значения статуса: `ok`, `unavailable`, `not_configured`. Кластер `valkey-tls`
+создан с TLS и публичным IP, поэтому доступен и с рабочей машины, и из облачной сети.
+Подключение идёт на порт 6380, корневой сертификат — `certs/YandexInternalRootCA.crt`
+(скачан с `https://storage.yandexcloud.net/cloud-certs/RootCA.pem`). YDB serverless
+доступен по интернету.
+
+### Локальный Valkey (опционально)
+
+Если облако недоступно (нет сети или квоты), можно поднять Valkey в Docker. Адрес
+переопределяется в `apps/service/backend/.env.local`: файл читается после `.env` (поздние
+файлы приоритетнее) и не попадает в git.
+
+```dotenv
+CASE02_VALKEY_HOST=localhost
+CASE02_VALKEY_PORT=6379
+CASE02_VALKEY_USERNAME=
+CASE02_VALKEY_PASSWORD=
+CASE02_VALKEY_TLS=false
+CASE02_VALKEY_CA_CERT_FILE=
+```
+
+```bash
+task valkey        # docker compose up -d valkey
+task backend       # API видит локальный Valkey
+task valkey-down   # остановить контейнер
+```
+
+Чтобы вернуться к облачному кластеру, удалите `.env.local`.
+
 ## Проверки
 
 ```bash
@@ -31,9 +88,10 @@ uv run ruff check .
 
 ```
 app/
-  main.py          создание FastAPI-приложения, CORS и обработчики ошибок
+  main.py          создание FastAPI-приложения, CORS, lifespan и обработчики ошибок
   api/router.py    сборка версий API под /api/v1
-  api/routes/      маршруты (сейчас health)
+  api/routes/      маршруты (health и health/dependencies)
+  clients/         подключения к Valkey и YDB
   core/config.py   настройки через pydantic-settings
   core/errors.py   единый формат ошибок
   schemas/         Pydantic-схемы ответов

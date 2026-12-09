@@ -1,19 +1,38 @@
 """Настройки сервиса, читаются из окружения с префиксом CASE02_."""
 
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_prefix="CASE02_", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(".env", ".env.local"), env_prefix="CASE02_", extra="ignore"
+    )
 
     app_name: str = "Case 02 API"
     environment: Literal["local", "test", "production"] = "local"
     api_prefix: str = "/api/v1"
-    cors_origins: list[str] = ["http://localhost:3000"]
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+
+    # Yandex Managed Service for Valkey: подключение без TLS идёт на порт 6379.
+    valkey_host: str | None = None
+    valkey_port: int = 6379
+    valkey_username: str | None = None
+    valkey_password: str | None = None
+    valkey_db: int = 0
+    valkey_tls: bool = False
+    valkey_ca_cert_file: str | None = None
+    valkey_ssl_check_hostname: bool = True
+    valkey_timeout_seconds: float = 5.0
+
+    # Yandex Managed Service for YDB: grpcs-эндпоинт и путь базы внутри облака.
+    ydb_endpoint: str | None = None
+    ydb_database: str | None = None
+    ydb_token: str | None = None
+    ydb_connect_timeout_seconds: float = 5.0
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -22,6 +41,33 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @field_validator(
+        "valkey_host",
+        "valkey_username",
+        "valkey_password",
+        "valkey_ca_cert_file",
+        "ydb_endpoint",
+        "ydb_database",
+        "ydb_token",
+        mode="before",
+    )
+    @classmethod
+    def empty_to_none(cls, value: object) -> object:
+        """Пустое значение в окружении означает, что интеграция не настроена."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @property
+    def valkey_configured(self) -> bool:
+        """Настроено ли подключение к Valkey."""
+        return self.valkey_host is not None
+
+    @property
+    def ydb_configured(self) -> bool:
+        """Настроено ли подключение к YDB."""
+        return self.ydb_endpoint is not None and self.ydb_database is not None
 
 
 @lru_cache

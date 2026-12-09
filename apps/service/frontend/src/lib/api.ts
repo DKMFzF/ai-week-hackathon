@@ -1,4 +1,4 @@
-import type { ApiErrorBody, HealthResponse } from "./types";
+import type { ApiErrorBody, DependenciesHealthResponse, HealthResponse } from "./types";
 
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000"
@@ -54,4 +54,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   return request<HealthResponse>("/api/v1/health", { signal });
+}
+
+export function getDependenciesHealth(
+  signal?: AbortSignal,
+): Promise<DependenciesHealthResponse> {
+  return request<DependenciesHealthResponse>("/api/v1/health/dependencies", { signal });
 }

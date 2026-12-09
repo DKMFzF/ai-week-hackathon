@@ -36,8 +36,34 @@ tasks:
       - cd apps/service/frontend && npm run lint && npm run typecheck
 
   build:
-    desc: Собрать фронтенд для production
+    desc: Собрать статический фронтенд в apps/service/frontend/out
     dir: apps/service/frontend
     cmds:
       - npm run build
+
+  preview:
+    desc: Раздать статическую сборку из out/ на порту 3000
+    dir: apps/service/frontend
+    cmds:
+      - npm run preview
+
+  token:
+    desc: Перевыпустить IAM-токен Yandex Cloud и обновить .env бэкенда
+    cmds:
+      - ./scripts/refresh-yc-token.sh
+
+  check-deps:
+    desc: Проверить доступность Valkey и YDB через API
+    cmds:
+      - curl -fsS http://localhost:8000/api/v1/health/dependencies
+
+  valkey:
+    desc: Поднять локальный Valkey в Docker (порт 6379)
+    cmds:
+      - docker compose up -d valkey
+
+  valkey-down:
+    desc: Остановить локальный Valkey
+    cmds:
+      - docker compose down
 

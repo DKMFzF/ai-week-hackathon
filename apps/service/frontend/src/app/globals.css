@@ -1,12 +1,52 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-mono:
-    ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+:root {
+  color-scheme: light;
 }
 
 body {
-  font-family: var(--font-sans);
+  margin: 0;
+}
+
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--g-color-base-background);
+  color: var(--g-color-text-primary);
+}
+
+.page-header {
+  border-bottom: 1px solid var(--g-color-line-generic);
+  background-color: var(--g-color-base-float);
+}
+
+.page-main {
+  flex: 1;
+  padding-block: var(--g-spacing-8);
+}
+
+.page-footer {
+  border-top: 1px solid var(--g-color-line-generic);
+  background-color: var(--g-color-base-float);
+}
+
+.page-header__row,
+.page-footer__row {
+  padding-block: var(--g-spacing-4);
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--g-color-base-brand);
+  color: var(--g-color-text-brand-contrast);
+  font: 600 12px/1 var(--g-font-family-sans);
+}
+
+.hero-text {
+  max-width: 48rem;
 }

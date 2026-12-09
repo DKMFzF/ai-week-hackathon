@@ -1,4 +1,20 @@
+"use client";
+
+import { CircleCheck } from "@gravity-ui/icons";
+import {
+  Card,
+  Col,
+  Container,
+  Flex,
+  Icon,
+  Label,
+  Link,
+  Row,
+  Text,
+} from "@gravity-ui/uikit";
+
 import { BackendStatus } from "@/components/backend-status";
+import { StoragesStatus } from "@/components/storages-status";
 import { API_BASE_URL } from "@/lib/api";
 
 const capabilities = [
@@ -25,80 +41,113 @@ const scenario = [
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-slate-900 text-xs font-semibold text-white">
-              СВЧ
-            </span>
-            <div>
-              <p className="text-sm font-semibold">Платформа СВЧ</p>
-              <p className="text-xs text-slate-500">Кейс 02 · эквивалентные параметры</p>
-            </div>
-          </div>
-          <span className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">
-            MVP
-          </span>
-        </div>
+    <div className="page-shell">
+      <header className="page-header">
+        <Container size="l" gutters="spacing-6">
+          <Flex
+            className="page-header__row"
+            alignItems="center"
+            justifyContent="space-between"
+            gap="spacing-4"
+            wrap
+          >
+            <Flex alignItems="center" gap="spacing-3">
+              <span className="brand-mark">СВЧ</span>
+              <Flex direction="column">
+                <Text variant="subheader-2">Платформа СВЧ</Text>
+                <Text variant="caption-2" color="secondary">
+                  Кейс 02 · эквивалентные параметры
+                </Text>
+              </Flex>
+            </Flex>
+            <Label size="m" theme="utility">
+              MVP
+            </Label>
+          </Flex>
+        </Container>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-        <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
-          Кейс 02 · 12 резонаторов
-        </p>
-        <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          Извлечение M и Q из отклика фильтра
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-          Инженер загружает S2P, получает матрицу связи, добротность и восстановленный отклик.
-          Проверки показывают, можно ли доверять результату, а решение сохраняется в истории
-          версий.
-        </p>
+      <main className="page-main">
+        <Container size="l" gutters="spacing-6" rowGap="spacing-6">
+          <Flex direction="column" gap="spacing-3">
+            <Text variant="caption-2" color="brand">
+              КЕЙС 02 · 12 РЕЗОНАТОРОВ
+            </Text>
+            <Text as="h1" variant="display-2">
+              Извлечение M и Q из отклика фильтра
+            </Text>
+            <Text as="p" variant="body-2" color="secondary" className="hero-text">
+              Инженер загружает S2P, получает матрицу связи, добротность и восстановленный
+              отклик. Проверки показывают, можно ли доверять результату, а решение сохраняется в
+              истории версий.
+            </Text>
+          </Flex>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[3fr_2fr]">
-          <BackendStatus />
+          <Row gap="spacing-6">
+            <Col size={[12, { l: 7 }]}>
+              <Flex direction="column" gap="spacing-4">
+                <BackendStatus />
+                <StoragesStatus />
+              </Flex>
+            </Col>
+            <Col size={[12, { l: 5 }]}>
+              <Card view="outlined" padding="spacing-5" height="100%">
+                <Flex direction="column" gap="spacing-4">
+                  <Text variant="subheader-2">Сценарий MVP</Text>
+                  <Flex direction="column" gap="spacing-3">
+                    {scenario.map((step, index) => (
+                      <Flex key={step} alignItems="flex-start" gap="spacing-3">
+                        <Label size="s" theme="normal">
+                          {index + 1}
+                        </Label>
+                        <Text variant="body-1" color="secondary">
+                          {step}
+                        </Text>
+                      </Flex>
+                    ))}
+                  </Flex>
+                </Flex>
+              </Card>
+            </Col>
+          </Row>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-900">Сценарий MVP</h2>
-            <ol className="mt-4 space-y-3">
-              {scenario.map((step, index) => (
-                <li key={step} className="flex gap-3 text-sm text-slate-600">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-slate-100 font-mono text-xs text-slate-700">
-                    {index + 1}
-                  </span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
-
-        <section className="mt-6 grid gap-4 sm:grid-cols-3">
-          {capabilities.map((item) => (
-            <article
-              key={item.title}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <h2 className="text-sm font-semibold text-slate-900">{item.title}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{item.text}</p>
-            </article>
-          ))}
-        </section>
+          <Row gap="spacing-4">
+            {capabilities.map((item) => (
+              <Col key={item.title} size={[12, { s: 6, l: 4 }]}>
+                <Card view="outlined" padding="spacing-5" height="100%">
+                  <Flex direction="column" gap="spacing-2">
+                    <Flex alignItems="center" gap="spacing-2">
+                      <Icon data={CircleCheck} size={16} />
+                      <Text variant="subheader-1">{item.title}</Text>
+                    </Flex>
+                    <Text variant="body-1" color="secondary">
+                      {item.text}
+                    </Text>
+                  </Flex>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        </Container>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-slate-500">
-          <span>API: FastAPI · UI: Next.js</span>
-          <a
-            className="font-medium text-slate-700 underline-offset-4 hover:underline"
-            href={`${API_BASE_URL}/docs`}
-            target="_blank"
-            rel="noreferrer"
+      <footer className="page-footer">
+        <Container size="l" gutters="spacing-6">
+          <Flex
+            className="page-footer__row"
+            alignItems="center"
+            justifyContent="space-between"
+            gap="spacing-3"
+            wrap
           >
-            Открыть Swagger
-          </a>
-        </div>
+            <Text variant="caption-2" color="secondary">
+              API: FastAPI · UI: Next.js + Gravity UI · статическая сборка
+            </Text>
+            <Link href={`${API_BASE_URL}/docs`} target="_blank" rel="noreferrer" view="primary">
+              Открыть Swagger
+            </Link>
+          </Flex>
+        </Container>
       </footer>
     </div>
   );

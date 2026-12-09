@@ -1,12 +1,41 @@
 """Точка входа HTTP API платформы СВЧ."""
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.api.router import api_router
+from app.clients.valkey import close_valkey_client, create_valkey_client
+from app.clients.ydb import close_ydb_connection, create_ydb_connection
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Подключить внешние хранилища и освободить их при остановке."""
+    settings = get_settings()
+    valkey_client = create_valkey_client(settings)
+
+    ydb_connection = None
+    try:
+        ydb_connection = create_ydb_connection(settings)
+    except Exception:
+        logger.warning("Не удалось подключиться к YDB при старте", exc_info=True)
+
+    app.state.valkey = valkey_client
+    app.state.ydb = ydb_connection
+
+    yield
+
+    close_ydb_connection(ydb_connection)
+    close_valkey_client(valkey_client)
 
 
 def create_app() -> FastAPI:
@@ -15,6 +44,7 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=__version__,
         description="Извлечение эквивалентных параметров СВЧ-фильтра (кейс 02).",
+        lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,

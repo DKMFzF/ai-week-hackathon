@@ -9,7 +9,14 @@ from app.main import create_app
 
 
 @pytest.fixture()
-def app() -> FastAPI:
+def app(monkeypatch: pytest.MonkeyPatch) -> FastAPI:
+    """Создать приложение без реальных подключений к облачным хранилищам."""
+    monkeypatch.setenv("CASE02_VALKEY_HOST", "")
+    monkeypatch.setenv("CASE02_VALKEY_USERNAME", "")
+    monkeypatch.setenv("CASE02_VALKEY_PASSWORD", "")
+    monkeypatch.setenv("CASE02_YDB_ENDPOINT", "")
+    monkeypatch.setenv("CASE02_YDB_DATABASE", "")
+    monkeypatch.setenv("CASE02_YDB_TOKEN", "")
     get_settings.cache_clear()
     return create_app()
 

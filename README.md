@@ -75,8 +75,10 @@ python -m apps.training.case02.evaluate_em data/ds_filter_12order --manifest art
 
 Сервис платформы разделён на два приложения:
 
-- `apps/service/backend` — FastAPI (Python 3.12, [uv](https://docs.astral.sh/uv/));
-- `apps/service/frontend` — Next.js (App Router, TypeScript, Tailwind CSS).
+- `apps/service/backend` — FastAPI (Python 3.12, [uv](https://docs.astral.sh/uv/)) с
+  подключениями к Yandex Managed Service for Valkey и YDB;
+- `apps/service/frontend` — Next.js (App Router, TypeScript, Gravity UI) со статическим
+  экспортом.
 
 Требования: Python 3.12, uv, Node.js 20.9+ и npm. Установка и запуск из корня:
 
@@ -97,6 +99,17 @@ Swagger — <http://localhost:8000/docs>, интерфейс — <http://localho
 окружения с префиксом `CASE02_` (см. `apps/service/backend/.env.example`), фронтенд
 использует `NEXT_PUBLIC_API_BASE_URL`. Контракт ошибок и структура приложений описаны в
 README каждого приложения.
+
+`task build` собирает статический фронтенд в `apps/service/frontend/out`, `task preview`
+раздаёт его на :3000, `task check-deps` проверяет подключения к Valkey и YDB через
+`/api/v1/health/dependencies`. IAM-токен для YDB живёт около 12 часов, его перевыпускает
+`task token` (обновляет `~/my_token` и `.env` бэкенда).
+
+`task valkey` поднимает локальный Valkey в Docker на случай работы без облака
+(`task valkey-down` останавливает контейнер, адрес переопределяется в
+`apps/service/backend/.env.local`). Облачный кластер `valkey-tls` создан с TLS и публичным
+IP и доступен с рабочей машины на порту 6380 с корневым сертификатом из
+`apps/service/backend/certs/`.
 
 ## Полезные ссылки
 
