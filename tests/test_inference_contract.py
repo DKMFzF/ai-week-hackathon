@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from apps.service.inference import InferenceService
-from docs.case02_reference import nominal_matrix
+from docs.case02_reference import POSITIONS, forward_s, nominal_matrix
 
 
 class InferenceContractTests(unittest.TestCase):
@@ -58,6 +58,19 @@ class InferenceContractTests(unittest.TestCase):
             self.assertEqual(result['status'], 'error')
             self.assertIsNone(result['result'])
             self.assertEqual(result['error']['code'], 'method_failed')
+
+    def test_standalone_evolution_uses_no_checkpoint(self):
+        frequencies = np.array([12.7e9, 12.73e9, 12.76e9])
+        observed = forward_s(frequencies, self.matrix, 6000.0)
+        center = np.array([self.matrix[i, j] for i, j in POSITIONS] + [np.log(6000.)])
+        service = InferenceService(bounds=(center - 0.1, center + 0.1),
+                                   method_options={'de_nominal': {'maxiter': 0, 'popsize': 1}})
+        result = service.infer_arrays(frequencies, observed, method='de_nominal')
+        self.assertEqual(result['status'], 'ok')
+        self.assertIsNone(result['provenance']['model_sha256'])
+        self.assertEqual(result['diagnostics']['method']['initialization'], 'nominal')
+        self.assertLess(result['validation']['response_rmse'], 1e-10)
+        json.dumps(result, allow_nan=False)
 
     def test_invalid_method_options_are_rejected(self):
         with self.assertRaises(ValueError):

@@ -47,7 +47,9 @@ class InferenceService:
         self.checkpoint = Path(checkpoint) if checkpoint is not None else None
         self.bounds = bounds
         self.methods = {'cnn': self._cnn, 'trf': self._trf, 'cnn_trf': self._cnn_trf,
-                        'de_trf': self._de_trf, 'cnn_local': self._cnn_local}
+                        'de': self._de, 'de_nominal': self._de_nominal,
+                        'de_trf': self._de_trf, 'de_trf_nominal': self._de_trf_nominal,
+                        'cnn_local': self._cnn_local}
         if methods:
             if self.methods.keys() & methods.keys():
                 raise ValueError('Нельзя заменить встроенный метод пользовательским')
@@ -55,7 +57,10 @@ class InferenceService:
         self.method_options = {
             'trf': {'starts': 3, 'seed': 42, 'max_nfev': 100},
             'cnn_trf': {'max_nfev': 100},
+            'de': {'seed': 42, 'maxiter': 20, 'popsize': 2, 'max_nfev': 100},
+            'de_nominal': {'seed': 42, 'maxiter': 20, 'popsize': 2, 'max_nfev': 100},
             'de_trf': {'seed': 42, 'maxiter': 2, 'popsize': 2, 'max_nfev': 100},
+            'de_trf_nominal': {'seed': 42, 'maxiter': 2, 'popsize': 2, 'max_nfev': 100},
             'cnn_local': {'seed': 42, 'rounds': 2, 'synthetic_count': 64, 'steps': 20,
                           'radius': 0.05, 'learning_rate': 0.0001},
         }
@@ -97,13 +102,33 @@ class InferenceService:
         return result['M'], result['Q'], {'optimizer_status': result['status'],
                                           'forward_calls': result['forward_calls']}
 
-    def _de_trf(self, f, s):
+    def _evolution(self, f, s, *, name, initialization, refine_after):
         lower, upper = self._bounds()
-        result = search(f, s, lower, upper, **self.method_options.get('de_trf', {}))
-        if not result['trf']['success']:
+        result = search(f, s, lower, upper, initialization=initialization,
+                        refine_after=refine_after, **self.method_options[name])
+        de = result['de']
+        if refine_after and not result['trf']['success']:
             raise MethodFailure('TRF не сошёлся: ' + result['trf']['message'])
-        return result['trf']['M'], result['trf']['Q'], {
-            'de_converged': result['de']['success'], 'forward_calls': result['total_forward_calls']}
+        selected = result['trf'] if refine_after else de
+        return selected['M'], selected['Q'], {
+            'de_converged': de['success'], 'de_message': de['message'],
+            'de_complex_rmse': de['complex_rmse'], 'de_forward_calls': de['forward_calls'],
+            'de_seconds': de['seconds'], 'de_candidate': {'M': de['M'].tolist(), 'Q': de['Q']},
+            'forward_calls': result['total_forward_calls'], 'initialization': initialization,
+            'trf_status': result['trf']['status'] if refine_after else None,
+            'trf_seconds': result['trf']['seconds'] if refine_after else None}
+
+    def _de(self, f, s):
+        return self._evolution(f, s, name='de', initialization='random', refine_after=False)
+
+    def _de_nominal(self, f, s):
+        return self._evolution(f, s, name='de_nominal', initialization='nominal', refine_after=False)
+
+    def _de_trf(self, f, s):
+        return self._evolution(f, s, name='de_trf', initialization='random', refine_after=True)
+
+    def _de_trf_nominal(self, f, s):
+        return self._evolution(f, s, name='de_trf_nominal', initialization='nominal', refine_after=True)
 
     def _cnn_local(self, f, s):
         lower, upper = self._bounds()
@@ -165,7 +190,7 @@ class InferenceService:
             model_hash = _digest(self.checkpoint) if uses_model and self.checkpoint is not None else None
             envelope['method']['version'] = f'sha256:{model_hash}' if model_hash else '1.0'
             bounds_hash = None
-            if method in ('trf', 'cnn_trf', 'de_trf', 'cnn_local'):
+            if method in ('trf', 'cnn_trf', 'de', 'de_nominal', 'de_trf', 'de_trf_nominal', 'cnn_local'):
                 lower, upper = self._bounds()
                 bounds_hash = hashlib.sha256(json.dumps(
                     [lower.tolist(), upper.tolist()], allow_nan=False, separators=(',', ':')).encode()).hexdigest()

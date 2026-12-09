@@ -6,10 +6,11 @@ import numpy as np
 from scipy.optimize import differential_evolution
 
 from apps.service.refinement import refine
-from docs.case02_reference import POSITIONS, forward_s
+from docs.case02_reference import POSITIONS, forward_s, nominal_matrix
 
 
-def search(frequencies_hz, s, lower, upper, *, seed=42, maxiter=2, popsize=2, max_nfev=100):
+def search(frequencies_hz, s, lower, upper, *, seed=42, maxiter=2, popsize=2, max_nfev=100,
+           initialization='random', refine_after=True):
     """Исследовать 29 элементов M и log(Q) в заданных границах."""
     frequencies = np.asarray(frequencies_hz, dtype=float)
     observed = np.asarray(s, dtype=np.complex128)
@@ -23,6 +24,14 @@ def search(frequencies_hz, s, lower, upper, *, seed=42, maxiter=2, popsize=2, ma
         raise ValueError('Ожидаются возрастающие частоты в Гц и конечные S формы (F, 2, 2)')
     if maxiter < 0 or popsize < 1 or max_nfev < 1:
         raise ValueError('Недопустимый бюджет оптимизации')
+    if initialization not in ('random', 'nominal'):
+        raise ValueError('Неизвестный способ инициализации')
+    x0 = None
+    if initialization == 'nominal':
+        nominal = nominal_matrix()
+        x0 = np.array([nominal[i, j] for i, j in POSITIONS] + [np.log(6000.)])
+        if np.any(x0 < lower) or np.any(x0 > upper):
+            raise ValueError('Номинальные M и Q=6000 находятся вне заданных границ')
     selected = observed[:, [0, 1, 1], [0, 0, 1]]
     calls = 0
 
@@ -41,13 +50,14 @@ def search(frequencies_hz, s, lower, upper, *, seed=42, maxiter=2, popsize=2, ma
 
     start = time.perf_counter()
     result = differential_evolution(objective, list(zip(lower, upper)), seed=seed,
-                                    maxiter=maxiter, popsize=popsize, polish=False, workers=1)
+                                    maxiter=maxiter, popsize=popsize, polish=False, workers=1, x0=x0)
     de_seconds = time.perf_counter() - start
     matrix, q = unpack(result.x)
     de_rmse = float(np.sqrt(2 * result.fun / selected.size))
-    refined = refine(frequencies, observed, matrix, q, lower, upper, max_nfev=max_nfev)
+    refined = refine(frequencies, observed, matrix, q, lower, upper, max_nfev=max_nfev) if refine_after else None
     return {'de': {'M': matrix, 'Q': q, 'complex_rmse': de_rmse, 'success': bool(result.success),
                    'message': result.message, 'forward_calls': calls, 'seconds': de_seconds,
-                   'seed': seed, 'maxiter': maxiter, 'popsize': popsize},
-            'trf': refined, 'total_seconds': de_seconds + refined['seconds'],
-            'total_forward_calls': calls + refined['forward_calls']}
+                   'seed': seed, 'maxiter': maxiter, 'popsize': popsize,
+                   'initialization': initialization},
+            'trf': refined, 'total_seconds': de_seconds + (refined['seconds'] if refined else 0),
+            'total_forward_calls': calls + (refined['forward_calls'] if refined else 0)}
