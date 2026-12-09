@@ -71,6 +71,14 @@ python -m apps.training.case02.evaluate_em data/ds_filter_12order --manifest art
 
 В `artifacts/case02/em-splits/` создаются `dev.json` и `holdout.json`. Отложенную выборку используют после выбора модели и фиксации настроек. При добавлении файлов существующие назначения не меняются, но состав выборок и отчёт нужно зафиксировать заново.
 
+Предварительное измерение устойчивости на первых 100 файлах EM-dev:
+
+```bash
+python -m apps.training.case02.stability data/ds_filter_12order --manifest artifacts/case02/em-splits/dev.json --output artifacts/case02/em-stability.json
+```
+
+Скрипт добавляет комплексный шум в линейном масштабе S, повторяет извлечение и измеряет изменение групп M с согласованием знаков и относительное изменение Q. Параметры `--noise`, `--perturbations`, `--seed` и `--limit` фиксируются в отчёте. Уровень шума и пороги доверия требуют согласования; устойчивость к шуму сама по себе не подтверждает точность параметров.
+
 ## Полезные ссылки
 
 - [Просмотр S-параметров](https://tersaeda.com/ru/tools/touchstone-viewer)
