@@ -24,11 +24,19 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
               'trust': {'status': 'unknown', 'reason': 'Расчёт не завершён'},
               'metrics': None, 'provenance': None, 'diagnostics': None, 'error': None}
     try:
+        if not isinstance(inputs, dict) or not isinstance(config, dict) or not isinstance(passport, dict):
+            raise ValueError('Ожидаются словари inputs, config и passport')
         data = inputs['s_params']
         f = np.asarray(data['f_hz'], dtype=float)
         raw_s = data['s']
-        s = (np.asarray(raw_s['real'], dtype=float) + 1j * np.asarray(raw_s['imag'], dtype=float)
-             if isinstance(raw_s, dict) else np.asarray(raw_s, dtype=complex))
+        if isinstance(raw_s, dict):
+            real = np.asarray(raw_s['real'], dtype=float)
+            imag = np.asarray(raw_s['imag'], dtype=float)
+            if real.shape != imag.shape:
+                raise ValueError('Формы real и imag должны совпадать')
+            s = real + 1j * imag
+        else:
+            s = np.asarray(raw_s, dtype=complex)
         if (f.ndim != 1 or len(f) < 2 or s.shape != (len(f), 2, 2)
                 or not np.isfinite(f).all() or np.any(f <= 0) or np.any(np.diff(f) <= 0)
                 or not np.isfinite(s).all()):
@@ -67,6 +75,12 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
         def range_check(output):
             if not ranges:
                 return _check('ranges', reason='Диапазоны параметров не заданы')
+            if not isinstance(ranges, dict):
+                raise ValueError('Диапазоны параметров должны быть словарём')
+            for bounds in ranges.values():
+                values = np.asarray(bounds, dtype=float)
+                if values.shape != (2,) or not np.isfinite(values).all() or values[0] > values[1]:
+                    raise ValueError('Некорректный диапазон параметров в паспорте')
             m, q = np.asarray(output['M']), output['Q']
             names = [(f'M{i+1}_{j+1}', float(m[i, j])) for i, j in POSITIONS] + [('Q', q)]
             missing = [name for name, _ in names if name not in ranges]
@@ -97,6 +111,8 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
                            'Комплексный RMSE для S11, S21 и S22; порог требует калибровки')
         stability = config.get('stability')
         if stability is not None:
+            if not isinstance(stability, dict):
+                raise ValueError('Параметры устойчивости должны быть словарём')
             noise_level = float(stability['noise_level'])
             perturbations = stability['perturbations']
             seed = stability['seed']
@@ -105,6 +121,8 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
                     not isinstance(seed, int) or isinstance(seed, bool) or seed < 0):
                 raise ValueError('Некорректные параметры проверки устойчивости')
             limits = passport.get('thresholds', {}).get('stability') or {}
+            if not isinstance(limits, dict):
+                raise ValueError('Пороги устойчивости должны быть словарём')
             limit_m, limit_q = limits.get('max_group_mae_m'), limits.get('max_relative_change_q')
             for threshold in (limit_m, limit_q):
                 if threshold is not None and (not np.isfinite(threshold) or threshold < 0):
