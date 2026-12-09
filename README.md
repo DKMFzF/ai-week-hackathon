@@ -34,6 +34,8 @@ python -m apps.training.case02.train --epochs 10 --train-limit 10000 --val-limit
 
 Результат сохраняется в `artifacts/case02/cnn.pt`. Использование из Python:
 
+Новые чекпойнты также содержат параметры запуска, версии Python, PyTorch и NumPy, устройство и время подготовки и обучения до выбранной эпохи. Веса прежнего формата остаются совместимы с `Extractor`.
+
 ```python
 from apps.service.case02 import Extractor
 

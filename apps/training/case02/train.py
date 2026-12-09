@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 import random
+import platform
+import time
 
 import numpy as np
 import torch
@@ -30,6 +32,7 @@ def main():
     if min(args.train_limit, args.val_limit, args.epochs, args.batch_size) < 1 or args.workers < 0:
         parser.error('Размеры выборок, число эпох и batch-size должны быть положительными')
 
+    preparation_start = time.perf_counter()
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -45,6 +48,8 @@ def main():
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
     loss_fn = nn.HuberLoss()
     info = json.loads((args.data / 'dataset_info.json').read_text(encoding='utf-8'))
+    preparation_seconds = time.perf_counter() - preparation_start
+    training_start = time.perf_counter()
     best = float('inf')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     print(f'device={device} train={len(train)} val={len(val)}', flush=True)
@@ -70,6 +75,13 @@ def main():
                         'frequencies_hz': info['frequencies_hz'], 'seed': args.seed,
                         'train_count': len(train), 'val_count': len(val),
                         'epoch': epoch + 1, 'val_loss': best,
+                        'training_config': {'batch_size': args.batch_size, 'workers': args.workers,
+                                            'max_epochs': args.epochs, 'learning_rate': 1e-3},
+                        'environment': {'python': platform.python_version(),
+                                        'platform': platform.platform(), 'device': str(device),
+                                        'torch': str(torch.__version__), 'numpy': str(np.__version__)},
+                        'preparation_seconds': preparation_seconds,
+                        'training_seconds_to_checkpoint': time.perf_counter() - training_start,
                         'dataset_fingerprint': info['source_dataset_fingerprint']}, args.output)
 
 
