@@ -1,0 +1,8 @@
+numpy
+scipy
+torch
+scikit-rf
+matplotlib
+pandas
+tqdm
+jupyterlab
