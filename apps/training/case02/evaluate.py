@@ -8,7 +8,7 @@ import numpy as np
 import torch
 
 from apps.service.case02 import Extractor
-from docs.case02_reference import parameter_metrics, read_labels, read_s2p, response_metrics
+from docs.case02_reference import matrix_group_errors, parameter_metrics, read_labels, read_s2p, response_metrics
 from .data import SyntheticDataset
 from .train import DEFAULT_DATA
 
@@ -27,13 +27,23 @@ def main():
     dataset = SyntheticDataset(args.data, args.split, args.limit)
     extractor = Extractor(args.checkpoint)
     matrices, predictions, qs, q_predictions, responses, reconstructions = [], [], [], [], [], []
-    failures = []
+    failures, samples = [], []
     for path in dataset.paths:
         try:
             full_path = dataset.root / path
             frequencies, s = read_s2p(full_path)
             matrix, q = read_labels(full_path)
             result = extractor.extract(frequencies, s)
+            observed = s[:, [0, 1, 1], [0, 0, 1]]
+            predicted = result['s_reconstructed'][:, [0, 1, 1], [0, 0, 1]]
+            samples.append({
+                'path': path, 'complex_rmse': result['complex_rmse'],
+                'component_complex_rmse': {
+                    name: float(np.sqrt(np.mean(np.abs(observed[:, i] - predicted[:, i]) ** 2)))
+                    for i, name in enumerate(('S11', 'S21', 'S22'))},
+                'm_group_mae': matrix_group_errors(matrix, result['M']),
+                'q_ape_percent': float(100 * abs(result['Q'] - q) / q),
+            })
             matrices.append(matrix)
             predictions.append(result['M'])
             qs.append(q)
@@ -46,11 +56,16 @@ def main():
         raise RuntimeError('Не удалось обработать ни одного примера')
     result = {'checkpoint': str(args.checkpoint), 'split': args.split,
               'attempted': len(dataset), 'succeeded': len(matrices), 'failures': failures,
+              'samples': samples,
+              'complex_rmse_percentiles': {
+                  str(p): float(np.percentile([sample['complex_rmse'] for sample in samples], p))
+                  for p in (50, 90, 95)},
               'parameter_metrics': parameter_metrics(matrices, predictions, qs, q_predictions),
               'response_metrics': response_metrics(responses, reconstructions)}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    print(json.dumps({key: value for key, value in result.items() if key != 'samples'},
+                     indent=2, ensure_ascii=False))
 
 
 if __name__ == '__main__':

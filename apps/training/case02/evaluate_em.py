@@ -44,6 +44,7 @@ def main():
     reference_grid = None
     best = None
     worst = None
+    samples = []
     for path in paths:
         try:
             frequencies, s = read_s2p(path)
@@ -65,7 +66,11 @@ def main():
             magnitude_error += float(np.sum(np.abs(np.abs(selected) - np.abs(predicted))))
             sample_error = float(np.sqrt(np.mean(np.abs(selected - predicted) ** 2)))
             sample = {'path': str(path), 'complex_rmse': sample_error,
-                      'magnitude_mae': float(np.mean(np.abs(np.abs(selected) - np.abs(predicted))))}
+                      'magnitude_mae': float(np.mean(np.abs(np.abs(selected) - np.abs(predicted)))),
+                      'component_complex_rmse': {
+                          name: float(np.sqrt(np.mean(np.abs(selected[:, i] - predicted[:, i]) ** 2)))
+                          for i, name in enumerate(('S11', 'S21', 'S22'))}}
+            samples.append(sample)
             if best is None or sample_error < best['complex_rmse']:
                 best = sample
             if worst is None or sample_error > worst['complex_rmse']:
@@ -80,6 +85,10 @@ def main():
     report = {'checkpoint': str(args.checkpoint), 'directory': str(args.directory),
               'manifest': str(args.manifest) if args.manifest else None,
               'attempted': len(paths), 'succeeded': count, 'failures': failures,
+              'samples': samples,
+              'complex_rmse_percentiles': {
+                  str(p): float(np.percentile([sample['complex_rmse'] for sample in samples], p))
+                  for p in (50, 90, 95)},
               'extremes_by_complex_rmse': {'best': best, 'worst': worst},
               'response_metrics': {'r2': r2, 'magnitude_mae': magnitude_error / (count * first_s.size)}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -107,7 +116,8 @@ def main():
             fig.suptitle(f"{label}: complex RMSE = {sample['complex_rmse']:.5g}")
             fig.savefig(args.plots / f'{label}.png', dpi=150)
             plt.close(fig)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(json.dumps({key: value for key, value in report.items() if key != 'samples'},
+                     ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':
