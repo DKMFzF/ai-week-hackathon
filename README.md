@@ -71,6 +71,8 @@ python -m apps.training.case02.evaluate_em data/ds_filter_12order --manifest art
 
 В `artifacts/case02/em-splits/` создаются `dev.json` и `holdout.json`. Отложенную выборку используют после выбора модели и фиксации настроек. При добавлении файлов существующие назначения не меняются, но состав выборок и отчёт нужно зафиксировать заново.
 
+Проверить совпадение путей и точных значений геометрии между двумя частями можно командой `python -m apps.training.case02.audit_em_split data/ds_filter_12order --dev artifacts/case02/em-splits/dev.json --holdout artifacts/case02/em-splits/holdout.json --output artifacts/case02/em-split-audit.json`. Проверка точных совпадений не устанавливает независимость близких или связанных вариантов.
+
 ## Полезные ссылки
 
 - [Просмотр S-параметров](https://tersaeda.com/ru/tools/touchstone-viewer)
