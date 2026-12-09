@@ -1,0 +1,43 @@
+version: "3"
+
+tasks:
+  install:
+    desc: Установить зависимости бэкенда и фронтенда
+    cmds:
+      - cd apps/service/backend && uv sync
+      - cd apps/service/frontend && npm install
+
+  backend:
+    desc: Запустить FastAPI с автоперезагрузкой на порту 8000
+    dir: apps/service/backend
+    cmds:
+      - uv run uvicorn app.main:app --reload --port 8000
+
+  frontend:
+    desc: Запустить Next.js на порту 3000
+    dir: apps/service/frontend
+    cmds:
+      - npm run dev
+
+  dev:
+    desc: Запустить бэкенд и фронтенд одновременно
+    deps: [backend, frontend]
+
+  test:
+    desc: Прогнать тесты бэкенда
+    dir: apps/service/backend
+    cmds:
+      - uv run pytest
+
+  lint:
+    desc: Проверить бэкенд и фронтенд
+    cmds:
+      - cd apps/service/backend && uv run ruff check .
+      - cd apps/service/frontend && npm run lint && npm run typecheck
+
+  build:
+    desc: Собрать фронтенд для production
+    dir: apps/service/frontend
+    cmds:
+      - npm run build
+

@@ -12,3 +12,17 @@ __pycache__/
 /artifacts/
 /runs/
 /checkpoints/
+
+# Фронтенд (apps/service/frontend)
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+coverage/
+
+# Локальные переменные окружения
+.env
+.env.local
+.env.*.local
+!.env.example
+

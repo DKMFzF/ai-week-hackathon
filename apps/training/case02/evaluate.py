@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from apps.service.case02 import Extractor
+from apps.service.test.case02 import Extractor
 from docs.case02_reference import parameter_metrics, read_labels, read_s2p, response_metrics
 from .data import SyntheticDataset
 from .train import DEFAULT_DATA

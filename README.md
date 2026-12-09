@@ -71,6 +71,33 @@ python -m apps.training.case02.evaluate_em data/ds_filter_12order --manifest art
 
 В `artifacts/case02/em-splits/` создаются `dev.json` и `holdout.json`. Отложенную выборку используют после выбора модели и фиксации настроек. При добавлении файлов существующие назначения не меняются, но состав выборок и отчёт нужно зафиксировать заново.
 
+## Платформа: API и интерфейс
+
+Сервис платформы разделён на два приложения:
+
+- `apps/service/backend` — FastAPI (Python 3.12, [uv](https://docs.astral.sh/uv/));
+- `apps/service/frontend` — Next.js (App Router, TypeScript, Tailwind CSS).
+
+Требования: Python 3.12, uv, Node.js 20.9+ и npm. Установка и запуск из корня:
+
+```bash
+task install     # uv sync + npm install
+task dev         # FastAPI на :8000 и Next.js на :3000
+```
+
+Без Task доступны прямые команды:
+
+```bash
+cd apps/service/backend && uv run uvicorn app.main:app --reload --port 8000
+cd apps/service/frontend && npm run dev
+```
+
+Swagger — <http://localhost:8000/docs>, интерфейс — <http://localhost:3000>. Проверки:
+`task test` (pytest), `task lint` (ruff + eslint + tsc). Настройки бэкенда читаются из
+окружения с префиксом `CASE02_` (см. `apps/service/backend/.env.example`), фронтенд
+использует `NEXT_PUBLIC_API_BASE_URL`. Контракт ошибок и структура приложений описаны в
+README каждого приложения.
+
 ## Полезные ссылки
 
 - [Просмотр S-параметров](https://tersaeda.com/ru/tools/touchstone-viewer)
