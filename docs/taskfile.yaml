@@ -142,7 +142,7 @@ sections:
         stage: 1
         priority: P0
         status: partial
-        progress: "ml/em-split-audit: проверены точные совпадения геометрий; независимость близких вариантов не доказана."
+        progress: "ml/em-split-audit и ml/synthetic-split-audit: проверены точные совпадения геометрий и манифесты; близкие варианты и совпадения откликов с разными заголовками остаются."
         depends_on: [BASE-01, BASE-02]
         acceptance: >
           Сохранены манифесты и идентификаторы synthetic train/val/test и непересекающихся EM-dev/EM-holdout.
@@ -212,7 +212,8 @@ sections:
         title: "Зафиксировать релизный пакет модели"
         stage: 3
         priority: P0
-        status: todo
+        status: partial
+        progress: "ml/candidate-passport: формируется паспорт кандидата; выбор модели, метрики приёмки и пороги остаются на конец."
         depends_on: [ARCH-04, ML-03, ML-04, ML-06]
         acceptance: >
           По val и EM-dev выбран кандидат. Если запускали ML-05, решение учитывает его отчёт. Пакет содержит
@@ -236,7 +237,7 @@ sections:
         stage: 4
         priority: P0
         status: partial
-        progress: "ml/inference-benchmark и ml/training-provenance: замеры отдельных запусков, полный отчёт ещё нужен."
+        progress: "ml/inference-benchmark, ml/training-provenance и ml/device-benchmark: есть одиночные замеры CPU/MPS; повторы и полный отчёт ещё нужны."
         depends_on: [ML-07]
         acceptance: >
           Отдельно измерены подготовка данных и обучение, а также обработка одного образца с предобработкой,
@@ -346,7 +347,7 @@ sections:
         stage: 2
         priority: P0
         status: partial
-        progress: "ml/training-provenance и ml/train-seed-7: есть метаданные и повтор, seed и устройство менялись одновременно."
+        progress: "ml/training-provenance, ml/train-seed-7 и ml/experiment-manifest: метаданные и хеши сохраняются, seed и устройство в повторе менялись одновременно."
         depends_on: [ML-04]
         acceptance: >
           Сохранить версии библиотек, устройство, seed, конфигурацию, набор, длительность подготовки и обучения,
