@@ -1,0 +1,152 @@
+{
+  "artifacts": {
+    "checkpoint": {
+      "path": "artifacts/case02/cnn-compact.pt",
+      "exists": true,
+      "sha256": "7098bb98d1706ae173fbd20e119edcc9a442dbb4f12f7c25bc38b1467378bd55"
+    },
+    "onnx": {
+      "path": "artifacts/case02/cnn-compact.onnx",
+      "exists": true,
+      "sha256": "1f907f5c824970e4424545b508b2cb6cfb9db9185a23d14896c92515238f32af"
+    },
+    "onnx_metadata": {
+      "path": "artifacts/case02/cnn-compact.json",
+      "exists": true,
+      "sha256": "3b7676ac8f581250d8cb397662405774152e89b1e9b2187c32afc4bf999c6528"
+    },
+    "training_log": {
+      "path": "artifacts/case02/cnn-compact-training.log",
+      "exists": true,
+      "sha256": "5d091acbf62c2f11e5edefb9ec03121aa1b18ddec1965a476d2c28eb313ffc7f"
+    },
+    "validation_report": {
+      "path": "artifacts/case02/cnn-compact-val.json",
+      "exists": true,
+      "sha256": "251ba915bc1fe044ecca0e545957865158f2c1bab67732d0a1b77fb9730591d0"
+    },
+    "draft_passport": {
+      "path": "modules/extract_mq/passport.json",
+      "exists": true,
+      "sha256": "953fac1aa24c647c602c3a7bd535e849e28984a3a1d4ea84f36f8d52fc5028cf"
+    },
+    "dataset_info": {
+      "path": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/dataset_info.json",
+      "exists": true,
+      "sha256": "6027c46df3947ce903c84f5ac2f47e41bce5aae35a323827584365304f0c9669"
+    },
+    "manifest_train": {
+      "path": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/manifest_train.csv",
+      "exists": true,
+      "sha256": "8b1b375f1c4dd7616e78096be1f8ff93d6d7e067dd4633d5e0a0631b1b4890e7"
+    },
+    "manifest_val": {
+      "path": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/manifest_val.csv",
+      "exists": true,
+      "sha256": "43668518c6b830650c153fbfd6a30bdf92452b50950e025fb77f5c1d0e944156"
+    },
+    "manifest_test": {
+      "path": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/manifest_test.csv",
+      "exists": true,
+      "sha256": "2d9ccc02295a62daf4cdd01c727f957d6927214d0a8e16e44f32cffbe441e2b0"
+    },
+    "em_dev_manifest": {
+      "path": "artifacts/case02/em-splits/dev.json",
+      "exists": true,
+      "sha256": "08531cd410f447a5916ae03aca2d77cca3aa67f283854a1128c4c23f6adf1b74"
+    },
+    "em_holdout_manifest": {
+      "path": "artifacts/case02/em-splits/holdout.json",
+      "exists": true,
+      "sha256": "45b7a83b4554d1aa6b4139c1436fd4e4049fdf7c265bf0b65a33871c53437627"
+    }
+  },
+  "checkpoint_metadata": {
+    "seed": 42,
+    "train_count": 20000,
+    "val_count": 1000,
+    "epoch": 15,
+    "val_loss": 0.23366682493686677,
+    "dataset_fingerprint": "47048f0ae2cb75f4090567a5889f84992a040a10e73eef69537c8e33512fa898",
+    "training_commit": null,
+    "grid_count": 256,
+    "grid_first_hz": 12627912000.0,
+    "grid_last_hz": 12832914000.0,
+    "grid_sha256_float64_le": "3670ed3c30574460bef84f79f8d5a5179efea2a214c86444758ede3bafa54b12",
+    "target_mean": [
+      -0.001947325887158513,
+      0.008813800290226936,
+      0.002746233018115163,
+      0.0014607522170990705,
+      0.001487863715738058,
+      -0.005686585325747728,
+      0.004991457331925631,
+      -0.0005369387217797339,
+      0.0005112510989420116,
+      -0.0015433954540640116,
+      0.0014806744875386357,
+      -0.0012272034073248506,
+      1.0550349950790405,
+      0.6688206791877747,
+      0.5950120687484741,
+      0.5075311660766602,
+      0.4227372407913208,
+      0.6713874340057373,
+      0.4238715171813965,
+      0.5066407322883606,
+      0.5949631333351135,
+      0.6698786616325378,
+      1.0546913146972656,
+      0.011174153536558151,
+      -0.01488571334630251,
+      -0.052213896065950394,
+      0.044839367270469666,
+      1.2518352270126343,
+      1.2517677545547485,
+      8.776349067687988
+    ],
+    "target_std": [
+      0.6914342045783997,
+      0.6891993880271912,
+      0.6939679384231567,
+      0.6909075975418091,
+      0.6950663328170776,
+      0.693193793296814,
+      0.6923764944076538,
+      0.6918244361877441,
+      0.6968353986740112,
+      0.6894508004188538,
+      0.6953455209732056,
+      0.6962148547172546,
+      0.057687919586896896,
+      0.05785283446311951,
+      0.0581502690911293,
+      0.057725366204977036,
+      0.057649556547403336,
+      0.057579003274440765,
+      0.05791264772415161,
+      0.05774179473519325,
+      0.05763024836778641,
+      0.05762980133295059,
+      0.057430438697338104,
+      0.005725128576159477,
+      0.005757577251642942,
+      0.005760317202657461,
+      0.005767354276031256,
+      0.05772511661052704,
+      0.057826168835163116,
+      0.08994653075933456
+    ]
+  },
+  "indexing_environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "torch": "2.15.0",
+      "scikit-rf": "2.3.0"
+    }
+  },
+  "note": "Окружение снято при индексации, а не обязательно при обучении. Хеши манифестов не подтверждают целостность отдельных файлов данных. Паспорт черновой, не подтверждение принятой модели."
+}

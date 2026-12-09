@@ -1,9 +1,12 @@
 """Обучение первой CNN: python -m apps.training.case02.train --help."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
+import platform
 import random
+import subprocess
 
 import numpy as np
 import torch
@@ -45,6 +48,22 @@ def main():
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
     loss_fn = nn.HuberLoss()
     info = json.loads((args.data / 'dataset_info.json').read_text(encoding='utf-8'))
+    try:
+        repo = Path(__file__).resolve().parents[3]
+        git_commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True, stderr=subprocess.DEVNULL).strip()
+        git_dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=repo, text=True, stderr=subprocess.DEVNULL).strip())
+    except (OSError, subprocess.CalledProcessError):
+        git_commit, git_dirty = None, None
+    manifests = {}
+    for split in ('train', 'val'):
+        with (args.data / f'manifest_{split}.csv').open('rb') as file:
+            manifests[split] = hashlib.file_digest(file, 'sha256').hexdigest()
+    provenance = {'git_commit': git_commit, 'git_dirty': git_dirty,
+                  'manifest_sha256': manifests, 'device': str(device),
+                  'python': platform.python_version(), 'platform': platform.platform(),
+                  'torch': str(torch.__version__), 'numpy': str(np.__version__),
+                  'batch_size': args.batch_size, 'workers': args.workers,
+                  'max_epochs': args.epochs, 'learning_rate': 1e-3}
     best = float('inf')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     print(f'device={device} train={len(train)} val={len(val)}', flush=True)
@@ -70,7 +89,8 @@ def main():
                         'frequencies_hz': info['frequencies_hz'], 'seed': args.seed,
                         'train_count': len(train), 'val_count': len(val),
                         'epoch': epoch + 1, 'val_loss': best,
-                        'dataset_fingerprint': info['source_dataset_fingerprint']}, args.output)
+                        'dataset_fingerprint': info['source_dataset_fingerprint'],
+                        'git_commit': git_commit, 'training_provenance': provenance}, args.output)
 
 
 if __name__ == '__main__':
