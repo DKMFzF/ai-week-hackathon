@@ -36,6 +36,8 @@ python -m apps.training.case02.train --epochs 10 --train-limit 10000 --val-limit
 
 Новые чекпойнты также содержат параметры запуска, версии Python, PyTorch и NumPy, устройство и время подготовки и обучения до выбранной эпохи. Веса прежнего формата остаются совместимы с `Extractor`.
 
+Паспорт любого кандидата можно сформировать командой `python -m apps.training.case02.passport artifacts/case02/cnn-20k.pt --output artifacts/case02/cnn-20k-passport.json`. Он содержит SHA-256 весов, сетку, топологию и доступные метаданные обучения. Старые чекпойнты могут не содержать часть метаданных. Порогов доверия в паспорте пока нет; статус кандидата не означает выбора итоговой модели.
+
 ```python
 from apps.service.case02 import Extractor
 
