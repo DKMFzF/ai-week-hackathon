@@ -361,7 +361,8 @@
   },
   "diagnostics": {
     "duration_seconds": 0.0,
-    "method": {}
+    "method": {},
+    "options": {}
   },
   "error": null
 }
