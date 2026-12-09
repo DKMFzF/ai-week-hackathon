@@ -8,7 +8,7 @@ import numpy as np
 import torch
 
 from apps.service.case02 import Extractor
-from docs.case02_reference import read_s2p, response_metrics
+from docs.case02_reference import read_s2p
 
 
 def main():
@@ -32,7 +32,14 @@ def main():
         parser.error('Файлы .s2p не найдены')
     torch.set_num_threads(1)
     extractor = Extractor(args.checkpoint)
-    responses, reconstructed, failures = [], [], []
+    failures = []
+    count = 0
+    sum_s = None
+    sum_power = 0.0
+    squared_error = 0.0
+    magnitude_error = 0.0
+    first_s = None
+    constant = True
     reference_grid = None
     for path in paths:
         try:
@@ -40,17 +47,30 @@ def main():
             if reference_grid is not None and not np.array_equal(frequencies, reference_grid):
                 raise ValueError('Частотная сетка отличается от остальных файлов')
             result = extractor.extract(frequencies, s)
+            selected = s[:, [0, 1, 1], [0, 0, 1]]
+            predicted = result['s_reconstructed'][:, [0, 1, 1], [0, 0, 1]]
+            if not np.isfinite(selected).all() or not np.isfinite(predicted).all():
+                raise ValueError('Неконечные значения S')
             reference_grid = frequencies
-            responses.append(s)
-            reconstructed.append(result['s_reconstructed'])
+            if sum_s is None:
+                sum_s = np.zeros_like(selected)
+                first_s = selected.copy()
+            constant = constant and np.array_equal(selected, first_s)
+            sum_s += selected
+            sum_power += float(np.sum(np.abs(selected) ** 2))
+            squared_error += float(np.sum(np.abs(selected - predicted) ** 2))
+            magnitude_error += float(np.sum(np.abs(np.abs(selected) - np.abs(predicted))))
+            count += 1
         except (OSError, ValueError, np.linalg.LinAlgError, OverflowError) as exc:
             failures.append({'path': str(path), 'error': str(exc)})
-    if not responses:
+    if not count:
         raise RuntimeError('Не удалось обработать ни одного примера')
+    denominator = sum_power - float(np.sum(np.abs(sum_s) ** 2)) / count
+    r2 = None if constant or denominator <= 0 else float(1 - squared_error / denominator)
     report = {'checkpoint': str(args.checkpoint), 'directory': str(args.directory),
               'manifest': str(args.manifest) if args.manifest else None,
-              'attempted': len(paths), 'succeeded': len(responses), 'failures': failures,
-              'response_metrics': response_metrics(responses, reconstructed)}
+              'attempted': len(paths), 'succeeded': count, 'failures': failures,
+              'response_metrics': {'r2': r2, 'magnitude_mae': magnitude_error / (count * first_s.size)}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     print(json.dumps(report, ensure_ascii=False, indent=2))
