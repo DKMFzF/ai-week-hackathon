@@ -31,6 +31,39 @@ M и log(Q); дополнительные параметры — в `config.meth
 При ошибке уточнения сохраняется исходный результат и причина ошибки.
 Методы извлечения не получают эталонные метки из комментариев S2P.
 
+### Загруженные байты и самостоятельная DE
+
+`run` не разбирает байты самостоятельно. Следующий пример показывает полный путь
+от загруженных байтов к массивам и вычислению без весов. `lower` и `upper` —
+согласованные границы 29 независимых элементов M в порядке `POSITIONS`, затем
+log(Q); их необходимо получить для конкретной задачи, а не угадывать по примеру.
+Параметры оптимизатора и паспорт также выбираются для задачи.
+
+```python
+import hashlib
+import tempfile
+from pathlib import Path
+from docs.case02_reference import read_s2p
+from modules.extract_mq.module import load_passport, run
+
+# uploaded_bytes: bytes; lower и upper: массивы длины 30 с lower < upper.
+input_sha256 = hashlib.sha256(uploaded_bytes).hexdigest()  # сохранить в ядре
+with tempfile.TemporaryDirectory() as directory:
+    path = Path(directory) / 'input.s2p'
+    path.write_bytes(uploaded_bytes)
+    f_hz, s = read_s2p(path)
+response = run(
+    inputs={'s_params': {'f_hz': f_hz, 's': s},
+            'topology_id': 'case02_12', 'source': 'cst'},
+    config={'method': 'de', 'bounds': (lower, upper),
+            'method_options': {'de': {'seed': 42}}},
+    passport=load_passport(),
+)
+```
+
+Свойства исходного файла, включая единицы Hz/GHz, обрабатывает `read_s2p`;
+полученные `f_hz` всегда в Гц. Вызов с уже разобранными массивами приведён выше.
+
 До вызова ядро проверяет статус модели и паспорт и сохраняет файл. Плагин дополнительно
 проверяет указанные topology_id, source и полное попадание частотной сетки в `band_hz`.
 Отсутствие topology_id/source останавливает расчёт как `applicability_unknown`,
@@ -41,37 +74,37 @@ M и log(Q); дополнительные параметры — в `config.meth
 
 ## Ответ
 
-```json
-{
-  "schema_version": "1.0",
-  "status": "ok",
-  "method": {"name": "cnn", "version": "sha256:..."},
-  "coupling_matrix": {"M": "массив 14 × 14", "Q": 6500.0},
-  "s_params": {
-    "f_hz": "массив частот в Гц, длина F",
-    "observed": {"real": "массив F × 2 × 2", "imag": "массив F × 2 × 2"},
-    "reconstructed": {"real": "массив F × 2 × 2", "imag": "массив F × 2 × 2"}
-  },
-  "checks": [
-    {"kind": "conditions", "status": "pass", "value": null, "threshold": null, "passed": true, "details": {"reason": "..."}},
-    {"kind": "ranges", "status": "unknown", "value": null, "threshold": null, "passed": null, "details": {"reason": "..."}},
-    {"kind": "reconstruction", "status": "unknown", "value": 0.004, "threshold": null, "passed": null, "details": {"reason": "..."}},
-    {"kind": "stability", "status": "unknown", "value": null, "threshold": null, "passed": null, "details": {"reason": "..."}}
-  ],
-  "trust": {"status": "unknown", "reason": "Не все проверки выполнены или откалиброваны"},
-  "metrics": {"complex_rmse": 0.004, "mag_mae": 0.003, "time_ms": 410.0},
-  "provenance": {"input_sha256": null, "model_sha256": "...", "bounds_sha256": null},
-  "diagnostics": {"duration_seconds": 0.41, "method": {}, "options": {}},
-  "error": null
-}
+Полные ответы, полученные вызовом `run` и проверенные по схеме 1.0:
+
+- [Успех с неизвестным доверием](examples/extract_mq/success_unknown.json):
+  синтетический пример, `de_nominal`, без checkpoint. Он демонстрирует формат,
+  а не точность модели; диапазоны и пороги не откалиброваны.
+- [Ошибка некорректного входа](examples/extract_mq/error.json).
+- [Неизвестная применимость](examples/extract_mq/applicability_unknown.json):
+  отсутствуют сведения о топологии и источнике.
+- [Несовместимая модель](examples/extract_mq/incompatible_model.json):
+  топология не соответствует паспорту.
+
+Проверить примеры (нужен пакет `jsonschema`):
+
+```bash
+python -c 'import json, pathlib; from jsonschema import Draft202012Validator; v = Draft202012Validator(json.loads(pathlib.Path("docs/extract_mq_response.schema.json").read_text())); [v.validate(json.loads(p.read_text())) for p in pathlib.Path("docs/examples/extract_mq").glob("*.json")]'
 ```
 
-Это сокращённая иллюстрация форм: строки вместо массивов и числа являются
-пояснениями, не валидным примером данных. Для S используется порядок индексов
-`[частота][выходной порт][входной порт]`; `S21 = s[:, 1, 0]`. Метрики RMSE и
-MAE считают S11/S21/S22 в линейном масштабе. Время — инференс и прямой расчёт,
-не время полного запроса. Для уже разобранных массивов `input_sha256` равен null:
-хеш оригинального файла должно хранить ядро.
+Частоты задаются в Гц; S безразмерны, а Q — положительное безразмерное число.
+Для S используется порядок `[частота][выходной порт][входной порт]`;
+`S21 = s[:, 1, 0]`. Метрики RMSE и MAE считают S11/S21/S22 в линейном масштабе.
+`metrics.time_ms` — время последнего вызова метода и прямого расчёта внутри
+`InferenceService`, включая проверку результатов; оно не включает чтение файла,
+проверки паспорта плагином и хеширование перед запуском. При автоматическом
+уточнении оно не включает первоначальный вызов CNN и не является полным временем
+запроса. Для измерения полного времени засеките вызов `run` снаружи.
+
+Плагин принимает массивы и вызывает `infer_arrays` без хеша исходного файла,
+поэтому `provenance.input_sha256` равен null даже при предварительном чтении байтов.
+SHA-256 исходных байтов хранит ядро. `model_sha256` — хеш checkpoint для методов
+с CNN, иначе null; `bounds_sha256` — хеш сериализованных границ для методов,
+которые их используют. При ошибке до расчёта `provenance` может быть null.
 
 `passed` равен null для `unknown`, в том числе когда проверка не выполнялась.
 `red`: не пройдены conditions или reconstruction; `yellow`: первые две критические
