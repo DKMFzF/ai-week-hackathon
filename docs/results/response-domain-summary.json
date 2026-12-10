@@ -1,0 +1,254 @@
+{
+  "em_dev:asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000": {
+    "attempted": 50,
+    "succeeded": 50,
+    "metrics": {
+      "S11": {
+        "complex_rmse": {
+          "median": 0.15058576357236558,
+          "p95": 0.25212248013490557
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.08320631401936099,
+          "p95": 0.16007816928256594
+        }
+      },
+      "S21": {
+        "complex_rmse": {
+          "median": 0.09958706189350541,
+          "p95": 0.2112424157344584
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.7128520174051238,
+          "p95": 1.763379194477312
+        }
+      },
+      "S22": {
+        "complex_rmse": {
+          "median": 0.1649545663209142,
+          "p95": 0.2748497460491403
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.0959827691892077,
+          "p95": 0.19241703430456544
+        }
+      }
+    }
+  },
+  "em_dev:asmbl_Ku_BP_12order_sim_pts_lhs_N1_1000": {
+    "attempted": 50,
+    "succeeded": 50,
+    "metrics": {
+      "S11": {
+        "complex_rmse": {
+          "median": 0.15518609636246417,
+          "p95": 0.21067124016069794
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.08590528469639869,
+          "p95": 0.1281046709192647
+        }
+      },
+      "S21": {
+        "complex_rmse": {
+          "median": 0.12828465118290763,
+          "p95": 0.20953995711176568
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.8789924618116749,
+          "p95": 1.5848227652609461
+        }
+      },
+      "S22": {
+        "complex_rmse": {
+          "median": 0.16886310885842337,
+          "p95": 0.2639354489776689
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.09664374922043821,
+          "p95": 0.18497468744925014
+        }
+      }
+    }
+  },
+  "em_dev:asmbl_Ku_BP_12order_sim_pts_lhs_N2_1000": {
+    "attempted": 50,
+    "succeeded": 50,
+    "metrics": {
+      "S11": {
+        "complex_rmse": {
+          "median": 0.15013906721675557,
+          "p95": 0.22736684970419435
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.08807874297680135,
+          "p95": 0.13658309527415713
+        }
+      },
+      "S21": {
+        "complex_rmse": {
+          "median": 0.10192713801227218,
+          "p95": 0.21065030401584534
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.8355098268412553,
+          "p95": 1.6780572907227778
+        }
+      },
+      "S22": {
+        "complex_rmse": {
+          "median": 0.1651701059818712,
+          "p95": 0.25780287341359964
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.10085220391315158,
+          "p95": 0.16942073158029156
+        }
+      }
+    }
+  },
+  "em_dev:asmbl_Ku_BP_12order_sim_pts_lhs_N3_1000": {
+    "attempted": 50,
+    "succeeded": 50,
+    "metrics": {
+      "S11": {
+        "complex_rmse": {
+          "median": 0.15624443713411157,
+          "p95": 0.23633877451130372
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.0846934157773592,
+          "p95": 0.14480083960951776
+        }
+      },
+      "S21": {
+        "complex_rmse": {
+          "median": 0.14219736039559883,
+          "p95": 0.2339212377465662
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.8682588076725326,
+          "p95": 1.8892112908354344
+        }
+      },
+      "S22": {
+        "complex_rmse": {
+          "median": 0.17044448287647307,
+          "p95": 0.22483320779803806
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.09378406400610048,
+          "p95": 0.1544137699402142
+        }
+      }
+    }
+  },
+  "em_dev:asmbl_Ku_BP_12order_sim_pts_lhs_N4_1000": {
+    "attempted": 50,
+    "succeeded": 50,
+    "metrics": {
+      "S11": {
+        "complex_rmse": {
+          "median": 0.16033839918846732,
+          "p95": 0.22743578701598172
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.09074359544285301,
+          "p95": 0.15148075467495153
+        }
+      },
+      "S21": {
+        "complex_rmse": {
+          "median": 0.13038384775051198,
+          "p95": 0.23795355141316737
+        },
+        "phase_abs_weighted_rad": {
+          "median": 1.0197521825143019,
+          "p95": 2.0165536750066804
+        }
+      },
+      "S22": {
+        "complex_rmse": {
+          "median": 0.15671438758206135,
+          "p95": 0.26599031574393706
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.09497311663899291,
+          "p95": 0.18156900920476007
+        }
+      }
+    }
+  },
+  "em_dev:asmbl_Ku_BP_12order_sim_pts_lhs_N5_1000": {
+    "attempted": 50,
+    "succeeded": 50,
+    "metrics": {
+      "S11": {
+        "complex_rmse": {
+          "median": 0.15296145011545897,
+          "p95": 0.2301891618863744
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.08739407107134387,
+          "p95": 0.13640218208943902
+        }
+      },
+      "S21": {
+        "complex_rmse": {
+          "median": 0.12565212432840553,
+          "p95": 0.23266884610819286
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.8801003604331743,
+          "p95": 1.8306189233628734
+        }
+      },
+      "S22": {
+        "complex_rmse": {
+          "median": 0.17130725841446448,
+          "p95": 0.2716504393427377
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.09360909481161206,
+          "p95": 0.16894645939902994
+        }
+      }
+    }
+  },
+  "synthetic_val:val": {
+    "attempted": 300,
+    "succeeded": 300,
+    "metrics": {
+      "S11": {
+        "complex_rmse": {
+          "median": 0.17649123903418007,
+          "p95": 0.2867234668157287
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.0974513354260614,
+          "p95": 0.190678310225364
+        }
+      },
+      "S21": {
+        "complex_rmse": {
+          "median": 0.07698275710198565,
+          "p95": 0.16246121802957428
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.942093942713087,
+          "p95": 1.9830868373800548
+        }
+      },
+      "S22": {
+        "complex_rmse": {
+          "median": 0.19205815264241433,
+          "p95": 0.3310849341579446
+        },
+        "phase_abs_weighted_rad": {
+          "median": 0.10543368058603822,
+          "p95": 0.21650871818161085
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "scenario_id": 2,
+  "priority": 2,
+  "title": "CST, жёлтое только по проверке 4 (M4_9 слабо влияет на S)",
+  "expected_chain": "accept_result с caveats: [M4_9] -> отчёт; никаких перезапусков",
+  "input": {
+    "catalog": {
+      "base_module": {
+        "name": "extract_mq",
+        "algorithms": [
+          "nn",
+          "nn_refine",
+          "nn_math"
+        ],
+        "params": {
+          "refine_iters": {
+            "type": "int",
+            "min": 0,
+            "max": 50
+          }
+        },
+        "immutable_params": [
+          "sens_step"
+        ]
+      },
+      "addons": [
+        {
+          "name": "tune_config",
+          "uses_llm": true
+        },
+        {
+          "name": "train_request",
+          "uses_llm": true,
+          "has_train_script": true,
+          "allowed_modes": [
+            "finetune"
+          ]
+        },
+        {
+          "name": "report",
+          "uses_llm": true,
+          "agent_selectable": false
+        }
+      ]
+    },
+    "version": {
+      "id": 18,
+      "object": "Ku-12 канал 1",
+      "topology": "12/11/4",
+      "source": "cst",
+      "assembly_state": "standalone"
+    },
+    "history": [
+      {
+        "run_id": 50,
+        "module": "extract_mq",
+        "algorithm": "nn",
+        "model": "v1.3",
+        "config": {
+          "refine_iters": 0,
+          "sens_step": 0.01
+        },
+        "trust": "yellow",
+        "checks": {
+          "conditions": {
+            "passed": true
+          },
+          "ranges": {
+            "passed": true
+          },
+          "reconstruction": {
+            "value": 0.005,
+            "threshold": 0.01,
+            "passed": true
+          },
+          "stability": {
+            "weak_params": [
+              "M4_9"
+            ],
+            "passed": false
+          }
+        }
+      }
+    ],
+    "decisions": [],
+    "prev_versions": [
+      {
+        "id": 17,
+        "trust": "green",
+        "failed": []
+      }
+    ],
+    "limits": {
+      "steps_left": 3,
+      "allowed": [
+        "accept_result",
+        "tune_config",
+        "escalate"
+      ],
+      "tried": [
+        "nn|refine_iters=0"
+      ],
+      "closed": []
+    }
+  },
+  "expected_output": {
+    "action": "accept_result",
+    "params": {
+      "caveats": [
+        "M4_9"
+      ]
+    },
+    "explanation": "Доверие yellow, провалена только проверка stability (weak_params: M4_9), ошибка восстановления 0.005 ниже порога 0.010. Перезапуск не исправит свойство фильтра.",
+    "based_on": [
+      "run:50",
+      "check:stability",
+      "check:reconstruction"
+    ]
+  }
+}

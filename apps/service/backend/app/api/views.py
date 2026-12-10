@@ -33,6 +33,7 @@ def _run_view(run: dict[str, Any] | None) -> RunView | None:
         trust_reason=run.get("trust_reason"),
         duration_ms=run.get("duration_ms"),
         error_text=run.get("error_text"),
+        ml_result=run.get("ml_result"),
         created_at=run["created_at"],
     )
 

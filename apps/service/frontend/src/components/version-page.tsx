@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { AgentRecommendation } from "@/components/agent-recommendation";
 import { PageError, PageLoading } from "@/components/page-state";
 import { VersionAnalysis } from "@/components/version-analysis";
 import { getVersion } from "@/lib/api";
@@ -39,5 +40,18 @@ export function VersionPage({ versionId }: { versionId: string }) {
   if (!current?.version) {
     return <PageLoading label="Загружаем результат расчёта…" />;
   }
-  return <VersionAnalysis version={current.version} />;
+  return (
+    <>
+      <VersionAnalysis version={current.version} />
+      <div className="surface surface_white">
+        <AgentRecommendation
+          versionId={versionId}
+          objectId={current.version.object_id}
+          onRunChange={() => {
+            void getVersion(versionId).then((version) => setState({ id: versionId, version }));
+          }}
+        />
+      </div>
+    </>
+  );
 }

@@ -1,0 +1,271 @@
+{
+  "scenario_id": 3,
+  "priority": 1,
+  "title": "CST, красное по проверке 3, после уточнения стало зелёным",
+  "expected_chain": "tune_config (nn_refine) -> accept_result -> отчёт",
+  "steps": [
+    {
+      "step": 1,
+      "input": {
+        "catalog": {
+          "base_module": {
+            "name": "extract_mq",
+            "algorithms": [
+              "nn",
+              "nn_refine",
+              "nn_math"
+            ],
+            "params": {
+              "refine_iters": {
+                "type": "int",
+                "min": 0,
+                "max": 50
+              }
+            },
+            "immutable_params": [
+              "sens_step"
+            ]
+          },
+          "addons": [
+            {
+              "name": "tune_config",
+              "uses_llm": true
+            },
+            {
+              "name": "train_request",
+              "uses_llm": true,
+              "has_train_script": true,
+              "allowed_modes": [
+                "finetune"
+              ]
+            },
+            {
+              "name": "report",
+              "uses_llm": true,
+              "agent_selectable": false
+            }
+          ]
+        },
+        "version": {
+          "id": 12,
+          "object": "Ku-12 канал 1",
+          "topology": "12/11/4",
+          "source": "cst",
+          "assembly_state": "standalone"
+        },
+        "history": [
+          {
+            "run_id": 31,
+            "module": "extract_mq",
+            "algorithm": "nn",
+            "model": "v1.3",
+            "config": {
+              "refine_iters": 0,
+              "sens_step": 0.01
+            },
+            "trust": "red",
+            "checks": {
+              "conditions": {
+                "passed": true
+              },
+              "ranges": {
+                "passed": true
+              },
+              "reconstruction": {
+                "value": 0.018,
+                "threshold": 0.01,
+                "passed": false
+              },
+              "stability": {
+                "weak_params": [],
+                "passed": true
+              }
+            }
+          }
+        ],
+        "decisions": [],
+        "prev_versions": [
+          {
+            "id": 11,
+            "trust": "green",
+            "failed": []
+          }
+        ],
+        "limits": {
+          "steps_left": 3,
+          "allowed": [
+            "tune_config",
+            "train_request",
+            "escalate"
+          ],
+          "tried": [
+            "nn|refine_iters=0"
+          ],
+          "closed": []
+        }
+      },
+      "expected_output": {
+        "action": "tune_config",
+        "params": {
+          "algorithm": "nn_refine",
+          "config": {
+            "refine_iters": 20
+          },
+          "expect": "reconstruction"
+        },
+        "explanation": "В run:31 ошибка восстановления 0.018 превышает порог 0.010, в prev_versions повтора нет. Запускаем nn_refine с refine_iters=20.",
+        "based_on": [
+          "run:31",
+          "check:reconstruction",
+          "prev_versions:11"
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "input": {
+        "catalog": {
+          "base_module": {
+            "name": "extract_mq",
+            "algorithms": [
+              "nn",
+              "nn_refine",
+              "nn_math"
+            ],
+            "params": {
+              "refine_iters": {
+                "type": "int",
+                "min": 0,
+                "max": 50
+              }
+            },
+            "immutable_params": [
+              "sens_step"
+            ]
+          },
+          "addons": [
+            {
+              "name": "tune_config",
+              "uses_llm": true
+            },
+            {
+              "name": "train_request",
+              "uses_llm": true,
+              "has_train_script": true,
+              "allowed_modes": [
+                "finetune"
+              ]
+            },
+            {
+              "name": "report",
+              "uses_llm": true,
+              "agent_selectable": false
+            }
+          ]
+        },
+        "version": {
+          "id": 12,
+          "object": "Ku-12 канал 1",
+          "topology": "12/11/4",
+          "source": "cst",
+          "assembly_state": "standalone"
+        },
+        "history": [
+          {
+            "run_id": 31,
+            "module": "extract_mq",
+            "algorithm": "nn",
+            "model": "v1.3",
+            "config": {
+              "refine_iters": 0,
+              "sens_step": 0.01
+            },
+            "trust": "red",
+            "checks": {
+              "conditions": {
+                "passed": true
+              },
+              "ranges": {
+                "passed": true
+              },
+              "reconstruction": {
+                "value": 0.018,
+                "threshold": 0.01,
+                "passed": false
+              },
+              "stability": {
+                "weak_params": [],
+                "passed": true
+              }
+            }
+          },
+          {
+            "run_id": 32,
+            "parent_run_id": 31,
+            "module": "extract_mq",
+            "algorithm": "nn_refine",
+            "model": "v1.3",
+            "config": {
+              "refine_iters": 20,
+              "sens_step": 0.01
+            },
+            "trust": "green",
+            "checks": {
+              "conditions": {
+                "passed": true
+              },
+              "ranges": {
+                "passed": true
+              },
+              "reconstruction": {
+                "value": 0.006,
+                "threshold": 0.01,
+                "passed": true
+              },
+              "stability": {
+                "weak_params": [],
+                "passed": true
+              }
+            }
+          }
+        ],
+        "decisions": [
+          {
+            "step": 1,
+            "action": "tune_config",
+            "outcome": "accepted"
+          }
+        ],
+        "prev_versions": [
+          {
+            "id": 11,
+            "trust": "green",
+            "failed": []
+          }
+        ],
+        "limits": {
+          "steps_left": 2,
+          "allowed": [
+            "accept_result"
+          ],
+          "tried": [
+            "nn|refine_iters=0",
+            "nn_refine|refine_iters=20"
+          ],
+          "closed": []
+        }
+      },
+      "expected_output": {
+        "action": "accept_result",
+        "params": {
+          "caveats": []
+        },
+        "explanation": "После nn_refine (run:32) ошибка восстановления снизилась до 0.006 ниже порога 0.010, доверие green.",
+        "based_on": [
+          "run:32",
+          "check:reconstruction"
+        ]
+      }
+    }
+  ]
+}

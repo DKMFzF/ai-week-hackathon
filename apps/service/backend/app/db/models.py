@@ -126,6 +126,8 @@ class Run(BaseModel):
     version_id: str
     model_id: str | None = None
     parent_run_id: str | None = None
+    expect: str | None = None
+    attempt_key: str | None = None
     config: Any | None = None
     status: RunStatus | None = None
     trust: TrustLevel | None = None
@@ -169,7 +171,7 @@ class Decision(BaseModel):
     action: str | None = None
     params: Any | None = None
     explanation: str | None = None
-    based_on: str | None = None
+    based_on: Any | None = None
     outcome: DecisionOutcome | None = None
     decided_by: str | None = None
     decided_at: datetime | None = None

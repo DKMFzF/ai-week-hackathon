@@ -10,7 +10,7 @@ import type { FilterObject } from "@/lib/types";
 type LoadState = { id: string; object?: FilterObject; error?: string };
 
 /** Загрузка паспорта объекта и форма создания новой версии. */
-export function NewVersionPage({ objectId }: { objectId: string }) {
+export function NewVersionPage({ objectId, suggestedMethod }: { objectId: string; suggestedMethod?: string | null }) {
   const [state, setState] = useState<LoadState>({ id: objectId });
 
   useEffect(() => {
@@ -39,5 +39,5 @@ export function NewVersionPage({ objectId }: { objectId: string }) {
   if (!current?.object) {
     return <PageLoading label="Готовим форму версии…" />;
   }
-  return <NewVersion object={current.object} />;
+  return <NewVersion object={current.object} suggestedMethod={suggestedMethod} />;
 }

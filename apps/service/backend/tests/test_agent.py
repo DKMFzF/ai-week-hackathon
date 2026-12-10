@@ -1,0 +1,256 @@
+"""Проверки правил и сохранения рекомендаций."""
+
+import time
+
+from app.analysis.agent_policy import recommendation
+
+
+def context(statuses):
+    return {
+        "history": [{"run_id": "r1", "checks": {k: {"status": v} for k, v in statuses.items()}}],
+        "version": {"source": "cst"},
+        "limits": {
+            "allowed": ["accept_result", "tune_config", "train_request", "escalate"],
+            "algorithms": ["cnn_trf", "trf"],
+            "tried": ["cnn"],
+            "closed": [],
+        },
+        "decisions": [],
+        "prev_versions": [],
+    }
+
+
+def test_unknown_check_is_not_accepted():
+    ctx = context({"conditions": "pass", "ranges": "pass", "reconstruction": "pass"})
+    assert recommendation(ctx)["action"] == "escalate"
+
+
+def test_failed_reconstruction_can_offer_registered_method_with_unknown_stability():
+    ctx = context({"conditions": "pass", "ranges": "pass", "reconstruction": "fail"})
+    result = recommendation(ctx)
+    assert result["action"] == "tune_config"
+    assert result["params"]["algorithm"] == "cnn_trf"
+
+
+def test_rejected_method_is_not_proposed_again():
+    ctx = context({"conditions": "pass", "ranges": "pass", "reconstruction": "fail"})
+    ctx["decisions"] = [
+        {"action": "tune_config", "outcome": "rejected", "params": {"algorithm": "cnn_trf"}}
+    ]
+    assert recommendation(ctx)["params"]["algorithm"] == "trf"
+
+
+def test_agent_state_is_saved_and_ws_restores_it(client, monkeypatch):
+    monkeypatch.setenv("CASE02_LLM_API_KEY", "")
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+    store = client.app.state.store
+    obj = store.create_object(name="test", n_resonators=12, f0_hz=1e9, bw_hz=1e6, topology=[])
+    ver = store.create_version(obj["id"], source="cst", s2p_content=b"data")
+    checks = [
+        {"kind": k, "status": "pass"}
+        for k in ("conditions", "ranges", "reconstruction", "stability")
+    ]
+    store.create_run(
+        ver["id"], status="done", model="cnn", trust="green", analysis={"checks": checks}
+    )
+    url = f"/api/v1/versions/{ver['id']}/agent"
+    assert client.post(url + "/start").status_code == 200
+    for _ in range(100):
+        state = client.get(url).json()
+        if state["status"] == "pending":
+            break
+        time.sleep(0.01)
+    assert state["proposal"]["action"] == "accept_result"
+    with client.websocket_connect(url + "/ws") as socket:
+        assert socket.receive_json()["state"]["proposal"]["id"] == state["proposal"]["id"]
+    result = client.post(
+        url + "/decision", json={"proposal_id": state["proposal"]["id"], "outcome": "accepted"}
+    )
+    assert result.status_code == 200
+    assert client.get(url).json()["decisions"][0]["outcome"] == "accepted"
+    assert (
+        client.post(
+            url + "/decision", json={"proposal_id": state["proposal"]["id"], "outcome": "accepted"}
+        ).status_code
+        == 409
+    )
+
+
+def test_approved_recommendation_reruns_module_and_records_parent(client, monkeypatch):
+    import app.analysis.agent_context as agent_context
+    import app.api.routes.agent as route
+
+    def available(_settings):
+        return [{"id": "cnn_trf", "title": "CNN + TRF", "available": True, "reason": None}]
+
+    monkeypatch.setattr(agent_context, "methods", available)
+    monkeypatch.setattr(agent_context, "ml_passport_applicable", lambda *_: True)
+    monkeypatch.setattr(route, "methods", available)
+    monkeypatch.setattr(route, "ml_passport_applicable", lambda *_: True)
+    monkeypatch.setattr(route, "parse_s2p", lambda content: content)
+
+    async def fake_run(store, settings, record, version, parsed, method, **kwargs):
+        assert method == "cnn_trf"
+        assert parsed == b"data"
+        checks = [
+            {"kind": k, "status": "pass", "value": 0.001 if k == "reconstruction" else None}
+            for k in ("conditions", "ranges", "reconstruction", "stability")
+        ]
+        store.create_run(
+            version["id"],
+            status="done",
+            model=method,
+            trust="green",
+            analysis={"checks": checks},
+            **kwargs,
+        )
+
+    monkeypatch.setattr(route, "_run_analysis", fake_run)
+    store = client.app.state.store
+    obj = store.create_object(name="test", n_resonators=12, f0_hz=1e9, bw_hz=1e6, topology=[])
+    ver = store.create_version(obj["id"], source="cst", s2p_content=b"data")
+    checks = [
+        {
+            "kind": k,
+            "status": "fail" if k == "reconstruction" else "pass",
+            "value": 0.1 if k == "reconstruction" else None,
+        }
+        for k in ("conditions", "ranges", "reconstruction", "stability")
+    ]
+    first = store.create_run(
+        ver["id"], status="done", model="cnn", trust="red", analysis={"checks": checks}
+    )
+    url = f"/api/v1/versions/{ver['id']}/agent"
+    client.post(url + "/start")
+    for _ in range(100):
+        state = client.get(url).json()
+        if state["status"] == "pending":
+            break
+        time.sleep(0.01)
+    assert state["proposal"]["action"] == "tune_config"
+    assert (
+        client.post(
+            url + "/decision", json={"proposal_id": state["proposal"]["id"], "outcome": "accepted"}
+        ).status_code
+        == 200
+    )
+    for _ in range(100):
+        state = client.get(url).json()
+        if state["status"] == "pending" and state["steps"] == 2:
+            break
+        time.sleep(0.01)
+    assert state["proposal"]["action"] == "accept_result"
+    latest = store.latest_run(ver["id"])
+    assert latest["parent_run_id"] == first["id"]
+    assert latest["expect"] == "reconstruction"
+    assert "cnn_trf" in latest["attempt_key"]
+    assert store.data["decisions"][0]["outcome"] == "accepted"
+    assert store.data["decisions"][1]["outcome"] == "pending"
+
+
+def test_all_eight_demo_scenarios(client):
+    import json
+
+    from app.analysis.agent_demo import DIRECTORY
+
+    items = client.get("/api/v1/agent/demos").json()
+    assert len(items) == 8
+    for item in items:
+        number = item["id"]
+        response = client.get(f"/api/v1/agent/demos/{number}")
+        assert response.status_code == 200
+        demo = response.json()
+        assert demo["demonstration"] is True
+        source = json.loads((DIRECTORY / f"scenario_{number:02}.json").read_text())
+        original_steps = source.get("steps") or [source]
+        expected = [
+            s["expected_output"].get("action", s["expected_output"].get("backend_action"))
+            for s in original_steps
+        ]
+        assert [step["decision"]["action"] for step in demo["steps"]] == expected
+
+
+def test_real_static_run_produces_persisted_recommendation_and_reports(client, monkeypatch):
+    from pathlib import Path
+
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("CASE02_LLM_API_KEY", "")
+    get_settings.cache_clear()
+    obj = client.post(
+        "/api/v1/objects",
+        json={"name": "integration", "n_resonators": 12, "f0_hz": 12.73e9, "bw_hz": 36e6},
+    ).json()
+    fixture = Path(__file__).parent / "fixtures" / "ku-12-channel-3.s2p"
+    with fixture.open("rb") as file:
+        response = client.post(
+            f"/api/v1/objects/{obj['id']}/versions",
+            data={"source": "bench", "change_note": "измерение"},
+            files={"file": (fixture.name, file, "application/octet-stream")},
+        )
+    assert response.status_code == 201
+    version = response.json()
+    assert version["run"]["status"] == "done"
+    base = f"/api/v1/versions/{version['id']}"
+    assert client.post(base + "/agent/suggest").status_code == 200
+    for _ in range(500):
+        state = client.get(base + "/agent").json()
+        if state["status"] == "pending":
+            break
+        time.sleep(0.01)
+    assert state["proposal"]["run_id"] == version["run"]["id"]
+    assert (
+        client.post(
+            base + "/agent/decide",
+            json={"proposal_id": state["proposal"]["id"], "outcome": "accepted"},
+        ).status_code
+        == 200
+    )
+    for _ in range(500):
+        state = client.get(base + "/agent").json()
+        if state["status"] == "complete":
+            break
+        time.sleep(0.01)
+    assert state["engineer_report"]["audience"] == "engineer"
+    assert client.post(base + "/report").status_code == 200
+    for _ in range(500):
+        state = client.get(base + "/agent").json()
+        if state.get("customer_report"):
+            break
+        time.sleep(0.01)
+    assert state["customer_report"]["audience"] == "customer"
+    assert state["decisions"][0]["outcome"] == "accepted"
+
+
+def test_catalog_does_not_offer_incompatible_ml_methods(client, monkeypatch):
+    import app.analysis.agent_context as agent_context
+
+    monkeypatch.setattr(
+        agent_context,
+        "methods",
+        lambda _: [{"id": "cnn_trf", "available": True, "title": "CNN + TRF", "reason": None}],
+    )
+    store = client.app.state.store
+    obj = store.create_object(
+        name="wrong topology", n_resonators=10, f0_hz=1e9, bw_hz=1e6, topology=[]
+    )
+    ver = store.create_version(obj["id"], source="cst", s2p_content=b"data")
+    store.create_run(
+        ver["id"],
+        status="done",
+        model="static-m12-v1",
+        trust="red",
+        analysis={
+            "checks": [
+                {"kind": "conditions", "status": "pass"},
+                {"kind": "reconstruction", "status": "fail"},
+            ]
+        },
+    )
+    from app.core.config import get_settings
+
+    ctx = agent_context.build_context(store, ver, {"steps": 0}, get_settings())
+    assert ctx["limits"]["algorithms"] == []
+    assert "tune_config" not in ctx["limits"]["allowed"]

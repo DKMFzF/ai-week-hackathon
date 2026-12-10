@@ -3,19 +3,22 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env", ".env.local"), env_prefix="CASE02_", extra="ignore"
+        env_file=(".env", ".env.local"), env_prefix="CASE02_", extra="ignore", populate_by_name=True
     )
 
     app_name: str = "Case 02 API"
     environment: Literal["local", "test", "production"] = "local"
     api_prefix: str = "/api/v1"
-    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    cors_origins: Annotated[list[str], NoDecode] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
 
     # Локальное хранилище платформы: индекс объектов, файлы .s2p и результаты.
     storage_dir: str = "storage"
@@ -23,6 +26,23 @@ class Settings(BaseSettings):
     storage_backend: Literal["local", "ydb"] = "local"
     s2p_max_bytes: int = 5 * 1024 * 1024
     analysis_perturbations: int = 2
+    ml_checkpoint: str | None = None
+    ml_jax_checkpoint: str | None = None
+    ml_bounds_file: str | None = None
+    llm_api_key: str | None = Field(
+        default=None, validation_alias=AliasChoices("CASE02_LLM_API_KEY", "YC_API_KEY")
+    )
+    llm_model: str | None = Field(
+        default=None, validation_alias=AliasChoices("CASE02_LLM_MODEL", "YC_MODEL")
+    )
+    llm_folder_id: str | None = Field(
+        default=None, validation_alias=AliasChoices("CASE02_LLM_FOLDER_ID", "YC_FOLDER_ID")
+    )
+    llm_base_url: str = Field(
+        default="https://llm.api.cloud.yandex.net/v1/chat/completions",
+        validation_alias=AliasChoices("CASE02_LLM_BASE_URL", "YC_BASE_URL"),
+    )
+    llm_timeout_seconds: float = 60.0
 
     # Yandex Object Storage (S3 API): файлы версий и JSON результатов в режиме ydb.
     s3_endpoint: str = "https://storage.yandexcloud.net"

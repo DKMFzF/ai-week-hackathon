@@ -29,11 +29,12 @@ export const STATUS_META: Record<
 
 export const TRUST_META: Record<
   TrustLevel,
-  { label: string; dot: "ok" | "warn" | "alert"; theme: "success" | "warning" | "danger" }
+  { label: string; dot: "ok" | "warn" | "alert" | "unknown"; theme: "success" | "warning" | "danger" | "unknown" }
 > = {
   green: { label: "Доверие высокое", dot: "ok", theme: "success" },
   yellow: { label: "Доверие среднее", dot: "warn", theme: "warning" },
   red: { label: "Доверие низкое", dot: "alert", theme: "danger" },
+  unknown: { label: "Доверие не определено", dot: "unknown", theme: "unknown" },
 };
 
 export const CHECK_STATUS_LABELS: Record<CheckStatus, string> = {
@@ -134,6 +135,7 @@ export const TRUST_RANK: Record<TrustLevel, number> = {
   green: 3,
   yellow: 2,
   red: 1,
+  unknown: 0,
 };
 
 /** Короткий статус запуска для карточки версии. */

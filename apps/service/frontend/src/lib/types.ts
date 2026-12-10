@@ -30,7 +30,7 @@ export type ApiErrorBody = {
 // --- Объекты и версии -------------------------------------------------------
 
 export type ObjectStatus = "ready" | "running" | "error" | "draft";
-export type TrustLevel = "green" | "yellow" | "red";
+export type TrustLevel = "green" | "yellow" | "red" | "unknown";
 export type VersionSource = "cst" | "bench" | "synthetic";
 export type AssemblyState = "standalone" | "in_assembly";
 export type CheckStatus = "pass" | "fail" | "unknown";
@@ -167,6 +167,14 @@ export type ObjectCreatePayload = {
   bw_hz: number;
   channel_no?: number | null;
   parent_assembly_id?: string | null;
+  topology?: number[][] | null;
+};
+
+export type MlMethod = {
+  id: string;
+  title: string;
+  available: boolean;
+  reason: string | null;
 };
 
 export type VersionCreateFields = {
