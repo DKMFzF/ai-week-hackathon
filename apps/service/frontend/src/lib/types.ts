@@ -108,6 +108,29 @@ export type ChartData = {
   max_deviation: MaxDeviation;
 };
 
+export type ModelComparisonRow = { id: string; title: string } & (
+  | { status: "error"; message: string }
+  | {
+      status: "ok";
+      matrix: number[][];
+      q: number;
+      mae_mag: number;
+      complex_rmse: number;
+      seconds: number;
+      selected_branch: "lm" | "homotopy" | null;
+      trf_converged: boolean | null;
+      chart: ChartData;
+      s_reconstructed: { real: number[][][]; imag: number[][][] };
+    }
+);
+
+export type ModelComparison = {
+  filename: string;
+  n_points: number;
+  frequencies_hz: number[];
+  models: ModelComparisonRow[];
+};
+
 export type ResonatorInfo = {
   number: number;
   detuning: number;

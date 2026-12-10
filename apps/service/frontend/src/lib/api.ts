@@ -7,6 +7,7 @@ import type {
   HealthResponse,
   JournalEntry,
   MlMethod,
+  ModelComparison,
   ObjectCreatePayload,
   VersionDetail,
 } from "./types";
@@ -105,6 +106,12 @@ export function getDependenciesHealth(
 
 export function listMlMethods(signal?: AbortSignal): Promise<MlMethod[]> {
   return request<MlMethod[]>("/api/v1/ml/methods", { signal });
+}
+
+export function compareModels(file: File): Promise<ModelComparison> {
+  const body = new FormData();
+  body.set("file", file);
+  return request<ModelComparison>("/api/v1/ml/compare", { method: "POST", body });
 }
 
 export function listObjects(signal?: AbortSignal): Promise<FilterObject[]> {

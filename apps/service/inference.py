@@ -50,7 +50,7 @@ class InferenceService:
         self.methods = {'cnn': self._cnn, 'trf': self._trf, 'cnn_trf': self._cnn_trf,
                         'de': self._de, 'de_nominal': self._de_nominal,
                         'de_trf': self._de_trf, 'de_trf_nominal': self._de_trf_nominal,
-                        'cnn_local': self._cnn_local,
+                        'cnn_local': self._cnn_local, 'cnn_trf_upload': self._cnn_trf_upload,
                         'jax_m0': self._jax_m0, 'jax_m1': self._jax_m1, 'jax_m2': self._jax_m2}
         for name in ('jax_m2a', 'jax_m3', 'jax_m4', 'jax_m4s', 'jax_m0h', 'jax_m0hs', 'jax_q', 'jax_qc', 'jax_qh', 'jax_qch', 'jax_qhs', 'jax_qchs', 'jax_qfilter'):
             self.methods[name] = lambda f, s, name=name: self._jax_extract(f, s, name)
@@ -118,6 +118,13 @@ class InferenceService:
             raise MethodFailure('TRF не сошёлся: ' + result['message'])
         return result['M'], result['Q'], {'optimizer_status': result['status'],
                                           'forward_calls': result['forward_calls']}
+
+    def _cnn_trf_upload(self, f, s):
+        from apps.service.site_trf import extract
+
+        if self.checkpoint is None:
+            raise ValueError('Для CNN-TRF необходим checkpoint')
+        return extract(f, s, self.checkpoint)
 
     def _evolution(self, f, s, *, name, initialization, refine_after):
         lower, upper = self._bounds()
@@ -203,7 +210,7 @@ class InferenceService:
             return envelope
         envelope['validation']['input'] = 'pass'
         try:
-            uses_model = method in ('cnn', 'cnn_trf', 'cnn_local') or (method.startswith('jax_') and method not in ('jax_m0', 'jax_m0h', 'jax_m0hs'))
+            uses_model = method in ('cnn', 'cnn_trf', 'cnn_trf_upload', 'cnn_local') or (method.startswith('jax_') and method not in ('jax_m0', 'jax_m0h', 'jax_m0hs'))
             model_hash = _digest(self.checkpoint) if uses_model and self.checkpoint is not None else None
             envelope['method']['version'] = f'sha256:{model_hash}' if model_hash else '1.0'
             bounds_hash = None

@@ -6,16 +6,26 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_HTTP_TIMEOUT=120 \
     UV_HTTP_RETRIES=10 \
     PYTHONUNBUFFERED=1 \
-    PATH="/app/.venv/bin:$PATH"
+    PYTHONPATH=/app \
+    PATH="/app/apps/service/backend/.venv/bin:$PATH" \
+    JAX_PLATFORMS=cpu \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1
 
-WORKDIR /app
+WORKDIR /app/apps/service/backend
 
 # Зависимости ставятся отдельным слоем: код меняется чаще, чем lock-файл.
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+COPY apps/service/backend/pyproject.toml apps/service/backend/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project --group ml
 
-COPY app ./app
-COPY certs ./certs
+COPY apps/service/backend/app ./app
+COPY apps/service/backend/certs ./certs
+COPY apps/service/*.py /app/apps/service/
+COPY apps/service/test/case02.py /app/apps/service/test/
+COPY apps/training/case02/model.py /app/apps/training/case02/
+COPY docs/case02_reference.py /app/docs/
+COPY modules/extract_mq /app/modules/extract_mq
 
 EXPOSE 8080
 
