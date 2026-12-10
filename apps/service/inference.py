@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from apps.service.case02 import Extractor
+from apps.service.test.case02 import Extractor
 from apps.service.evolution import search
 from apps.service.local_adaptation import adapt
 from apps.service.multistart import multistart
