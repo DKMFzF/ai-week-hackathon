@@ -16,7 +16,8 @@ class Settings(BaseSettings):
     environment: Literal["local", "test", "production"] = "local"
     api_prefix: str = "/api/v1"
     cors_origins: Annotated[list[str], NoDecode] = [
-        "http://localhost:3000", "http://127.0.0.1:3000"
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
     ]
 
     # Локальное хранилище платформы: индекс объектов, файлы .s2p и результаты.
@@ -28,6 +29,11 @@ class Settings(BaseSettings):
     ml_checkpoint: str | None = None
     ml_jax_checkpoint: str | None = None
     ml_bounds_file: str | None = None
+    llm_api_key: str | None = None
+    llm_model: str | None = None
+    llm_folder_id: str | None = None
+    llm_base_url: str = "https://llm.api.cloud.yandex.net/v1/chat/completions"
+    llm_timeout_seconds: float = 60.0
 
     # Yandex Object Storage (S3 API): файлы версий и JSON результатов в режиме ydb.
     s3_endpoint: str = "https://storage.yandexcloud.net"

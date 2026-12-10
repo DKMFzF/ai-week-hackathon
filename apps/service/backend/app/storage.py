@@ -28,6 +28,7 @@ class LocalStore:
             if self.index.exists()
             else {"objects": [], "versions": [], "runs": [], "decisions": [], "journal": []}
         )
+        self.data.setdefault("agent_sessions", [])
 
     def _save(self) -> None:
         temp = self.index.with_suffix(".tmp")
@@ -104,6 +105,25 @@ class LocalStore:
                 None,
             )
 
+    def list_runs(self, version_id: str) -> list[dict[str, Any]]:
+        with self.lock:
+            return [dict(row) for row in self.data["runs"] if row["version_id"] == version_id]
+
+    def agent_session(self, version_id: str) -> dict[str, Any] | None:
+        with self.lock:
+            row = next(
+                (r for r in self.data["agent_sessions"] if r["version_id"] == version_id), None
+            )
+            return json.loads(json.dumps(row)) if row else None
+
+    def save_agent_session(self, version_id: str, session: dict[str, Any]) -> None:
+        with self.lock:
+            self.data["agent_sessions"] = [
+                r for r in self.data["agent_sessions"] if r["version_id"] != version_id
+            ]
+            self.data["agent_sessions"].append(json.loads(json.dumps(session, allow_nan=False)))
+            self._save()
+
     def read_analysis(self, run: dict[str, Any] | None) -> dict[str, Any] | None:
         if run is None or not run.get("analysis_path"):
             return None
@@ -138,6 +158,4 @@ class StoreError(RuntimeError):
 def create_store(settings: Any, ydb_connection: Any) -> PlatformStore:
     if settings.storage_backend == "local":
         return LocalStore(settings.storage_dir)
-    raise StoreError(
-        "YDB-хранилище недоступно: его реализация отсутствует в текущем main"
-    )
+    raise StoreError("YDB-хранилище недоступно: его реализация отсутствует в текущем main")
