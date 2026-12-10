@@ -13,6 +13,7 @@ from app.clients.valkey import close_valkey_client, create_valkey_client
 from app.clients.ydb import close_ydb_connection, create_ydb_connection
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
+from app.storage import LocalStore
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Подключить внешние хранилища и освободить их при остановке."""
     settings = get_settings()
+    app.state.store = LocalStore(settings.storage_dir)
     valkey_client = create_valkey_client(settings)
 
     ydb_connection = None

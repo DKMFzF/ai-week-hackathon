@@ -1,4 +1,14 @@
-import type { ApiErrorBody, DependenciesHealthResponse, HealthResponse } from "./types";
+import type {
+  ApiErrorBody,
+  DecisionCreatePayload,
+  DecisionInfo,
+  DependenciesHealthResponse,
+  FilterObject,
+  HealthResponse,
+  JournalEntry,
+  ObjectCreatePayload,
+  VersionDetail,
+} from "./types";
 
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000"
@@ -7,12 +17,14 @@ export const API_BASE_URL = (
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  readonly details?: unknown;
 
-  constructor(message: string, status: number, code: string) {
+  constructor(message: string, status: number, code: string, details?: unknown) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -44,12 +56,26 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       // Ответ без JSON — используем статус как сообщение.
     }
     if (isApiErrorBody(body)) {
-      throw new ApiError(body.error.message, response.status, body.error.code);
+      throw new ApiError(
+        body.error.message,
+        response.status,
+        body.error.code,
+        body.error.details,
+      );
     }
     throw new ApiError(`HTTP ${response.status}`, response.status, `http_${response.status}`);
   }
 
   return (await response.json()) as T;
+}
+
+/** Список причин отказа из поля details контракта ошибок. */
+export function errorIssues(error: unknown): string[] {
+  if (!(error instanceof ApiError) || typeof error.details !== "object" || !error.details) {
+    return [];
+  }
+  const issues = (error.details as { issues?: unknown }).issues;
+  return Array.isArray(issues) ? issues.filter((item): item is string => typeof item === "string") : [];
 }
 
 export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
@@ -60,4 +86,55 @@ export function getDependenciesHealth(
   signal?: AbortSignal,
 ): Promise<DependenciesHealthResponse> {
   return request<DependenciesHealthResponse>("/api/v1/health/dependencies", { signal });
+}
+
+// --- Объекты и версии -------------------------------------------------------
+
+export function listObjects(signal?: AbortSignal): Promise<FilterObject[]> {
+  return request<FilterObject[]>("/api/v1/objects", { signal });
+}
+
+export function getObject(objectId: string, signal?: AbortSignal): Promise<FilterObject> {
+  return request<FilterObject>(`/api/v1/objects/${encodeURIComponent(objectId)}`, { signal });
+}
+
+export function createObject(payload: ObjectCreatePayload): Promise<FilterObject> {
+  return request<FilterObject>("/api/v1/objects", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function createVersion(objectId: string, form: FormData): Promise<VersionDetail> {
+  return request<VersionDetail>(`/api/v1/objects/${encodeURIComponent(objectId)}/versions`, {
+    method: "POST",
+    body: form,
+  });
+}
+
+export function getVersion(versionId: string, signal?: AbortSignal): Promise<VersionDetail> {
+  return request<VersionDetail>(`/api/v1/versions/${encodeURIComponent(versionId)}`, { signal });
+}
+
+export function listJournal(
+  objectId?: string,
+  signal?: AbortSignal,
+): Promise<JournalEntry[]> {
+  const query = objectId ? `?object_id=${encodeURIComponent(objectId)}` : "";
+  return request<JournalEntry[]>(`/api/v1/journal${query}`, { signal });
+}
+
+export function createDecision(
+  versionId: string,
+  payload: DecisionCreatePayload,
+): Promise<DecisionInfo> {
+  return request<DecisionInfo>(
+    `/api/v1/versions/${encodeURIComponent(versionId)}/decisions`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
 }

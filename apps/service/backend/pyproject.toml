@@ -6,8 +6,11 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
+    "numpy>=2.5.5",
     "pydantic-settings>=2.6",
+    "python-multipart>=0.0.34",
     "redis[hiredis]>=8.2.0",
+    "scipy>=1.18.1",
     "uvicorn[standard]>=0.32",
     "ydb>=3.38.1",
 ]

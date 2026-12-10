@@ -36,16 +36,16 @@ tasks:
       - cd apps/service/frontend && npm run lint && npm run typecheck
 
   build:
-    desc: Собрать статический фронтенд в apps/service/frontend/out
+    desc: Собрать фронтенд (next build)
     dir: apps/service/frontend
     cmds:
       - npm run build
 
   preview:
-    desc: Раздать статическую сборку из out/ на порту 3000
+    desc: Запустить собранный фронтенд на порту 3000
     dir: apps/service/frontend
     cmds:
-      - npm run preview
+      - npm run start
 
   token:
     desc: Перевыпустить IAM-токен Yandex Cloud и обновить .env бэкенда

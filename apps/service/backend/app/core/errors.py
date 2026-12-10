@@ -12,6 +12,23 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 logger = logging.getLogger(__name__)
 
 
+class ServiceError(Exception):
+    """Прикладная ошибка с машиночитаемым кодом и понятным сообщением."""
+
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        details: Any | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+        self.details = details
+
+
 def error_response(
     status_code: int,
     code: str,
@@ -25,6 +42,10 @@ def error_response(
 
 
 def register_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ServiceError)
+    async def service_error_handler(_: Request, exc: ServiceError) -> JSONResponse:
+        return error_response(exc.status_code, exc.code, exc.message, exc.details)
+
     @app.exception_handler(StarletteHTTPException)
     async def http_exception_handler(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         is_text = isinstance(exc.detail, str)
@@ -50,3 +71,4 @@ def register_error_handlers(app: FastAPI) -> None:
     async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
         logger.exception("Unhandled error while processing %s %s", request.method, request.url.path)
         return error_response(500, "internal_error", "Внутренняя ошибка сервиса")
+

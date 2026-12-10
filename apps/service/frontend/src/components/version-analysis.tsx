@@ -1,44 +1,49 @@
 "use client";
 
-import { Button, Flex, Text } from "@gravity-ui/uikit";
+import { Alert, Button, Flex, Text } from "@gravity-ui/uikit";
 import Link from "next/link";
 
-import type { FilterObject, FilterVersion } from "@/lib/types";
+import { SParametersChart } from "@/components/s-parameters-chart";
+import {
+  ASSEMBLY_LABELS,
+  CHECK_STATUS_LABELS,
+  SOURCE_LABELS,
+  TRUST_META,
+  formatDate,
+  formatGhz,
+  formatMhz,
+  formatNumber,
+} from "@/lib/format";
+import type { CheckInfo, CheckStatus, VersionDetail } from "@/lib/types";
 
-type TrustTone = "ok" | "warn";
-
-const TRUST_CHECKS: { label: string; tone: TrustTone }[] = [
-  { label: "Условия совпадают с паспортом", tone: "ok" },
-  { label: "Параметры в обученных диапазонах", tone: "ok" },
-  { label: "График восстановлен", tone: "ok" },
-  { label: "Устойчивость: связь 4–9 плавает", tone: "warn" },
-];
-
-type ResonatorTone = "neutral" | "alert" | "warn";
-
-const RESONATOR_TONES: Record<number, ResonatorTone> = {
-  3: "alert",
-  6: "warn",
+const CHECK_TONES: Record<CheckStatus, string> = {
+  pass: "ok",
+  fail: "alert",
+  unknown: "unknown",
 };
 
-const RESONATOR_COUNT = 12;
+function checkReason(check: CheckInfo): string {
+  return `${CHECK_STATUS_LABELS[check.status]} · ${check.reason}`;
+}
 
 /**
- * Страница анализа версии фильтра. Вёрстка повторяет макет: крупный блок
- * графика слева, карточка доверия справа, схема резонаторов и расширенный
- * анализ во второй строке. Содержимое — заглушка до подключения API.
+ * Страница анализа версии: график S11/S21 (измеренный и восстановленный),
+ * уровень доверия с четырьмя проверками и схема резонаторов по расстройке.
+ * Данные приходят из статичного расчёта бэкенда.
  */
-export function VersionAnalysis({
-  object,
-  version,
-}: {
-  object: FilterObject;
-  version: FilterVersion;
-}) {
+export function VersionAnalysis({ version }: { version: VersionDetail }) {
+  const { object, analysis, run } = version;
   const index = object.versions.findIndex((item) => item.id === version.id);
   const previous = index > 0 ? object.versions[index - 1] : undefined;
-  // 1-based номер предыдущей версии (для кнопки сравнения).
-  const previousNumber = index;
+
+  const versionMeta = [
+    version.source ? SOURCE_LABELS[version.source] : null,
+    version.sample_no ? `образец ${version.sample_no}` : null,
+    version.assembly_state ? ASSEMBLY_LABELS[version.assembly_state] : null,
+    version.change_note,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="analysis">
@@ -54,8 +59,14 @@ export function VersionAnalysis({
             {version.label} · анализ
           </Text>
           <Text variant="body-2" color="secondary">
-            Модель «Извлечение M и Q» v1.3 · 0,4 с
+            {analysis ? analysis.model_title : run?.model ?? "Статичный расчёт"} ·{" "}
+            {run?.duration_ms != null ? `${(run.duration_ms / 1000).toFixed(2)} с` : "—"}
           </Text>
+          {versionMeta && (
+            <Text variant="body-1" color="secondary">
+              {versionMeta} · {formatDate(version.created_at)}
+            </Text>
+          )}
         </Flex>
         {previous && (
           <Button
@@ -64,85 +75,147 @@ export function VersionAnalysis({
             view="outlined"
             size="l"
           >
-            Сравнить с версией {previousNumber}
+            Сравнить с версией {index}
           </Button>
         )}
       </Flex>
 
-      <div className="analysis__grid">
-        <div className="surface surface_gray analysis__chart">
-          <Flex direction="column" gap="spacing-2" height="100%">
-            <Text variant="caption-2" color="secondary" className="eyebrow">
-              ГРАФИК S11, S21
-            </Text>
-            <Text variant="body-1" color="secondary">
-              исходный и восстановленный поверх друг друга, точка наибольшего расхождения
-            </Text>
-            <div className="analysis__chart-area" />
-          </Flex>
-        </div>
+      {!analysis && (
+        <Alert
+          theme="danger"
+          title={run?.trust_reason ?? "Расчёт не выполнен"}
+          message={
+            run?.error_text ??
+            "Для этой версии нет результата статичного расчёта. Проверьте файл .s2p и повторите загрузку."
+          }
+        />
+      )}
 
-        <div className="surface surface_white">
-          <Flex direction="column" gap="spacing-5">
-            <Flex direction="column" gap="spacing-2">
-              <Flex alignItems="center" gap="spacing-3">
-                <span className="dot dot_ok" aria-hidden />
-                <Text variant="subheader-2">Доверие высокое</Text>
+      {analysis && (
+        <div className="analysis__grid">
+          <div className="surface surface_gray analysis__chart">
+            <Flex direction="column" gap="spacing-2" height="100%">
+              <Text variant="caption-2" color="secondary" className="eyebrow">
+                ГРАФИК S11, S21
+              </Text>
+              <div className="analysis__chart-area">
+                <SParametersChart chart={analysis.chart} />
+              </div>
+            </Flex>
+          </div>
+
+          <div className="surface surface_white">
+            <Flex direction="column" gap="spacing-5">
+              <Flex direction="column" gap="spacing-2">
+                <Flex alignItems="center" gap="spacing-3">
+                  <span className={`dot dot_${TRUST_META[analysis.trust].dot}`} aria-hidden />
+                  <Text variant="subheader-2">{TRUST_META[analysis.trust].label}</Text>
+                </Flex>
+                <Text variant="body-1" color="secondary">
+                  {analysis.trust_reason}
+                </Text>
               </Flex>
-              <Text variant="body-1" color="secondary">
-                матрица верна с вероятностью 97% по калибровке
+
+              <div className="analysis__metrics">
+                <div className="analysis__metric">
+                  <Text variant="caption-2" color="secondary" className="eyebrow">
+                    Q
+                  </Text>
+                  <Text variant="subheader-1">{formatNumber(analysis.metrics.q, 0)}</Text>
+                </div>
+                <div className="analysis__metric">
+                  <Text variant="caption-2" color="secondary" className="eyebrow">
+                    Потери
+                  </Text>
+                  <Text variant="subheader-1">
+                    {formatNumber(analysis.metrics.insertion_loss_db, 2, " дБ")}
+                  </Text>
+                </div>
+                <div className="analysis__metric">
+                  <Text variant="caption-2" color="secondary" className="eyebrow">
+                    Отражение
+                  </Text>
+                  <Text variant="subheader-1">
+                    {formatNumber(analysis.metrics.return_loss_db, 1, " дБ")}
+                  </Text>
+                </div>
+                <div className="analysis__metric">
+                  <Text variant="caption-2" color="secondary" className="eyebrow">
+                    f0 / полоса
+                  </Text>
+                  <Text variant="subheader-1">
+                    {formatGhz(analysis.metrics.measured_f0_hz)} /{" "}
+                    {formatMhz(analysis.metrics.measured_bw_hz)} МГц
+                  </Text>
+                </div>
+              </div>
+
+              <div className="analysis__checks">
+                {analysis.checks.map((check) => (
+                  <Flex
+                    key={check.kind}
+                    className="analysis__check"
+                    alignItems="flex-start"
+                    justifyContent="space-between"
+                    gap="spacing-3"
+                  >
+                    <Flex direction="column" gap="spacing-1">
+                      <Text variant="body-1">{check.title}</Text>
+                      <Text variant="caption-2" color="secondary">
+                        {checkReason(check)}
+                      </Text>
+                    </Flex>
+                    <span
+                      className={`dot dot_${CHECK_TONES[check.status]}`}
+                      aria-hidden
+                      title={CHECK_STATUS_LABELS[check.status]}
+                    />
+                  </Flex>
+                ))}
+              </div>
+            </Flex>
+          </div>
+
+          <div className="surface surface_white">
+            <Flex direction="column" gap="spacing-5">
+              <Flex direction="column" gap="spacing-1">
+                <Text variant="caption-2" color="secondary" className="eyebrow">
+                  СХЕМА РЕЗОНАТОРОВ · ЦВЕТ = РАССТРОЙКА
+                </Text>
+                <Text variant="caption-2" color="secondary">
+                  красный: |расстройка| ≥ 0,05 · жёлтый: ≥ 0,02
+                </Text>
+              </Flex>
+              <div className="analysis__resonator-grid">
+                {analysis.resonators.map((resonator) => (
+                  <span
+                    key={resonator.number}
+                    className={`analysis__resonator analysis__resonator_${resonator.level}`}
+                    title={`Резонатор ${resonator.number}: расстройка ${formatNumber(
+                      resonator.detuning,
+                      3,
+                    )}`}
+                  >
+                    {resonator.number}
+                  </span>
+                ))}
+              </div>
+            </Flex>
+          </div>
+
+          <div className="surface surface_gray">
+            <Flex direction="column" gap="spacing-2">
+              <Text variant="caption-2" color="secondary" className="eyebrow">
+                РАСШИРЕННЫЙ АНАЛИЗ ›
+              </Text>
+              <Text variant="body-1">
+                устойчивость, чувствительность, виртуальная настройка, протокол
               </Text>
             </Flex>
-            <div className="analysis__checks">
-              {TRUST_CHECKS.map((check) => (
-                <Flex
-                  key={check.label}
-                  className="analysis__check"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  gap="spacing-3"
-                >
-                  <Text variant="body-1">{check.label}</Text>
-                  <span
-                    className={`dot ${check.tone === "ok" ? "dot_ok" : "dot_warn"}`}
-                    aria-hidden
-                  />
-                </Flex>
-              ))}
-            </div>
-          </Flex>
+          </div>
         </div>
-
-        <div className="surface surface_white">
-          <Flex direction="column" gap="spacing-5">
-            <Text variant="caption-2" color="secondary" className="eyebrow">
-              СХЕМА РЕЗОНАТОРОВ · ЦВЕТ = РАССТРОЙКА
-            </Text>
-            <div className="analysis__resonator-grid">
-              {Array.from({ length: RESONATOR_COUNT }, (_, i) => {
-                const number = i + 1;
-                const tone = RESONATOR_TONES[number] ?? "neutral";
-                return (
-                  <span key={number} className={`analysis__resonator analysis__resonator_${tone}`}>
-                    {number}
-                  </span>
-                );
-              })}
-            </div>
-          </Flex>
-        </div>
-
-        <div className="surface surface_gray">
-          <Flex direction="column" gap="spacing-2">
-            <Text variant="caption-2" color="secondary" className="eyebrow">
-              РАСШИРЕННЫЙ АНАЛИЗ ›
-            </Text>
-            <Text variant="body-1">
-              устойчивость, чувствительность, виртуальная настройка, протокол
-            </Text>
-          </Flex>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
+

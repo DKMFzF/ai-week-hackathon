@@ -865,3 +865,191 @@ body {
     min-height: 320px;
   }
 }
+
+/* --- Состояния загрузки и ошибок --- */
+.page-state {
+  padding-block: var(--g-spacing-6);
+}
+
+/* --- Данные версии на карточке объекта --- */
+.object-detail__fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.object-detail__field {
+  padding-block: var(--g-spacing-2);
+  border-bottom: 1px solid var(--g-color-line-generic);
+}
+
+.object-detail__field:last-child {
+  border-bottom: 0;
+}
+
+/* --- Метрики и график S-параметров --- */
+.analysis__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g-spacing-3);
+}
+
+.analysis__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--g-spacing-3);
+  border-radius: 12px;
+  background-color: var(--g-color-base-generic);
+}
+
+.chart__legend {
+  font-size: 13px;
+  color: var(--g-color-text-secondary);
+}
+
+.chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart__swatch {
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: #2f6fed;
+}
+
+.chart__swatch_s21 {
+  background-color: #0f9d58;
+}
+
+.chart__swatch_dashed {
+  height: 0;
+  border-top: 3px dashed #2f6fed;
+  background-color: transparent;
+}
+
+.chart__swatch_s21.chart__swatch_dashed {
+  border-top-color: #0f9d58;
+}
+
+.chart__swatch_marker {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #d93025;
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  min-height: 320px;
+}
+
+.chart__grid {
+  stroke: var(--g-color-line-generic);
+  stroke-width: 1;
+}
+
+.chart__tick,
+.chart__axis {
+  fill: var(--g-color-text-secondary);
+  font-size: 12px;
+}
+
+.chart__line {
+  fill: none;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart__line_s11 {
+  stroke: #2f6fed;
+}
+
+.chart__line_s21 {
+  stroke: #0f9d58;
+}
+
+.chart__line_restored {
+  stroke-dasharray: 6 4;
+}
+
+.chart__marker-line {
+  stroke: #d93025;
+  stroke-dasharray: 3 3;
+}
+
+.chart__marker {
+  fill: #d93025;
+}
+
+/* --- Форма объекта и демонстрационный файл --- */
+.jv__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g-spacing-4);
+}
+
+.jv__form_wide {
+  width: min(100%, 840px);
+}
+
+.jv__sample {
+  border-radius: 16px;
+
+/* --- Сравнение версий и журнал: реальные данные --- */
+.chart__line_from {
+  stroke: #2f6fed;
+}
+
+.chart__line_to {
+  stroke: #d93025;
+}
+
+.chart__swatch_from {
+  background-color: #2f6fed;
+}
+
+.chart__swatch_to {
+  background-color: #d93025;
+}
+
+.chart__swatch_from.chart__swatch_dashed {
+  border-top-color: #2f6fed;
+}
+
+.chart__swatch_to.chart__swatch_dashed {
+  border-top-color: #d93025;
+}
+
+.journal__link {
+  color: var(--g-color-base-brand);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.journal__link:hover {
+  text-decoration: underline;
+}
+
+.journal__node {
+  text-decoration: none;
+}
+
+}
+
+.jv__sample-link {
+  color: var(--g-color-base-brand);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .jv__row,
+  .analysis__metrics {
+    grid-template-columns: 1fr;
+  }
+}
+

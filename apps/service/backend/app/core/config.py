@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
 
+    # Локальное хранилище платформы: индекс объектов, файлы .s2p и результаты.
+    storage_dir: str = "storage"
+    s2p_max_bytes: int = 5 * 1024 * 1024
+    analysis_perturbations: int = 2
+
     # Yandex Managed Service for Valkey: подключение без TLS идёт на порт 6379.
     valkey_host: str | None = None
     valkey_port: int = 6379

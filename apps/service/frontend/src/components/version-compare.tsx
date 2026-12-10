@@ -1,59 +1,193 @@
 "use client";
 
-import { Button, Flex, Text } from "@gravity-ui/uikit";
+import { Alert, Button, Flex, Text } from "@gravity-ui/uikit";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-import type { FilterObject, FilterVersion } from "@/lib/types";
+import { CompareChart } from "@/components/compare-chart";
+import { createDecision } from "@/lib/api";
+import {
+  SOURCE_LABELS,
+  TRUST_META,
+  TRUST_RANK,
+  formatGhz,
+  formatMhz,
+  formatNumber,
+  formatSigned,
+} from "@/lib/format";
+import type { Analysis, TrustLevel, VersionDetail } from "@/lib/types";
 
-type CompareTone = "ok" | "unknown";
+type CompareTone = "ok" | "warn" | "unknown";
 
-const COMPARE_ROWS: {
-  requirement: string;
-  limit: string;
-  left: string;
-  right: string;
+type CompareRow = {
+  label: string;
+  from: string;
+  to: string;
+  delta: string;
   tone: CompareTone;
-}[] = [
-  { requirement: "Потери в полосе", limit: "≤ 0,8 дБ", left: "1,1 дБ", right: "0,7 дБ", tone: "ok" },
-  {
-    requirement: "Отражение в полосе",
-    limit: "≤ −20 дБ",
-    left: "−14 дБ",
-    right: "−21 дБ",
-    tone: "ok",
-  },
-  {
-    requirement: "Затухание на краю",
-    limit: "≥ 40 дБ",
-    left: "42 дБ",
-    right: "41 дБ",
-    tone: "ok",
-  },
-  {
-    requirement: "Неравномерность",
-    limit: "≤ 0,3 дБ",
-    left: "—",
-    right: "нет данных",
-    tone: "unknown",
-  },
-];
+};
 
-function versionNumber(version: FilterVersion): string {
-  return version.label.replace(/\D/g, "") || version.label;
+function metricRow(
+  label: string,
+  before: number | null,
+  after: number | null,
+  digits: number,
+  suffix: string,
+  lowerIsBetter: boolean,
+): CompareRow {
+  if (before === null || after === null) {
+    return { label, from: "—", to: "—", delta: "—", tone: "unknown" };
+  }
+  const difference = after - before;
+  const threshold = 10 ** (-digits) / 2;
+  let tone: CompareTone = "unknown";
+  if (Math.abs(difference) >= threshold) {
+    const improved = lowerIsBetter ? difference < 0 : difference > 0;
+    tone = improved ? "ok" : "warn";
+  }
+  return {
+    label,
+    from: formatNumber(before, digits, suffix),
+    to: formatNumber(after, digits, suffix),
+    delta: formatSigned(difference, digits, suffix),
+    tone,
+  };
+}
+
+function trustTone(before: TrustLevel, after: TrustLevel): CompareTone {
+  const difference = TRUST_RANK[after] - TRUST_RANK[before];
+  if (difference === 0) {
+    return "unknown";
+  }
+  return difference > 0 ? "ok" : "warn";
+}
+
+function buildRows(from: Analysis, to: Analysis): CompareRow[] {
+  return [
+    metricRow(
+      "Потери в полосе",
+      from.metrics.insertion_loss_db,
+      to.metrics.insertion_loss_db,
+      2,
+      " дБ",
+      true,
+    ),
+    metricRow(
+      "Отражение в полосе",
+      from.metrics.return_loss_db,
+      to.metrics.return_loss_db,
+      1,
+      " дБ",
+      true,
+    ),
+    metricRow("Неравномерность", from.metrics.ripple_db, to.metrics.ripple_db, 2, " дБ", true),
+    metricRow("Добротность Q", from.metrics.q, to.metrics.q, 0, "", false),
+    {
+      label: "Центральная частота",
+      from: `${formatGhz(from.metrics.measured_f0_hz)} ГГц`,
+      to: `${formatGhz(to.metrics.measured_f0_hz)} ГГц`,
+      delta:
+        from.metrics.measured_f0_hz !== null && to.metrics.measured_f0_hz !== null
+          ? formatSigned((to.metrics.measured_f0_hz - from.metrics.measured_f0_hz) / 1e6, 1, " МГц")
+          : "—",
+      tone: "unknown",
+    },
+    {
+      label: "Полоса",
+      from: `${formatMhz(from.metrics.measured_bw_hz)} МГц`,
+      to: `${formatMhz(to.metrics.measured_bw_hz)} МГц`,
+      delta:
+        from.metrics.measured_bw_hz !== null && to.metrics.measured_bw_hz !== null
+          ? formatSigned((to.metrics.measured_bw_hz - from.metrics.measured_bw_hz) / 1e6, 1, " МГц")
+          : "—",
+      tone: "unknown",
+    },
+    {
+      label: "Уровень доверия",
+      from: TRUST_META[from.trust].label,
+      to: TRUST_META[to.trust].label,
+      delta: "—",
+      tone: trustTone(from.trust, to.trust),
+    },
+  ];
+}
+
+function describeChanges(from: Analysis, to: Analysis): string[] {
+  const changes: string[] = [];
+  const before = new Map(from.resonators.map((item) => [item.number, item.detuning]));
+  for (const resonator of to.resonators) {
+    const previous = before.get(resonator.number) ?? 0;
+    if (Math.abs(resonator.detuning - previous) >= 0.005) {
+      changes.push(
+        `резонатор ${resonator.number}: было ${formatSigned(previous, 3)}, стало ${formatSigned(
+          resonator.detuning,
+          3,
+        )}`,
+      );
+    }
+  }
+  if (from.metrics.q !== null && to.metrics.q !== null) {
+    const difference = to.metrics.q - from.metrics.q;
+    if (Math.abs(difference) >= 1) {
+      changes.push(
+        `Q: ${formatNumber(from.metrics.q, 0)} → ${formatNumber(to.metrics.q, 0)} (${formatSigned(
+          difference,
+          0,
+        )})`,
+      );
+    }
+  }
+  if (from.metrics.insertion_loss_db !== null && to.metrics.insertion_loss_db !== null) {
+    const difference = to.metrics.insertion_loss_db - from.metrics.insertion_loss_db;
+    if (Math.abs(difference) >= 0.01) {
+      changes.push(`потери: ${formatSigned(difference, 2, " дБ")}`);
+    }
+  }
+  return changes;
+}
+
+function versionCaption(version: VersionDetail): string {
+  return [
+    version.source ? SOURCE_LABELS[version.source] : "Источник не указан",
+    version.change_note,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /**
- * Страница сравнения двух версий фильтра. Вёрстка повторяет макет: крупный
- * блок наложения графиков слева, таблица требований ТЗ справа, снизу — блок
- * «что изменилось в модели». Данные — заглушка до подключения API.
+ * Сравнение двух версий по результатам статичного расчёта: наложение S11/S21,
+ * таблица метрик с разницей, изменения расстроек и Q. «Допустить к сборке»
+ * записывает решение, журналирует его и открывает создание новой версии.
  */
-export function VersionCompare({
-  fromVersion,
-  toVersion,
-}: {
-  object: FilterObject;
-  fromVersion: FilterVersion;
-  toVersion: FilterVersion;
-}) {
+export function VersionCompare({ from, to }: { from: VersionDetail; to: VersionDetail }) {
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const ready = Boolean(from.analysis && to.analysis);
+  const rows = from.analysis && to.analysis ? buildRows(from.analysis, to.analysis) : [];
+  const changes = from.analysis && to.analysis ? describeChanges(from.analysis, to.analysis) : [];
+
+  async function handleAccept() {
+    if (!ready || submitting) {
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      await createDecision(to.id, {
+        action: "accept_for_assembly",
+        compare_with: from.id,
+      });
+      router.push(`/objects/${to.object_id}/versions/new`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Не удалось записать решение");
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="compare">
       <Flex
@@ -65,21 +199,47 @@ export function VersionCompare({
       >
         <Flex direction="column" gap="spacing-1">
           <Text as="h1" variant="display-2">
-            {fromVersion.label} → {toVersion.label}
+            {from.label} → {to.label}
           </Text>
           <Text variant="body-2" color="secondary">
-            Матрицы сравниваются после согласования знаков
+            Результаты статичного расчёта двух версий: S11/S21, метрики и изменения модели
+          </Text>
+          <Text variant="caption-2" color="secondary">
+            {from.label}: {versionCaption(from)}
+          </Text>
+          <Text variant="caption-2" color="secondary">
+            {to.label}: {versionCaption(to)}
           </Text>
         </Flex>
         <Flex gap="spacing-3" wrap>
-          <Button view="outlined" size="l">
+          <Button
+            component={Link}
+            href={`/objects/${to.object_id}/versions/new`}
+            view="outlined"
+            size="l"
+          >
             Ещё настройка
           </Button>
-          <Button view="contrast" size="l">
+          <Button
+            view="contrast"
+            size="l"
+            onClick={handleAccept}
+            loading={submitting}
+            disabled={!ready || submitting}
+          >
             Допустить к сборке
           </Button>
         </Flex>
       </Flex>
+
+      {error && <Alert theme="danger" title="Решение не записано" message={error} />}
+      {!ready && (
+        <Alert
+          theme="warning"
+          title="Сравнение неполное"
+          message="У одной из версий нет результата расчёта, поэтому таблица и график могут быть неполными."
+        />
+      )}
 
       <div className="compare__grid">
         <div className="surface surface_gray compare__chart">
@@ -88,33 +248,31 @@ export function VersionCompare({
               НАЛОЖЕНИЕ ГРАФИКОВ
             </Text>
             <Text variant="body-1" color="secondary">
-              S21 и S11 версии {versionNumber(fromVersion)} и версии {versionNumber(toVersion)} на
-              общей сетке частот
+              S11 и S21 версии {from.label} и версии {to.label} на общей сетке частот
             </Text>
-            <div className="compare__chart-area" />
+            <div className="compare__chart-area">
+              <CompareChart from={from} to={to} />
+            </div>
           </Flex>
         </div>
 
         <div className="surface surface_white">
           <div className="compare__table">
             <div className="compare__row compare__row_head">
-              <span className="compare__cell">Требование ТЗ, ред. 2</span>
-              <span className="compare__cell">Предел</span>
-              <span className="compare__cell">{fromVersion.label}</span>
-              <span className="compare__cell">{toVersion.label}</span>
+              <span className="compare__cell">Параметр</span>
+              <span className="compare__cell">{from.label}</span>
+              <span className="compare__cell">{to.label}</span>
+              <span className="compare__cell">Δ</span>
               <span className="compare__cell" aria-hidden />
             </div>
-            {COMPARE_ROWS.map((row) => (
-              <div key={row.requirement} className="compare__row">
-                <span className="compare__cell compare__cell_primary">{row.requirement}</span>
-                <span className="compare__cell">{row.limit}</span>
-                <span className="compare__cell">{row.left}</span>
-                <span className="compare__cell compare__cell_value">{row.right}</span>
+            {rows.map((row) => (
+              <div key={row.label} className="compare__row">
+                <span className="compare__cell compare__cell_primary">{row.label}</span>
+                <span className="compare__cell">{row.from}</span>
+                <span className="compare__cell compare__cell_value">{row.to}</span>
+                <span className="compare__cell">{row.delta}</span>
                 <span className="compare__cell">
-                  <span
-                    className={`dot ${row.tone === "ok" ? "dot_ok" : "dot_unknown"}`}
-                    aria-hidden
-                  />
+                  <span className={`dot dot_${row.tone}`} aria-hidden />
                 </span>
               </div>
             ))}
@@ -127,12 +285,23 @@ export function VersionCompare({
           <Text variant="caption-2" color="secondary" className="eyebrow">
             ЧТО ИЗМЕНИЛОСЬ В МОДЕЛИ
           </Text>
-          <Text variant="body-1">
-            расстройка резонатора 3: было +0,42, стало +0,03 · остальные изменения меньше порога
-            шума
+          {changes.length > 0 ? (
+            changes.map((change) => (
+              <Text key={change} variant="body-1">
+                {change}
+              </Text>
+            ))
+          ) : (
+            <Text variant="body-1" color="secondary">
+              изменения расстроек и Q меньше порога отображения
+            </Text>
+          )}
+          <Text variant="caption-2" color="secondary">
+            Сравнение по расстройкам резонаторов и добротности после статичного расчёта.
           </Text>
         </Flex>
       </div>
     </div>
   );
 }
+

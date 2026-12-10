@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Статический экспорт: next build создаёт каталог out/ без Node.js-сервера.
-  // cacheComponents и partialPrefetching несовместимы с output: "export".
-  output: "export",
+  // Динамические маршруты объектов и версий создаются во время выполнения,
+  // поэтому приложение работает как обычный Next.js-сервер, а не static export.
   trailingSlash: true,
   images: {
     unoptimized: true,

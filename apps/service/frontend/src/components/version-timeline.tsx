@@ -3,13 +3,15 @@
 import { Tooltip } from "@gravity-ui/uikit";
 import { Fragment } from "react";
 
-import type { FilterVersion } from "@/lib/types";
+import type { VersionSummary } from "@/lib/types";
 
 type VersionTimelineProps = {
-  versions: FilterVersion[];
+  versions: VersionSummary[];
   /** Версия, на которой сейчас стоит отметка таймлайна. */
   activeId: string;
   onSelect: (id: string) => void;
+  /** Повторный клик по отмеченной версии (открыть анализ). */
+  onOpen?: (id: string) => void;
   onCreate?: () => void;
 };
 
@@ -21,7 +23,7 @@ type VersionTimelineProps = {
  * делегируется наружу через `onSelect` (перемещение отметки или переход на
  * страницу анализа решает родитель).
  */
-export function VersionTimeline({ versions, activeId, onSelect, onCreate }: VersionTimelineProps) {
+export function VersionTimeline({ versions, activeId, onSelect, onOpen, onCreate }: VersionTimelineProps) {
   return (
     <div className="version-timeline">
       <div className="version-timeline__track">
@@ -35,7 +37,7 @@ export function VersionTimeline({ versions, activeId, onSelect, onCreate }: Vers
                 className={
                   active ? "version-timeline__node version-timeline__node_active" : "version-timeline__node"
                 }
-                onClick={() => onSelect(version.id)}
+                onClick={() => (active && onOpen ? onOpen(version.id) : onSelect(version.id))}
                 aria-pressed={active}
               >
                 <span className="version-timeline__marker">
@@ -50,7 +52,7 @@ export function VersionTimeline({ versions, activeId, onSelect, onCreate }: Vers
               <Fragment key={version.id}>
                 {active ? (
                   <Tooltip
-                    content="Нажмите ещё раз, чтобы посмотреть анализ версии"
+                    content="Нажмите ещё раз, чтобы открыть анализ версии"
                     placement="top"
                     openDelay={0}
                     closeDelay={0}

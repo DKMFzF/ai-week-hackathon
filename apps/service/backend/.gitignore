@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+# Локальные объекты, версии и результаты статичного расчёта
+storage/

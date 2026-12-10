@@ -3,9 +3,9 @@
 import { Avatar, Flex, Text } from "@gravity-ui/uikit";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 
-import { getObject } from "@/lib/mock";
+import { getObject, getVersion } from "@/lib/api";
 
 /** Дефолтная фотография пользователя (mock) и её оффлайн-запас на случай недоступности сети. */
 const AVATAR_URL = "https://i.pravatar.cc/150?img=13";
@@ -13,30 +13,25 @@ const AVATAR_FALLBACK =
   "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20fill='%23e8eaed'/%3E%3Ccircle%20cx='32'%20cy='25'%20r='12'%20fill='%239aa4b1'/%3E%3Cpath%20d='M8%2062c0-13%2011-21%2024-21s24%208%2024%2021z'%20fill='%239aa4b1'/%3E%3C/svg%3E";
 
 type Crumb = { label: string; href?: string };
+type Names = { object?: string; version?: string };
 
-function buildCrumbs(pathname: string): Crumb[] {
+function buildCrumbs(pathname: string, names: Names): Crumb[] {
   if (pathname === "/") {
     return [{ label: "Объекты" }];
   }
-  if (pathname.startsWith("/objects/")) {
+  if (pathname.startsWith("/objects")) {
     const segments = pathname.split("/").filter(Boolean);
     const id = segments[1] ?? "";
-    const object = getObject(id);
     const crumbs: Crumb[] = [
       { label: "Объекты", href: "/" },
-      { label: object?.title ?? "Объект", href: `/objects/${id}` },
+      { label: names.object ?? "Объект", href: `/objects/${id}` },
     ];
     if (segments[2] === "versions" && segments[3]) {
-      if (segments[3] === "new") {
-        crumbs.push({ label: "Новая версия" });
-      } else {
-        const version = object?.versions.find((item) => item.id === segments[3]);
-        crumbs.push({ label: version?.label ?? "Версия" });
-      }
-    } else if (segments[2] === "compare" && segments[3] && segments[4]) {
-      const from = object?.versions.find((item) => item.id === segments[3]);
-      const to = object?.versions.find((item) => item.id === segments[4]);
-      crumbs.push({ label: `${from?.label ?? "Версия"} → ${to?.label ?? "Версия"}` });
+      crumbs.push({
+        label: segments[3] === "new" ? "Новая версия" : names.version ?? "Версия",
+      });
+    } else if (segments[2] === "compare") {
+      crumbs.push({ label: "Сравнение версий" });
     }
     return crumbs;
   }
@@ -51,7 +46,48 @@ function buildCrumbs(pathname: string): Crumb[] {
 
 export function AppHeader() {
   const pathname = usePathname();
-  const crumbs = buildCrumbs(pathname);
+  const [loaded, setLoaded] = useState<{ pathname: string; names: Names }>({
+    pathname,
+    names: {},
+  });
+  const names = loaded.pathname === pathname ? loaded.names : {};
+  const crumbs = buildCrumbs(pathname, names);
+
+  useEffect(() => {
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments[0] !== "objects" || !segments[1] || segments[1] === "new") {
+      return;
+    }
+    let active = true;
+    getObject(segments[1])
+      .then((object) => {
+        if (active) {
+          setLoaded((current) => ({
+            pathname,
+            names: { ...(current.pathname === pathname ? current.names : {}), object: object.name },
+          }));
+        }
+      })
+      .catch(() => undefined);
+    if (segments[2] === "versions" && segments[3] && segments[3] !== "new") {
+      getVersion(segments[3])
+        .then((version) => {
+          if (active) {
+            setLoaded((current) => ({
+              pathname,
+              names: {
+                ...(current.pathname === pathname ? current.names : {}),
+                version: version.label,
+              },
+            }));
+          }
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   return (
     <header className="app-header">
