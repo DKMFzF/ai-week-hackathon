@@ -5,6 +5,21 @@ from __future__ import annotations
 from typing import Any
 
 CHECKS = ("conditions", "ranges", "reconstruction", "stability")
+CHECK_LABELS = {
+    "conditions": "условий применимости",
+    "ranges": "диапазонов параметров",
+    "reconstruction": "восстановления графика отклика",
+    "stability": "устойчивости матрицы и добротности",
+}
+METHOD_LABELS = {
+    "static-m12-v1": "статический расчёт",
+    "cnn": "нейросеть (cnn)",
+    "cnn_trf": "нейросеть с локальным уточнением (cnn_trf)",
+    "trf": "многостартовая оптимизация (trf)",
+    "jax_m1": "быстрая нейросеть (jax_m1)",
+    "jax_m2": "нейросеть с уточнением (jax_m2)",
+    "jax_m4s": "нейросеть с гомотопией (jax_m4s)",
+}
 MAX_STEPS = 3
 MAX_TUNES = 2
 RERUN_METHODS = ("jax_m2", "jax_m4s", "jax_m3", "jax_m4", "jax_m2a")
@@ -71,6 +86,7 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
             expect in item.get("failed", []) for item in context.get("prev_versions", [])
         )
         candidate = next(iter(eligible_methods(context)), None)
+        expect_label = CHECK_LABELS.get(expect, expect)
         if (
             repeated
             and context["version"].get("source") != "bench"
@@ -78,9 +94,9 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
         ):
             action, params = (
                 "train_request",
-                {"mode": "finetune", "reason": f"Повторяется ошибка {expect}"},
+                {"mode": "finetune", "reason": f"Повторяется ошибка проверки {expect_label}"},
             )
-            explanation = f"Проверка {expect} не пройдена и в предыдущих версиях."
+            explanation = f"Проверка {expect_label} не пройдена и в предыдущих версиях — рекомендуется дообучение модели."
             based += [
                 f"prev_versions:{v['id']}"
                 for v in context["prev_versions"]
@@ -88,7 +104,8 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
             ]
         elif candidate and "tune_config" in limits["allowed"]:
             action, params = "tune_config", {"algorithm": candidate, "config": {}, "expect": expect}
-            explanation = f"Проверка {expect} не пройдена; предлагается расчёт методом {candidate}."
+            cand_label = METHOD_LABELS.get(candidate, candidate)
+            explanation = f"Проверка {expect_label} не пройдена; предлагается повторить расчёт ({cand_label})."
         elif context["version"].get("source") == "bench" and "remeasure" in limits["allowed"]:
             action, params = (
                 "remeasure",
@@ -98,11 +115,12 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
         elif "train_request" in limits["allowed"]:
             action, params = (
                 "train_request",
-                {"mode": "finetune", "reason": f"Не пройдена проверка {expect}"},
+                {"mode": "finetune", "reason": f"Не пройдена проверка {expect_label}"},
             )
-            explanation = f"Проверка {expect} не пройдена; доступные варианты подбора исчерпаны."
+            explanation = f"Проверка {expect_label} не пройдена; доступные варианты подбора исчерпаны, рекомендуется дообучение."
     elif unknown:
-        explanation = "Не все проверки выполнены или откалиброваны: " + ", ".join(unknown) + "."
+        unknown_labels = ", ".join(CHECK_LABELS.get(k, k) for k in unknown)
+        explanation = f"Не все проверки выполнены или откалиброваны ({unknown_labels})."
         params = {"reason": explanation}
     if action not in limits["allowed"] or any(
         item.get("outcome") == "rejected"

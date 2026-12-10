@@ -14,7 +14,14 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Literal
 
-from app.analysis.agent_policy import CHECKS, check_statuses, eligible_methods, recommendation
+from app.analysis.agent_policy import (
+    CHECK_LABELS,
+    CHECKS,
+    METHOD_LABELS,
+    check_statuses,
+    eligible_methods,
+    recommendation,
+)
 from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -49,7 +56,7 @@ def _call_llm(prompt: str, payload: dict[str, Any], settings: Settings) -> str:
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False, allow_nan=False)},
         ],
         "temperature": 0,
-        "max_tokens": 1200,
+        "max_tokens": 4096,
     }
     request = urllib.request.Request(
         settings.llm_base_url,
@@ -124,12 +131,14 @@ def validate_agent_output(
             ):
                 raise LLMResponseError("Метод или настройки не разрешены")
             method = params["algorithm"]
+            expect_label = CHECK_LABELS.get(params["expect"], params["expect"])
+            method_label = METHOD_LABELS.get(method, method)
             expected = {
                 **expected,
                 "params": {**expected["params"], "algorithm": method},
                 "explanation": (
-                    f"Проверка {params['expect']} не пройдена; "
-                    f"предлагается расчёт методом {method}."
+                    f"Проверка {expect_label} не пройдена; "
+                    f"предлагается повторить расчёт ({method_label})."
                 ),
             }
         elif parsed["params"] != expected["params"]:
@@ -168,15 +177,29 @@ def _check_text(name: str, check: dict[str, Any], *, include_value: bool) -> str
     }[name]
     result = f"{title}: {_status(check)}"
     value, threshold = check.get("value"), check.get("threshold")
-    if include_value and value is not None:
-        result += f", значение {value}"
+    if include_value and value is not None and name != "conditions":
+        v_str = f"{value:.4f}".rstrip("0").rstrip(".") if isinstance(value, float) else str(value)
+        result += f" ({v_str}"
         if threshold is not None:
-            result += f" при пороге {threshold}"
+            t_str = f"{threshold:.4f}".rstrip("0").rstrip(".") if isinstance(threshold, float) else str(threshold)
+            result += f" при пороге {t_str}"
+        result += ")"
     for key, label in (("out_of_range", "вне диапазона"), ("weak_params", "слабые параметры")):
         names = check.get(key)
         if isinstance(names, list) and names and all(isinstance(item, str) for item in names):
             result += f", {label}: {', '.join(names)}"
     return result
+
+
+METHOD_TITLES = {
+    "static-m12-v1": "статический расчёт",
+    "cnn": "нейросеть",
+    "cnn_trf": "нейросеть с локальным уточнением",
+    "trf": "многостартовая оптимизация",
+    "jax_m1": "быстрая нейросеть (M1)",
+    "jax_m2": "нейросеть с уточнением (M2)",
+    "jax_m4s": "нейросеть с гомотопией (M4′)",
+}
 
 
 def _report_candidates(context: dict[str, Any], audience: str) -> dict[str, list[str]]:
@@ -188,36 +211,43 @@ def _report_candidates(context: dict[str, Any], audience: str) -> dict[str, list
     obj = version.get("object") or "изделие"
     source = {
         "synthetic": "синтетические данные",
-        "cst": "расчёт CST",
+        "cst": "электродинамический расчёт",
         "bench": "стендовый замер",
     }.get(version.get("source"), "источник не указан")
-    title = f"Отчёт по объекту «{obj}»"
-    computed = f"Объект «{obj}», источник: {source}."
+    title = (
+        f"Отчёт по объекту «{obj}»"
+        if audience == "engineer"
+        else f"Итоговый отчёт для заказчика по объекту «{obj}»"
+    )
+    computed = f"Объект «{obj}» ({source})."
     if audience == "engineer" and history:
         details = []
-        for entry in history:
+        for idx, entry in enumerate(history, 1):
             rec = (entry.get("checks") or {}).get("reconstruction") or {}
-            run_id = entry.get("run_id", "не указан")
-            method = entry.get("algorithm") or "не указан"
-            text = f"Запуск {run_id}, метод {method}"
+            raw_method = entry.get("algorithm") or ""
+            method = METHOD_TITLES.get(raw_method, raw_method or "базовый расчёт")
+            text = f"Запуск №{idx} ({method})"
             if rec.get("value") is not None:
-                text += f", ошибка восстановления {rec['value']}"
+                val = rec["value"]
+                v_str = f"{val:.4f}".rstrip("0").rstrip(".") if isinstance(val, float) else str(val)
+                text += f" — ошибка восстановления {v_str}"
             details.append(text)
         computed += " " + "; ".join(details) + "."
     elif len(history) > 1:
-        computed += " Выполнено несколько расчётов."
+        computed += f" Выполнено расчётов: {len(history)}."
     trust = {
-        "green": "зелёный",
-        "yellow": "жёлтый",
-        "red": "красный",
+        "green": "зелёный (высокое доверие)",
+        "yellow": "жёлтый (требует внимания)",
+        "red": "красный (низкое доверие)",
         "unknown": "не определён",
     }.get(run.get("trust"), "не определён")
+    checks_summary = "; ".join(
+        _check_text(kind, checks.get(kind) or {}, include_value=audience == "engineer")
+        for kind in CHECKS
+    )
     summary = (
         f"Уровень доверия: {trust}. "
-        + "; ".join(
-            _check_text(kind, checks.get(kind) or {}, include_value=audience == "engineer")
-            for kind in CHECKS
-        )
+        + (checks_summary[0].upper() + checks_summary[1:] if checks_summary else "")
         + "."
     )
     params = decision.get("params") or {}
