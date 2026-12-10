@@ -91,6 +91,109 @@ def test_agent_state_is_saved_and_ws_restores_it(client, monkeypatch):
     )
 
 
+def wait_for_state(client, url: str, predicate):
+    """Дождаться состояния агента: задания выполняются в фоновой задаче."""
+    state = client.get(url).json()
+    for _ in range(300):
+        if predicate(state):
+            return state
+        time.sleep(0.01)
+        state = client.get(url).json()
+    return state
+
+
+def test_repeated_action_is_not_offered_again(client, monkeypatch):
+    """Принятое действие не предлагается повторно: сессия сразу исчерпана."""
+    monkeypatch.setenv("CASE02_LLM_API_KEY", "")
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+    store = client.app.state.store
+    obj = store.create_object(name="test", n_resonators=12, f0_hz=1e9, bw_hz=1e6, topology=[])
+    ver = make_version(store, obj["id"])
+    checks = [
+        {"kind": kind, "status": "pass"}
+        for kind in ("conditions", "ranges", "reconstruction", "stability")
+    ]
+    store.create_run(
+        ver["id"], status="done", model="cnn", trust="green", analysis={"checks": checks}
+    )
+    url = f"/api/v1/versions/{ver['id']}/agent"
+
+    assert client.post(url + "/start").status_code == 200
+    state = wait_for_state(client, url, lambda item: item["status"] == "pending")
+    assert state["proposal"]["action"] == "accept_result"
+    assert (
+        client.post(
+            url + "/decision",
+            json={"proposal_id": state["proposal"]["id"], "outcome": "accepted"},
+        ).status_code
+        == 200
+    )
+    state = wait_for_state(
+        client, url, lambda item: item["status"] == "complete" and bool(item.get("engineer_report"))
+    )
+    # Подбор метода дал бы то же действие — повторно его не предлагаем.
+    assert state["exhausted"] is True
+    steps = state["steps"]
+
+    again = client.post(url + "/suggest?intent=improve")
+    assert again.status_code == 200
+    assert again.json()["exhausted"] is True
+    assert again.json()["steps"] == steps
+    assert again.json()["proposal"] is None
+
+
+def test_duplicate_suggestion_stops_the_agent(client, monkeypatch):
+    """Даже при отклонении агент не предлагает то же действие второй раз."""
+    import app.api.routes.agent as route
+
+    monkeypatch.setenv("CASE02_LLM_API_KEY", "")
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+
+    def same_step(_context, _settings):
+        return {
+            "action": "accept_result",
+            "params": {"caveats": []},
+            "explanation": "Тестовое предложение",
+            "based_on": [],
+            "fallback": True,
+        }
+
+    monkeypatch.setattr(route, "decide_next_step", same_step)
+    store = client.app.state.store
+    obj = store.create_object(name="test", n_resonators=12, f0_hz=1e9, bw_hz=1e6, topology=[])
+    ver = make_version(store, obj["id"])
+    checks = [
+        {"kind": kind, "status": "pass"}
+        for kind in ("conditions", "ranges", "reconstruction", "stability")
+    ]
+    store.create_run(
+        ver["id"], status="done", model="cnn", trust="green", analysis={"checks": checks}
+    )
+    url = f"/api/v1/versions/{ver['id']}/agent"
+
+    client.post(url + "/start")
+    state = wait_for_state(client, url, lambda item: item["status"] == "pending")
+    assert (
+        client.post(
+            url + "/decision",
+            json={"proposal_id": state["proposal"]["id"], "outcome": "rejected"},
+        ).status_code
+        == 200
+    )
+    state = wait_for_state(client, url, lambda item: bool(item.get("exhausted")))
+    assert state["status"] == "complete"
+    assert state["proposal"] is None
+    # Новых вариантов нет: сессия завершается успешно и готовит итоговый отчёт,
+    # а не просит инженера разбираться вручную.
+    assert "требуется решение инженера" not in state["message"].lower()
+    assert "Все решения приняты" in state["message"]
+    assert state["engineer_report"]
+
+
 def test_approved_recommendation_reruns_module_and_records_parent(client, monkeypatch):
     import app.analysis.agent_context as agent_context
     import app.api.routes.agent as route

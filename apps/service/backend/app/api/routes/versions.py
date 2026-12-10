@@ -26,7 +26,7 @@ from app.analysis.ml import (
 )
 from app.analysis.static import SUPPORTED_RESONATORS
 from app.api.routes.objects import StoreDep
-from app.api.views import version_view
+from app.api.views import version_summary, version_view
 from app.core.config import Settings, get_settings
 from app.core.errors import ServiceError
 from app.schemas.objects import (
@@ -34,6 +34,7 @@ from app.schemas.objects import (
     DecisionCreate,
     DecisionView,
     Source,
+    VersionSummary,
     VersionView,
 )
 from app.storage import PlatformStore
@@ -203,6 +204,25 @@ async def create_version(
     if result is None:
         raise ServiceError(500, "internal_error", "Не удалось собрать ответ по версии")
     return result
+
+
+@router.get(
+    "/objects/{object_id}/versions",
+    response_model=list[VersionSummary],
+    summary="Список версий объекта",
+)
+def list_object_versions(object_id: str, store: StoreDep) -> list[VersionSummary]:
+    """Версии объекта в порядке создания: от первой к последней.
+
+    Адрес отвечает на GET, чтобы коллекцию версий можно было открыть прямо
+    в браузере; POST на этот же путь создаёт новую версию.
+    """
+    record = store.get_object(object_id)
+    if record is None:
+        raise ServiceError(404, "object_not_found", f"Объект {object_id} не найден")
+    return [
+        version_summary(store, version) for version in store.list_versions(object_id)
+    ]
 
 
 async def _run_analysis(

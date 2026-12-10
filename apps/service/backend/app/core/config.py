@@ -1,10 +1,16 @@
 """Настройки сервиса, читаются из окружения с префиксом CASE02_."""
 
+import re
 from functools import lru_cache
 from typing import Annotated, Literal
 
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+# Вне production разрешаем фронтенду работать на любом локальном порту
+# (например, если `next dev` занял 3001 вместо 3000). Без этого браузер
+# блокирует POST создания версии как cross-origin запрос.
+LOCAL_ORIGIN_PATTERN = r"https?://(localhost|127\.0\.0\.1)(:\d+)?"
 
 
 class Settings(BaseSettings):
@@ -116,6 +122,20 @@ class Settings(BaseSettings):
     def s3_configured(self) -> bool:
         """Настроено ли файловое хранилище в Object Storage."""
         return bool(self.s3_bucket and self.s3_access_key and self.s3_secret_key)
+
+    @property
+    def cors_origin_regex(self) -> str | None:
+        """Вне production дополнительно разрешаем любой локальный порт разработки."""
+        return None if self.environment == "production" else LOCAL_ORIGIN_PATTERN
+
+    def is_allowed_origin(self, origin: str | None) -> bool:
+        """Разрешён ли источник запроса для CORS и WebSocket агента."""
+        if not origin:
+            return True
+        if origin in self.cors_origins:
+            return True
+        regex = self.cors_origin_regex
+        return bool(regex and re.fullmatch(regex, origin))
 
 
 @lru_cache

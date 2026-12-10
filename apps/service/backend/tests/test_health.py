@@ -52,3 +52,12 @@ def test_cors_allows_frontend_origin(client: TestClient) -> None:
     response = client.get("/api/v1/health", headers={"Origin": "http://localhost:3000"})
 
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_cors_allows_any_local_dev_port(client: TestClient) -> None:
+    # Если `next dev` занял не 3000-й порт, запрос создания версии не должен
+    # блокироваться CORS.
+    response = client.get("/api/v1/health", headers={"Origin": "http://localhost:3001"})
+
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3001"
+

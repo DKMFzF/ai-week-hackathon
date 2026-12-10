@@ -159,7 +159,7 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
         for item in rejected
     ):
         action, params = "escalate", {"reason": "Доступные варианты исчерпаны"}
-        explanation = "Доступные варианты исчерпаны; требуется решение инженера."
+        explanation = "Доступные варианты подбора исчерпаны; можно подтвердить текущий результат."
     return {
         "action": action,
         "params": params,

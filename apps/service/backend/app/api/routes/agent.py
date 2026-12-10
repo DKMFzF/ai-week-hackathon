@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from app.agent.llm_client import build_train_recipe, decide_next_step, generate_report
 from app.analysis.agent_context import build_context
 from app.analysis.agent_demo import run_scenario, scenarios
-from app.analysis.agent_policy import MAX_STEPS, RERUN_METHODS
+from app.analysis.agent_policy import MAX_STEPS, RERUN_METHODS, recommendation
 from app.analysis.ml import methods, ml_passport_applicable
 from app.analysis.s2p import parse_s2p
 from app.api.routes.objects import StoreDep
@@ -43,6 +43,8 @@ def _session(store: PlatformStore, version_id: str) -> dict:
         "decisions": [],
         "closed": [],
         "draft": None,
+        # Агент исчерпал варианты: повторный подбор даст то же действие.
+        "exhausted": False,
     }
 
 
@@ -166,7 +168,8 @@ async def _work(app, version_id: str, action: str) -> None:
                 session.update(
                     status="complete",
                     proposal=None,
-                    message="Лимит обращений исчерпан; требуется решение инженера.",
+                    message="Все решения приняты: агент исчерпал подбор и подготовил отчёт.",
+                    exhausted=True,
                 )
             else:
                 context = build_context(store, version, session, settings)
@@ -174,17 +177,37 @@ async def _work(app, version_id: str, action: str) -> None:
                 session["steps"] += 1
                 store.save_agent_session(version_id, session)
                 selected = await run_in_threadpool(decide_next_step, context, settings)
+                # Повтор уже принятого или отклонённого действия не предлагаем:
+                # иначе «Подобрать метод с ИИ» бесконечно возвращал бы то же самое.
                 repeated = any(
-                    item.get("outcome") == "rejected"
-                    and item.get("action") == selected["action"]
+                    item.get("action") == selected["action"]
                     and item.get("params") == selected["params"]
                     for item in session["decisions"]
                 )
                 if repeated:
+                    # Новых вариантов нет: завершаем сессию как успешную и
+                    # готовим итоговый отчёт, чтобы инженер мог скачать документ
+                    # и перейти к отчёту для заказчика. Без этого поток
+                    # останавливался на «требуется решение инженера».
+                    try:
+                        context = build_context(store, version, session, settings)
+                        if session["decisions"]:
+                            context["final_decision"] = session["decisions"][-1]
+                        session["engineer_report"] = await run_in_threadpool(
+                            generate_report, context, "engineer", settings
+                        )
+                    except Exception:
+                        logger.warning(
+                            "Не удалось подготовить итоговый отчёт агента", exc_info=True
+                        )
                     session.update(
                         status="complete",
                         proposal=None,
-                        message="Доступные варианты исчерпаны; требуется решение инженера.",
+                        message=(
+                            "Все решения приняты: новых вариантов нет, "
+                            "агент подготовил итоговый отчёт."
+                        ),
+                        exhausted=True,
                     )
                 else:
                     selected.update(id=f"proposal-{uuid4().hex}", run_id=run["id"])
@@ -241,6 +264,10 @@ async def start_agent(
     session = _session(store, version_id)
     if session["status"] == "pending" or (session["status"] == "complete" and intent != "improve"):
         return session
+    # Агент уже перебрал варианты: новый подбор вернул бы то же действие и
+    # только увеличил бы счётчик шагов, поэтому состояние отдаётся как есть.
+    if session.get("exhausted"):
+        return session
     if session["status"] == "processing" and version_id in _jobs(request.app):
         return session
     if session["steps"] >= MAX_STEPS and session["status"] != "processing":
@@ -265,7 +292,7 @@ async def start_agent(
 async def decide(
     version_id: str, payload: DecisionInput, store: StoreDep, request: Request
 ) -> dict:
-    _version(store, version_id)
+    version = _version(store, version_id)
     session = _session(store, version_id)
     proposal = session.get("proposal")
     if session["status"] != "pending" or not proposal or proposal["id"] != payload.proposal_id:
@@ -286,6 +313,24 @@ async def decide(
         next_action = "calculate"
     else:
         next_action = "report_engineer"
+    # Если следующая рекомендация совпала бы с только что принятым действием,
+    # повторный подбор бессмыслен: сессия помечается исчерпанной сразу, и кнопка
+    # «Подобрать метод с ИИ» больше не появляется (частый случай — резервное правило).
+    if next_action == "report_engineer":
+        try:
+            probe = {**session, "intent": "improve"}
+            context = build_context(store, version, probe, get_settings())
+            follow_up = recommendation(context)
+        except Exception:
+            # Ошибка подготовки контекста не должна отменять сохранённое решение.
+            logger.warning("Не удалось проверить повтор рекомендации", exc_info=True)
+            follow_up = None
+        if (
+            follow_up
+            and follow_up["action"] == proposal["action"]
+            and follow_up["params"] == proposal["params"]
+        ):
+            session["exhausted"] = True
     if next_action:
         _start_job(request.app, version_id, next_action)
         session["operation"] = next_action
@@ -324,7 +369,7 @@ async def customer_report(version_id: str, store: StoreDep, request: Request) ->
 async def agent_ws(websocket: WebSocket, version_id: str) -> None:
     settings = get_settings()
     origin = websocket.headers.get("origin")
-    if origin and origin not in settings.cors_origins:
+    if not settings.is_allowed_origin(origin):
         await websocket.close(code=1008)
         return
     store = websocket.app.state.store

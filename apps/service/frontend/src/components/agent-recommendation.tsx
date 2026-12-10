@@ -2,7 +2,7 @@
 
 import { Alert, Button, Flex, Label, Spin, Text } from "@gravity-ui/uikit";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { API_BASE_URL } from "@/lib/api";
 import { newVersionHref } from "@/lib/routes";
@@ -20,6 +20,8 @@ type AgentState = {
   version_id: string;
   status: "idle" | "processing" | "pending" | "complete" | "unavailable" | "error";
   steps: number;
+  /** Агент перебрал варианты: повторный подбор вернёт то же действие. */
+  exhausted?: boolean;
   last_run_id?: string;
   /** Последняя запущенная операция: report_engineer/report_customer — финальный этап. */
   operation?: string | null;
@@ -49,14 +51,34 @@ const ACTIONS: Record<string, string> = {
   escalate: "Передать инженеру",
 };
 
-export function AgentRecommendation({ versionId, objectId, onRunChange, autoStart = true }: { versionId: string; objectId?: string; onRunChange?: () => void; autoStart?: boolean }) {
+export function AgentRecommendation({
+  versionId,
+  objectId,
+  onRunChange,
+  onCustomerReportChange,
+  autoStart = true,
+}: {
+  versionId: string;
+  objectId?: string;
+  onRunChange?: () => void;
+  onCustomerReportChange?: (ready: boolean) => void;
+  autoStart?: boolean;
+}) {
   const [state, setState] = useState<AgentState | null>(null);
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const onRunChangeRef = useRef(onRunChange);
+  const onCustomerReportChangeRef = useRef(onCustomerReportChange);
   const lastRun = useRef<string | null>(null);
   useEffect(() => { onRunChangeRef.current = onRunChange; }, [onRunChange]);
+  useEffect(() => { onCustomerReportChangeRef.current = onCustomerReportChange; }, [onCustomerReportChange]);
+
+  // Единая точка применения состояния: отчёт для заказчика включает кнопку скачивания.
+  const applyState = useCallback((next: AgentState) => {
+    setState(next);
+    onCustomerReportChangeRef.current?.(Boolean(next.customer_report));
+  }, []);
 
   useEffect(() => {
     let stopped = false;
@@ -82,7 +104,7 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
         const runId = next.last_run_id ?? next.proposal?.run_id;
         if (runId && lastRun.current && lastRun.current !== runId) onRunChangeRef.current?.();
         if (runId) lastRun.current = runId;
-        setState(next);
+        applyState(next);
         if (next.status === "idle" && autoStart) {
           void fetch(`${API_BASE_URL}${path}/start`, { method: "POST" }).catch(() => {
             if (!stopped) setError("Не удалось запустить рекомендации");
@@ -106,7 +128,7 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
       if (ping) clearInterval(ping);
       socket?.close();
     };
-  }, [versionId, autoStart]);
+  }, [versionId, autoStart, applyState]);
 
   async function requestImprovement() {
     setBusy(true);
@@ -117,7 +139,7 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
         const body = await response.json().catch(() => null) as { error?: { message?: string } } | null;
         throw new Error(body?.error?.message ?? "Не удалось запросить рекомендацию");
       }
-      setState(await response.json() as AgentState);
+      applyState(await response.json() as AgentState);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Не удалось запросить рекомендацию");
     } finally { setBusy(false); }
@@ -133,7 +155,7 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
         body: JSON.stringify({ proposal_id: state.proposal.id, outcome }),
       });
       if (!response.ok) throw new Error("Не удалось сохранить решение. Обновите страницу и повторите.");
-      setState(await response.json() as AgentState);
+      applyState(await response.json() as AgentState);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Не удалось сохранить решение");
     } finally { setBusy(false); }
@@ -145,7 +167,7 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
     try {
       const response = await fetch(`${API_BASE_URL}/api/v1/versions/${encodeURIComponent(versionId)}/report`, { method: "POST" });
       if (!response.ok) throw new Error("Не удалось подготовить отчёт");
-      setState(await response.json() as AgentState);
+      applyState(await response.json() as AgentState);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Не удалось подготовить отчёт");
     } finally { setBusy(false); }
@@ -156,17 +178,33 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
   // состояния версии, а не от того, открыт он в анализе версии или в карточке объекта.
   const finished = state !== null && ["complete", "error", "unavailable"].includes(state.status);
   const idleWithoutAutostart = state !== null && state.status === "idle" && !autoStart;
+  // Повторный подбор не предлагаем, если агент исчерпал варианты: он вернёт то же
+  // действие, что уже было предложено (часто это резервное правило).
   const canRequestImprovement =
-    state !== null && state.steps < 3 && (finished || idleWithoutAutostart);
-  // Финал: отчёт для инженера или заказчика уже сформирован по сохранённым решениям.
-  const stageDone =
-    state?.status === "complete" &&
-    (state.operation === "report_engineer" || state.operation === "report_customer");
+    state !== null &&
+    !state.exhausted &&
+    state.steps < 3 &&
+    (finished || idleWithoutAutostart);
+  // Финал: решения обработаны, показываем зелёный статус без передачи инженеру.
   return (
     <Flex direction="column" gap="spacing-3">
       <Text variant="caption-2" color="secondary" className="eyebrow">ИИ-агент · следующий шаг</Text>
       {!connected && <Text variant="body-1" color="secondary">Подключаемся к рекомендациям…</Text>}
       {state?.draft && <Alert theme="info" title="Черновик запроса на дообучение" message={state.draft.reason ?? "Сохранён для ML-специалиста"} />}
+      {/* Финал этапа: все решения агента обработаны и сохранены в истории версии. */}
+      {state?.status === "complete" ? (
+        <Alert
+          theme="success"
+          title="Все решения приняты"
+          message={
+            state.customer_report
+              ? "Все рекомендации ИИ-агента выполнены, отчёт для заказчика готов."
+              : "Все рекомендации ИИ-агента выполнены, решения инженера сохранены в истории версии."
+          }
+        />
+      ) : (
+        state?.message && state.status !== "processing" && <Text>{state.message}</Text>
+      )}
       {canRequestImprovement && (
         <Button view="action" disabled={!connected || busy} onClick={() => void requestImprovement()}>
           Подобрать метод с ИИ
@@ -192,24 +230,6 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
           </Button>
         </Flex>
       </>}
-      {/* Статус этапа: финал (решения сохранены) или остановка с передачей инженеру. */}
-      {state?.status === "complete" ? (
-        stageDone ? (
-          <Alert
-            theme="success"
-            title="Решения сохранены"
-            message="Все рекомендации ИИ-агента выполнены, решения инженера сохранены в истории версии."
-          />
-        ) : (
-          <Alert
-            theme="info"
-            title="Нужно решение инженера"
-            message={state.message ?? "Агент остановился и передал разбор инженеру."}
-          />
-        )
-      ) : (
-        state?.message && state.status !== "processing" && <Text>{state.message}</Text>
-      )}
       {/* {state?.engineer_report && <Report report={state.engineer_report} />} */}
       {state?.status === "complete" && state.engineer_report && !state.customer_report && (
         <Button disabled={busy} onClick={() => void createCustomerReport()}>Подготовить отчёт для заказчика</Button>

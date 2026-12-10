@@ -9,6 +9,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.config import get_settings
+
 logger = logging.getLogger(__name__)
 
 
@@ -70,5 +72,12 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
         logger.exception("Unhandled error while processing %s %s", request.method, request.url.path)
-        return error_response(500, "internal_error", "Внутренняя ошибка сервиса")
+        response = error_response(500, "internal_error", "Внутренняя ошибка сервиса")
+        # Необработанное исключение проходит мимо CORSMiddleware, и браузер
+        # показывал бы такую ошибку как сетевую (CORS) вместо JSON с причиной.
+        origin = request.headers.get("origin")
+        if origin and get_settings().is_allowed_origin(origin):
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Vary"] = "Origin"
+        return response
 

@@ -109,6 +109,30 @@ def test_version_result_is_available_from_object(client: TestClient) -> None:
     assert version_response.json()["analysis"]["trust"] == version["analysis"]["trust"]
 
 
+def test_list_versions_returns_created_versions(client: TestClient) -> None:
+    created = create_object(client)
+    empty = client.get(f"/api/v1/objects/{created['id']}/versions")
+    first = upload_version(client, created["id"]).json()
+    second = upload_version(client, created["id"]).json()
+
+    listed = client.get(f"/api/v1/objects/{created['id']}/versions")
+
+    assert empty.status_code == 200
+    assert empty.json() == []
+    assert listed.status_code == 200
+    body = listed.json()
+    assert [item["id"] for item in body] == [first["id"], second["id"]]
+    assert [item["label"] for item in body] == ["Версия 1", "Версия 2"]
+    assert body[0]["trust"] == first["analysis"]["trust"]
+
+
+def test_list_versions_for_unknown_object(client: TestClient) -> None:
+    response = client.get("/api/v1/objects/obj-missing/versions")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "object_not_found"
+
+
 def test_version_requires_change_note(client: TestClient) -> None:
     created = create_object(client)
     payload = {**VERSION_FORM, "change_note": "   "}
