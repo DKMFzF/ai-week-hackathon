@@ -6,6 +6,14 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
 
 import { getObject, getVersion } from "@/lib/api";
+import {
+  COMPARE_ROUTE,
+  NEW_VERSION_ROUTE,
+  OBJECT_DETAIL_ROUTE,
+  VERSION_DETAIL_ROUTE,
+  normalizePath,
+  objectHref,
+} from "@/lib/routes";
 
 /** Дефолтная фотография пользователя (mock) и её оффлайн-запас на случай недоступности сети. */
 const AVATAR_URL = "https://i.pravatar.cc/150?img=13";
@@ -13,32 +21,39 @@ const AVATAR_FALLBACK =
   "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20fill='%23e8eaed'/%3E%3Ccircle%20cx='32'%20cy='25'%20r='12'%20fill='%239aa4b1'/%3E%3Cpath%20d='M8%2062c0-13%2011-21%2024-21s24%208%2024%2021z'%20fill='%239aa4b1'/%3E%3C/svg%3E";
 
 type Crumb = { label: string; href?: string };
-type Names = { object?: string; version?: string };
+type Names = { object?: string; objectId?: string; version?: string };
+
+const OBJECT_DETAIL_PATH = normalizePath(OBJECT_DETAIL_ROUTE);
+const NEW_VERSION_PATH = normalizePath(NEW_VERSION_ROUTE);
+const VERSION_DETAIL_PATH = normalizePath(VERSION_DETAIL_ROUTE);
+const COMPARE_PATH = normalizePath(COMPARE_ROUTE);
 
 function buildCrumbs(pathname: string, names: Names): Crumb[] {
-  if (pathname === "/") {
+  const path = normalizePath(pathname);
+  if (path === "/") {
     return [{ label: "Объекты" }];
   }
-  if (pathname.startsWith("/objects")) {
-    const segments = pathname.split("/").filter(Boolean);
-    const id = segments[1] ?? "";
+  if (path.startsWith("/objects")) {
     const crumbs: Crumb[] = [
       { label: "Объекты", href: "/" },
-      { label: names.object ?? "Объект", href: `/objects/${id}` },
+      {
+        label: names.object ?? "Объект",
+        href: names.objectId ? objectHref(names.objectId) : undefined,
+      },
     ];
-    if (segments[2] === "versions" && segments[3]) {
-      crumbs.push({
-        label: segments[3] === "new" ? "Новая версия" : names.version ?? "Версия",
-      });
-    } else if (segments[2] === "compare") {
+    if (path === NEW_VERSION_PATH) {
+      crumbs.push({ label: "Новая версия" });
+    } else if (path === VERSION_DETAIL_PATH) {
+      crumbs.push({ label: names.version ?? "Версия" });
+    } else if (path === COMPARE_PATH) {
       crumbs.push({ label: "Сравнение версий" });
     }
     return crumbs;
   }
-  if (pathname.startsWith("/models")) {
+  if (path.startsWith("/models")) {
     return [{ label: "Модели" }];
   }
-  if (pathname.startsWith("/journals")) {
+  if (path.startsWith("/journals")) {
     return [{ label: "Журнал" }];
   }
   return [{ label: "Объекты", href: "/" }];
@@ -54,36 +69,57 @@ export function AppHeader() {
   const crumbs = buildCrumbs(pathname, names);
 
   useEffect(() => {
-    const segments = pathname.split("/").filter(Boolean);
-    if (segments[0] !== "objects" || !segments[1] || segments[1] === "new") {
-      return;
-    }
+    const path = normalizePath(pathname);
+    const search = new URLSearchParams(window.location.search);
+    const objectId =
+      path === OBJECT_DETAIL_PATH
+        ? search.get("id")
+        : path === NEW_VERSION_PATH
+          ? search.get("object")
+          : null;
+    const versionId = path === VERSION_DETAIL_PATH ? search.get("id") : null;
     let active = true;
-    getObject(segments[1])
-      .then((object) => {
-        if (active) {
-          setLoaded((current) => ({
-            pathname,
-            names: { ...(current.pathname === pathname ? current.names : {}), object: object.name },
-          }));
-        }
-      })
-      .catch(() => undefined);
-    if (segments[2] === "versions" && segments[3] && segments[3] !== "new") {
-      getVersion(segments[3])
-        .then((version) => {
-          if (active) {
-            setLoaded((current) => ({
-              pathname,
-              names: {
-                ...(current.pathname === pathname ? current.names : {}),
-                version: version.label,
-              },
-            }));
-          }
-        })
+
+    const apply = (patch: Names) => {
+      if (!active) {
+        return;
+      }
+      setLoaded((current) => ({
+        pathname,
+        names: { ...(current.pathname === pathname ? current.names : {}), ...patch },
+      }));
+    };
+
+    if (objectId) {
+      getObject(objectId)
+        .then((object) => apply({ objectId, object: object.name }))
         .catch(() => undefined);
+    } else if (versionId) {
+      getVersion(versionId)
+        .then((version) =>
+          apply({
+            objectId: version.object_id,
+            object: version.object.name,
+            version: version.label,
+          }),
+        )
+        .catch(() => undefined);
+    } else if (path === COMPARE_PATH) {
+      const fromId = search.get("from");
+      const toId = search.get("to");
+      if (fromId && toId) {
+        Promise.all([getVersion(fromId), getVersion(toId)])
+          .then(([from, to]) =>
+            apply({
+              objectId: to.object_id,
+              object: to.object.name,
+              version: `${from.label} → ${to.label}`,
+            }),
+          )
+          .catch(() => undefined);
+      }
     }
+
     return () => {
       active = false;
     };

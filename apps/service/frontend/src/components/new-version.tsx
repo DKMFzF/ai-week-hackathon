@@ -16,6 +16,7 @@ import { useState } from "react";
 
 import { createVersion, errorIssues } from "@/lib/api";
 import { SOURCE_LABELS } from "@/lib/format";
+import { objectHref, versionHref } from "@/lib/routes";
 import type {
   AssemblyState,
   FilterObject,
@@ -65,7 +66,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
 
     try {
       const created = await createVersion(object.id, form);
-      router.push(`/objects/${object.id}/versions/${created.id}`);
+      router.push(versionHref(created.id));
     } catch (caught) {
       setError(caught);
       setSubmitting(false);
@@ -207,7 +208,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
           <Flex className="jv__actions" justifyContent="flex-end" gap="spacing-2">
             <Button
               component={Link}
-              href={`/objects/${object.id}`}
+              href={objectHref(object.id)}
               view="normal"
               size="l"
               disabled={submitting}

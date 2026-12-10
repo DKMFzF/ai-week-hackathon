@@ -39,6 +39,7 @@ class Object(BaseModel):
     target_m: Any | None = None
     parent_assembly_id: str | None = None
     channel_no: int | None = None
+    created_at: datetime | None = None
 
 
 class Requirement(BaseModel):
@@ -67,6 +68,9 @@ class Version(BaseModel):
     assembly_state: AssemblyState | None = None
     change_note: str | None = None
     s2p_path: str | None = None
+    label: str | None = None
+    note: str | None = None
+    s2p_filename: str | None = None
     created_at: datetime | None = None
 
 
@@ -128,6 +132,8 @@ class Run(BaseModel):
     trust_reason: str | None = None
     duration_ms: int | None = None
     error_text: str | None = None
+    analysis_path: str | None = None
+    created_at: datetime | None = None
 
 
 class Result(BaseModel):
@@ -169,6 +175,23 @@ class Decision(BaseModel):
     decided_at: datetime | None = None
 
 
+class JournalEntry(BaseModel):
+    """Событие журнала платформы."""
+
+    id: str
+    created_at: datetime | None = None
+    kind: str | None = None
+    title: str | None = None
+    description: str | None = None
+    object_id: str | None = None
+    object_name: str | None = None
+    version_id: str | None = None
+    version_label: str | None = None
+    run_id: str | None = None
+    trust: TrustLevel | None = None
+    actor: str | None = None
+
+
 MODELS: dict[str, type[BaseModel]] = {
     "object": Object,
     "requirement": Requirement,
@@ -181,4 +204,5 @@ MODELS: dict[str, type[BaseModel]] = {
     "result": Result,
     "check": Check,
     "decision": Decision,
+    "journal": JournalEntry,
 }

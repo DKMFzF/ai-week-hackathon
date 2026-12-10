@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { PageError, PageLoading } from "@/components/page-state";
 import { listJournal, listObjects } from "@/lib/api";
 import { JOURNAL_KIND_META, TRUST_META, formatEventTime } from "@/lib/format";
+import { objectHref, versionHref } from "@/lib/routes";
 import type { FilterObject, JournalEntry } from "@/lib/types";
 
 type LoadState = {
@@ -137,14 +138,14 @@ export default function JournalsPage() {
                     )}
                     <Flex alignItems="center" gap="spacing-3" wrap>
                       {entry.object_id && (
-                        <Link className="journal__link" href={`/objects/${entry.object_id}`}>
+                        <Link className="journal__link" href={objectHref(entry.object_id)}>
                           {entry.object_name ?? "Объект"}
                         </Link>
                       )}
                       {entry.object_id && entry.version_id && (
                         <Link
                           className="journal__link"
-                          href={`/objects/${entry.object_id}/versions/${entry.version_id}`}
+                          href={versionHref(entry.version_id)}
                         >
                           {entry.version_label ?? "Версия"}
                         </Link>
@@ -178,7 +179,7 @@ export default function JournalsPage() {
                 <div key={object.id} className="journal__row">
                   <Link
                     className="journal__node journal__node_strong"
-                    href={`/objects/${object.id}`}
+                    href={objectHref(object.id)}
                   >
                     {object.name}
                   </Link>
@@ -187,7 +188,7 @@ export default function JournalsPage() {
                   </span>
                   <Link
                     className="journal__node journal__node_current"
-                    href={`/objects/${object.id}/versions/${latest.id}`}
+                    href={versionHref(latest.id)}
                   >
                     {latest.label}
                   </Link>

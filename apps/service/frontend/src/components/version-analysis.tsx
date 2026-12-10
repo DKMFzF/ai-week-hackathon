@@ -14,6 +14,7 @@ import {
   formatMhz,
   formatNumber,
 } from "@/lib/format";
+import { compareHref } from "@/lib/routes";
 import type { CheckInfo, CheckStatus, VersionDetail } from "@/lib/types";
 
 const CHECK_TONES: Record<CheckStatus, string> = {
@@ -71,7 +72,7 @@ export function VersionAnalysis({ version }: { version: VersionDetail }) {
         {previous && (
           <Button
             component={Link}
-            href={`/objects/${object.id}/compare/${previous.id}/${version.id}`}
+            href={compareHref(previous.id, version.id)}
             view="outlined"
             size="l"
           >

@@ -18,6 +18,7 @@ def app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FastAPI:
     monkeypatch.setenv("CASE02_YDB_ENDPOINT", "")
     monkeypatch.setenv("CASE02_YDB_DATABASE", "")
     monkeypatch.setenv("CASE02_YDB_TOKEN", "")
+    monkeypatch.setenv("CASE02_YDB_TOKEN_COMMAND", "")
     monkeypatch.setenv("CASE02_STORAGE_DIR", str(tmp_path / "storage"))
     get_settings.cache_clear()
     return create_app()

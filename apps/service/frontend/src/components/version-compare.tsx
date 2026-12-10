@@ -16,6 +16,7 @@ import {
   formatNumber,
   formatSigned,
 } from "@/lib/format";
+import { newVersionHref } from "@/lib/routes";
 import type { Analysis, TrustLevel, VersionDetail } from "@/lib/types";
 
 type CompareTone = "ok" | "warn" | "unknown";
@@ -181,7 +182,7 @@ export function VersionCompare({ from, to }: { from: VersionDetail; to: VersionD
         action: "accept_for_assembly",
         compare_with: from.id,
       });
-      router.push(`/objects/${to.object_id}/versions/new`);
+      router.push(newVersionHref(to.object_id));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Не удалось записать решение");
       setSubmitting(false);
@@ -214,7 +215,7 @@ export function VersionCompare({ from, to }: { from: VersionDetail; to: VersionD
         <Flex gap="spacing-3" wrap>
           <Button
             component={Link}
-            href={`/objects/${to.object_id}/versions/new`}
+            href={newVersionHref(to.object_id)}
             view="outlined"
             size="l"
           >

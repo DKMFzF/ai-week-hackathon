@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Динамические маршруты объектов и версий создаются во время выполнения,
-  // поэтому приложение работает как обычный Next.js-сервер, а не static export.
+  // Фронтенд публикуется как статика в Yandex Object Storage (S3),
+  // поэтому собираем полностью статический экспорт в out/.
+  // Динамических сегментов в маршрутах нет: идентификаторы объектов и версий
+  // передаются query-параметрами, иначе static export не сможет их сгенерировать.
+  output: "export",
   trailingSlash: true,
   images: {
     unoptimized: true,

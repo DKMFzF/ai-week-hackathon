@@ -29,7 +29,7 @@ from app.schemas.objects import (
     Source,
     VersionView,
 )
-from app.storage import LocalStore
+from app.storage import PlatformStore
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ TRUST_LABELS = {"green": "высокое", "yellow": "среднее", "red": "�
 
 
 def _reject_upload(
-    store: LocalStore,
+    store: PlatformStore,
     record: dict[str, Any],
     message: str,
     issues: list[str],
@@ -187,7 +187,7 @@ async def create_version(
 
 
 async def _run_analysis(
-    store: LocalStore,
+    store: PlatformStore,
     settings: Settings,
     record: dict[str, Any],
     version: dict[str, Any],

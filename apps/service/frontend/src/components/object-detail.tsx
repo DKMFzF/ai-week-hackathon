@@ -13,6 +13,7 @@ import {
   TRUST_META,
   formatDate,
 } from "@/lib/format";
+import { newVersionHref, versionHref } from "@/lib/routes";
 import type { FilterObject, VersionSummary } from "@/lib/types";
 
 function versionDescription(version: VersionSummary): string {
@@ -39,7 +40,7 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
 
   useEffect(() => {
     if (object.versions.length === 0) {
-      router.replace(`/objects/${object.id}/versions/new`);
+      router.replace(newVersionHref(object.id));
     }
   }, [object.id, object.versions.length, router]);
 
@@ -74,8 +75,8 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
         versions={object.versions}
         activeId={selected.id}
         onSelect={setSelectedId}
-        onOpen={(versionId) => router.push(`/objects/${object.id}/versions/${versionId}`)}
-        onCreate={() => router.push(`/objects/${object.id}/versions/new`)}
+        onOpen={(versionId) => router.push(versionHref(versionId))}
+        onCreate={() => router.push(newVersionHref(object.id))}
       />
 
       <Row className="object-detail__sectors" gap="spacing-4">
@@ -146,7 +147,7 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
               <Flex className="object-detail__actions" justifyContent="flex-end" gap="spacing-2">
                 <Button
                   component={Link}
-                  href={`/objects/${object.id}/versions/${selected.id}`}
+                  href={versionHref(selected.id)}
                   view="action"
                 >
                   Открыть анализ версии
