@@ -35,6 +35,22 @@ def test_method_catalog_includes_static_and_reports_unconfigured(client: TestCli
     assert entries["static-m12-v1"]["available"] is True
     assert entries["jax_m2"]["available"] is False
     assert entries["jax_m2"]["reason"]
+    assert entries["cnn_trf_upload"]["available"] is False
+    assert entries["cnn_trf_upload"]["reason"]
+
+
+def test_cnn_trf_upload_requires_only_checkpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.analysis.ml.importlib.util.find_spec", lambda name: object())
+    checkpoint = tmp_path / "cnn_trf.pth"
+    checkpoint.write_bytes(b"placeholder")
+    entries = {
+        item["id"]: item
+        for item in methods(Settings(_env_file=None, ml_checkpoint=str(checkpoint)))
+    }
+    assert entries["cnn_trf_upload"]["available"] is True
+    assert entries["cnn_trf_upload"]["reason"] is None
 
 
 def test_model_comparison_only_requires_a_single_s2p(

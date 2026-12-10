@@ -15,14 +15,17 @@ METHOD_LABELS = {
     "static-m12-v1": "статический расчёт",
     "cnn": "нейросеть (cnn)",
     "cnn_trf": "нейросеть с локальным уточнением (cnn_trf)",
+    "cnn_trf_upload": "нейросеть с уточнением TRF (CNN-TRF)",
     "trf": "многостартовая оптимизация (trf)",
     "jax_m1": "быстрая нейросеть (jax_m1)",
     "jax_m2": "нейросеть с уточнением (jax_m2)",
     "jax_m4s": "нейросеть с гомотопией (jax_m4s)",
+    "jax_q": "квантовая голова с уточнением (Q)",
+    "jax_qc": "классическая голова с уточнением (Qc)",
 }
 MAX_STEPS = 3
 MAX_TUNES = 2
-RERUN_METHODS = ("jax_m2", "jax_m4s", "jax_m3", "jax_m4", "jax_m2a")
+RERUN_METHODS = ("jax_m4s", "jax_m2", "cnn_trf_upload", "jax_q", "jax_qc")
 
 
 def eligible_methods(context: dict[str, Any]) -> list[str]:

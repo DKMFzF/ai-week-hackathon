@@ -29,11 +29,11 @@ const SAMPLE_URL = "/samples/ku-12-channel-3.s2p";
 const SYNTHETIC_SAMPLE_URL = "/samples/case02-synthetic.s2p";
 const STATIC_METHOD = "static-m12-v1";
 const TOP_METHODS = [
+  { id: "jax_m4s", label: "M4s · выбор лучшего уточнения" },
   { id: "jax_m2", label: "M2 · CNN + LM" },
-  { id: "jax_m4s", label: "M4′ · выбор лучшего уточнения" },
-  { id: "jax_m3", label: "M3 · ансамбль + LM" },
-  { id: "jax_m4", label: "M4 · гомотопия" },
-  { id: "jax_m2a", label: "M2a · CNN + Adam" },
+  { id: "cnn_trf_upload", label: "CNN-TRF · сеть + TRF" },
+  { id: "jax_q", label: "Q · квантовая голова + LM" },
+  { id: "jax_qc", label: "Qc · классическая голова + LM" },
 ] as const;
 const CASE02_EDGES = new Set([
   ...Array.from({ length: 11 }, (_, i) => `${i + 1}-${i + 2}`),
@@ -89,12 +89,6 @@ export function NewVersion({ object, suggestedMethod }: { object: FilterObject; 
   }, [methodsAttempt]);
 
   const methodById = new Map((methods ?? []).map((item) => [item.id, item]));
-  const extraMethods = (methods ?? []).filter(
-    (item) =>
-      item.available &&
-      item.id !== STATIC_METHOD &&
-      !TOP_METHODS.some((method) => method.id === item.id),
-  );
   const methodLabel = (id: string) =>
     TOP_METHODS.find((method) => method.id === id)?.label ?? methodById.get(id)?.title ?? id;
   const selectedIsML = selectedMethod !== "" && selectedMethod !== STATIC_METHOD;
@@ -209,18 +203,6 @@ export function NewVersion({ object, suggestedMethod }: { object: FilterObject; 
                         disabled: !available || !compatible || submitting,
                       };
                     }),
-                    ...extraMethods.map((item) => {
-                      const reason = !passportMatches
-                        ? "нужен паспорт кейса 02: 12,73 ГГц, 41 МГц и заданная топология"
-                        : !sourceSupportsML
-                          ? "для ML выберите синтетику или расчёт CST"
-                          : null;
-                      return {
-                        value: item.id,
-                        content: reason ? `${item.title} — ${reason}` : item.title,
-                        disabled: reason !== null || submitting,
-                      };
-                    }),
                     {
                       value: STATIC_METHOD,
                       content: "Статический расчёт M и Q",
@@ -237,11 +219,6 @@ export function NewVersion({ object, suggestedMethod }: { object: FilterObject; 
                   title="Выберите источник файла"
                   message="Для пяти ML-методов выберите ниже источник «Синтетика» или «Расчёт CST». Для стендового замера доступен статический расчёт."
                 />
-              )}
-              {selectedIsML && canUseSelectedMethod && (
-                <Text variant="body-1">
-                  Выбран метод: {methodLabel(selectedMethod)}.
-                </Text>
               )}
               {selectedIsML && !canUseSelectedMethod && (
                 <Alert

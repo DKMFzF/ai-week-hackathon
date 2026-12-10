@@ -37,6 +37,8 @@ class LocalStore:
             directory.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self._data: dict[str, Any] = self._load()
+        #: Отпечаток platform.json, по которому загружена копия в памяти.
+        self._stamp = self._file_stamp()
 
     # --- служебные операции -------------------------------------------------
 
@@ -59,12 +61,35 @@ class LocalStore:
         loaded.setdefault("journal", [])
         return loaded
 
+    def _file_stamp(self) -> tuple[int, int] | None:
+        """Отпечаток индексного файла: время изменения и размер."""
+        try:
+            stat = self.index_path.stat()
+        except OSError:
+            return None
+        return stat.st_mtime_ns, stat.st_size
+
+    def _refresh(self) -> None:
+        """Перечитать индекс, если его перезаписал другой процесс.
+
+        Каждый экземпляр API держит свою копию индекса в памяти. Локально часто
+        запускают несколько серверов (например, на 8000 и 8001), поэтому перед
+        чтением и записью сверяем отпечаток файла: иначе сервер, стартовавший до
+        создания объекта, отвечал бы 404 на объекты и версии другого экземпляра.
+        """
+        stamp = self._file_stamp()
+        if stamp is None or stamp == self._stamp:
+            return
+        self._data = self._load()
+        self._stamp = stamp
+
     def _save(self) -> None:
         temporary = self.index_path.with_suffix(".json.tmp")
         temporary.write_text(
             json.dumps(self._data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         os.replace(temporary, self.index_path)
+        self._stamp = self._file_stamp()
 
     def _write_json(self, path: Path, payload: Any) -> None:
         temporary = path.with_suffix(path.suffix + ".tmp")
@@ -99,16 +124,19 @@ class LocalStore:
             "created_at": _now(),
         }
         with self._lock:
+            self._refresh()
             self._data["objects"][record["id"]] = record
             self._save()
         return record
 
     def get_object(self, object_id: str) -> dict[str, Any] | None:
         with self._lock:
+            self._refresh()
             return self._data["objects"].get(object_id)
 
     def list_objects(self) -> list[dict[str, Any]]:
         with self._lock:
+            self._refresh()
             objects = list(self._data["objects"].values())
         return sorted(objects, key=lambda item: item["created_at"], reverse=True)
 
@@ -147,16 +175,19 @@ class LocalStore:
             "created_at": _now(),
         }
         with self._lock:
+            self._refresh()
             self._data["versions"][version_id] = record
             self._save()
         return record
 
     def get_version(self, version_id: str) -> dict[str, Any] | None:
         with self._lock:
+            self._refresh()
             return self._data["versions"].get(version_id)
 
     def list_versions(self, object_id: str) -> list[dict[str, Any]]:
         with self._lock:
+            self._refresh()
             versions = [
                 version
                 for version in self._data["versions"].values()
@@ -205,16 +236,19 @@ class LocalStore:
             "created_at": _now(),
         }
         with self._lock:
+            self._refresh()
             self._data["runs"][run_id] = record
             self._save()
         return record
 
     def get_run(self, run_id: str) -> dict[str, Any] | None:
         with self._lock:
+            self._refresh()
             return self._data["runs"].get(run_id)
 
     def latest_run(self, version_id: str) -> dict[str, Any] | None:
         with self._lock:
+            self._refresh()
             runs = [
                 run for run in self._data["runs"].values() if run["version_id"] == version_id
             ]
@@ -244,6 +278,7 @@ class LocalStore:
     def list_runs(self, version_id: str) -> list[dict[str, Any]]:
         """Все запуски версии в порядке выполнения."""
         with self._lock:
+            self._refresh()
             runs = [
                 run for run in self._data["runs"].values() if run["version_id"] == version_id
             ]
@@ -254,6 +289,7 @@ class LocalStore:
     def agent_session(self, version_id: str) -> dict[str, Any] | None:
         """Сохранённое состояние агента по версии: шаги, предложение, решения."""
         with self._lock:
+            self._refresh()
             session = self._data["agent_sessions"].get(version_id)
         return json.loads(json.dumps(session)) if session else None
 
@@ -267,6 +303,7 @@ class LocalStore:
         """Перезаписать состояние агента; решение агента дописать в ``decisions``."""
         stored = json.loads(json.dumps(session))
         with self._lock:
+            self._refresh()
             self._data["agent_sessions"][version_id] = stored
             if decision is not None:
                 self._upsert_agent_decision(version_id, decision)
@@ -315,6 +352,7 @@ class LocalStore:
             "actor": "engineer",
         }
         with self._lock:
+            self._refresh()
             self._data["journal"].append(entry)
             self._save()
         return entry
@@ -324,6 +362,7 @@ class LocalStore:
     ) -> list[dict[str, Any]]:
         """История действий: новые события первыми, при равном времени — обратный порядок."""
         with self._lock:
+            self._refresh()
             entries = list(self._data["journal"])
         if object_id:
             entries = [entry for entry in entries if entry.get("object_id") == object_id]
@@ -348,12 +387,14 @@ class LocalStore:
             "created_at": _now(),
         }
         with self._lock:
+            self._refresh()
             self._data["decisions"][record["id"]] = record
             self._save()
         return record
 
     def list_decisions(self, version_id: str) -> list[dict[str, Any]]:
         with self._lock:
+            self._refresh()
             decisions = [
                 decision
                 for decision in self._data["decisions"].values()

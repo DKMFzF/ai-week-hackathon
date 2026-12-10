@@ -49,6 +49,7 @@ METHODS = {
     "cnn": "CNN",
     "trf": "TRF: несколько стартов",
     "cnn_trf": "CNN + TRF",
+    "cnn_trf_upload": "CNN-TRF: CNN + TRF",
     "de": "Дифференциальная эволюция",
     "de_nominal": "Дифференциальная эволюция с номиналом",
     "de_trf": "Дифференциальная эволюция + TRF",
@@ -71,7 +72,7 @@ METHODS = {
     "jax_qchs": "Классическая голова + LM / гомотопия (Qch′)",
     "jax_qfilter": "Квантовая модель фильтра + LM (симулятор)",
 }
-CNN_METHODS = {"cnn", "cnn_trf", "cnn_local"}
+CNN_METHODS = {"cnn", "cnn_trf", "cnn_trf_upload", "cnn_local"}
 BOUNDED_METHODS = {"trf", "cnn_trf", "de", "de_nominal", "de_trf", "de_trf_nominal", "cnn_local"}
 JAX_METHODS = {name for name in METHODS if name.startswith("jax_")}
 JAX_CNN_METHODS = JAX_METHODS - {"jax_m0", "jax_m0h", "jax_m0hs"}

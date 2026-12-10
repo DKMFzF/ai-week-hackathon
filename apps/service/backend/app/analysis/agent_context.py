@@ -89,12 +89,8 @@ def build_context(
                 }
             )
     available = [item for item in methods(settings) if item["available"]]
-    # JAX M2/M4s доступны при наличии их весов и зависимостей; настройки задаёт сервер.
-    preferred = (
-        ("jax_m2", "jax_m4s", "jax_m3", "jax_m4", "jax_m2a")
-        if runs and runs[-1]["model"].startswith("jax_")
-        else RERUN_METHODS
-    )
+    # Пять моделей кейса 02: M4s, M2, CNN-TRF, Q и Qc; доступность задаёт сервер.
+    preferred = RERUN_METHODS
     candidates = (
         [m for m in preferred if any(item["id"] == m for item in available)]
         if obj and ml_passport_applicable(obj, version.get("source"))

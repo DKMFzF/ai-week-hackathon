@@ -100,8 +100,11 @@ task dev         # FastAPI на :8000 и Next.js на :3000
 
 ML-методы (torch, jax, flax, optax, scikit-rf) в базовую установку не входят:
 `task install-ml` доставит их. Доступность методов и причину отказа отдаёт
-`GET /api/v1/ml/methods`; без весов (`CASE02_ML_CHECKPOINT`, `CASE02_ML_JAX_CHECKPOINT`)
-и границ (`CASE02_ML_BOUNDS_FILE`) остаётся только статический расчёт.
+`GET /api/v1/ml/methods`. Пять моделей кейса 02 (`M4s`, `M2`, `CNN-TRF`, `Q`,
+`Qc`) включаются серверными путями: `CASE02_ML_CHECKPOINT` на
+`modules/extract_mq/weights/cnn_trf.pth` и `CASE02_ML_JAX_CHECKPOINT` на
+`modules/extract_mq/weights/cnn_seed0.npz` (рядом лежит `q_heads.npz`).
+Без этих весов остаётся только статический расчёт.
 
 Без Task доступны прямые команды:
 
