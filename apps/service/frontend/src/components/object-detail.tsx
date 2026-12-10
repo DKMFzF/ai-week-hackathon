@@ -224,11 +224,11 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
         <Col size={[12, { m: 6 }]}>
           <Card view="outlined" padding="spacing-5" height="100%">
             <Flex direction="column" gap="spacing-3" height="100%">
-              {detail?.id === selected.id && (
+              {/* {detail?.id === selected.id && (
                 <Text variant="body-1" color="secondary">
                   Последний метод: {detail.analysis?.model_title ?? detail.run?.model ?? "расчёт не выполнен"}
                 </Text>
-              )}
+              )} */}
               <AgentRecommendation key={selected.id} versionId={selected.id} objectId={object.id} autoStart={false} onRunChange={() => {
                 void getVersion(selected.id).then(setDetail).catch(() => setDetail(null));
               }} />

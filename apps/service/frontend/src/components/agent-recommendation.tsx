@@ -181,9 +181,9 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
       </>}
       {state?.message && state.status !== "processing" && <Text>{state.message}</Text>}
       {state?.draft && <Alert theme="info" title="Черновик запроса на дообучение" message={state.draft.reason ?? "Сохранён для ML-специалиста"} />}
-      {state?.engineer_report && <Report report={state.engineer_report} />}
+      {/* {state?.engineer_report && <Report report={state.engineer_report} />} */}
       {state?.status === "complete" && state.engineer_report && <Button disabled={busy} onClick={() => void createCustomerReport()}>Подготовить отчёт для заказчика</Button>}
-      {state?.customer_report && <Report report={state.customer_report} />}
+      {/* {state?.customer_report && <Report report={state.customer_report} />} */}
       {error && <Alert theme="danger" title="Ошибка" message={error} />}
     </Flex>
   );
