@@ -37,6 +37,36 @@ def test_method_catalog_includes_static_and_reports_unconfigured(client: TestCli
     assert entries["jax_m2"]["reason"]
 
 
+def test_model_comparison_only_requires_a_single_s2p(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.api.routes import ml
+
+    def compare(data):
+        assert data.n_points == 256
+        return [
+            {"id": method, "title": title, "status": "ok"}
+            for method, title, _ in ml.COMPARISON
+        ]
+
+    monkeypatch.setattr(ml, "_compare", compare)
+    frequencies = np.linspace(*ml.CASE_GRID_HZ, 256)
+    touchstone = "# Hz S RI R 50\n" + "\n".join(f"{f} 0 0 0 0 0 0 0 0" for f in frequencies)
+    response = client.post(
+        "/api/v1/ml/compare", files={"file": ("filter.s2p", touchstone.encode())}
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["n_points"] == 256
+    assert [model["title"] for model in data["models"]] == ["M4s", "M2", "CNN-TRF", "Q", "Qc"]
+
+
+def test_model_comparison_rejects_invalid_touchstone(client: TestClient) -> None:
+    response = client.post("/api/v1/ml/compare", files={"file": ("broken.s2p", b"broken")})
+    assert response.status_code == 422
+    assert response.json()["error"]["message"]
+
+
 def test_unknown_method_rejected_before_version_created(client: TestClient) -> None:
     obj = client.post("/api/v1/objects", json={"name": "x", "f0_hz": 12.73e9, "bw_hz": 41e6}).json()
     response = client.post(

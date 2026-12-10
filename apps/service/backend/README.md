@@ -231,22 +231,29 @@ task valkey-down   # остановить контейнер
 
 ## Деплой в Serverless Containers
 
-Образ собирается из `Dockerfile` (linux/amd64, порт 8080) и публикуется в Container
+На странице «Модели» один файл `.s2p` запускает сравнение M4s, M2, CNN-TRF, Q и Qc
+через `POST /api/v1/ml/compare`. Достаточно multipart-поля `file`. Принимаются файлы
+кейса в диапазоне 12,627912–12,832914 ГГц, от 51 до 4001 частотных точек.
+Веса этого сравнения находятся в `modules/extract_mq/weights/`. Режим `CNN-TRF`
+использует отдельный переданный чекпоинт. Для ЭД он подгоняет параметры на 256 точках,
+а график и ошибки считаются на исходных частотах файла.
+
+Образ собирается из корня репозитория (linux/amd64, порт 8080) и публикуется в Container
 Registry, затем выкладывается новой ревизией контейнера `case02-backend`:
 
 ```bash
-cd apps/service/backend
 yc container registry configure-docker   # один раз: доступ к cr.yandex
 
 docker buildx build --platform linux/amd64 \
-  -t cr.yandex/crpo68lbtofbbmbd3oj9/case02-backend:v4 --push .
+  -f apps/service/backend/Dockerfile \
+  -t cr.yandex/crpo68lbtofbbmbd3oj9/case02-backend:model-comparison --push .
 
 yc serverless container revision deploy \
   --container-id bba4otu7c1er3gbegnot \
-  --image cr.yandex/crpo68lbtofbbmbd3oj9/case02-backend:v4 \
+  --image cr.yandex/crpo68lbtofbbmbd3oj9/case02-backend:model-comparison \
   --service-account-id ajef7cd8hk1r480m5nvi \
-  --memory 1GB --cores 1 --core-fraction 100 \
-  --execution-timeout 120s --concurrency 4 \
+  --memory 2GB --cores 1 --core-fraction 100 \
+  --execution-timeout 120s --concurrency 1 \
   --environment CASE02_ENVIRONMENT=production \
   --environment CASE02_STORAGE_BACKEND=ydb \
   --environment CASE02_S3_BUCKET=<bucket> \
