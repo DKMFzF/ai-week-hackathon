@@ -212,6 +212,10 @@ async def _run_analysis(
     version: dict[str, Any],
     parsed: S2PData,
     method: str,
+    *,
+    parent_run_id: str | None = None,
+    expect: str | None = None,
+    attempt_key: str | None = None,
 ) -> None:
     """Выполнить расчёт в потоке и сохранить запуск с результатом или причиной ошибки."""
     started = perf_counter()
@@ -249,6 +253,9 @@ async def _run_analysis(
             duration_ms=int((perf_counter() - started) * 1000),
             error_text=error_text,
             model=method,
+            parent_run_id=parent_run_id,
+            expect=expect,
+            attempt_key=attempt_key,
             analysis=None,
             ml_result=(
                 exc.response if isinstance(exc, (MLMethodError, MLIncompatibleModel)) else None
@@ -276,6 +283,9 @@ async def _run_analysis(
         duration_ms=duration_ms,
         error_text=None,
         model=method,
+        parent_run_id=parent_run_id,
+        expect=expect,
+        attempt_key=attempt_key,
         analysis=result.payload,
     )
     metrics = result.payload.get("metrics", {})

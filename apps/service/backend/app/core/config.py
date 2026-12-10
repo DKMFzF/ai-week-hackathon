@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -29,10 +29,19 @@ class Settings(BaseSettings):
     ml_checkpoint: str | None = None
     ml_jax_checkpoint: str | None = None
     ml_bounds_file: str | None = None
-    llm_api_key: str | None = None
-    llm_model: str | None = None
-    llm_folder_id: str | None = None
-    llm_base_url: str = "https://llm.api.cloud.yandex.net/v1/chat/completions"
+    llm_api_key: str | None = Field(
+        default=None, validation_alias=AliasChoices("CASE02_LLM_API_KEY", "YC_API_KEY")
+    )
+    llm_model: str | None = Field(
+        default=None, validation_alias=AliasChoices("CASE02_LLM_MODEL", "YC_MODEL")
+    )
+    llm_folder_id: str | None = Field(
+        default=None, validation_alias=AliasChoices("CASE02_LLM_FOLDER_ID", "YC_FOLDER_ID")
+    )
+    llm_base_url: str = Field(
+        default="https://llm.api.cloud.yandex.net/v1/chat/completions",
+        validation_alias=AliasChoices("CASE02_LLM_BASE_URL", "YC_BASE_URL"),
+    )
     llm_timeout_seconds: float = 60.0
 
     # Yandex Object Storage (S3 API): файлы версий и JSON результатов в режиме ydb.

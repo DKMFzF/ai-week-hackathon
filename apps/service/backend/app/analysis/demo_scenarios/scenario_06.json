@@ -1,0 +1,23 @@
+{
+  "scenario_id": 6,
+  "priority": 2,
+  "title": "Ku-10, нет подходящей модели",
+  "expected_chain": "агент не вызывается (0 вызовов LLM): бэкенд показывает причину и сохраняет запрос инженеру",
+  "input": {
+    "version": {
+      "id": 24,
+      "object": "Ku-10 канал 1",
+      "topology": "10/9/2",
+      "source": "cst",
+      "assembly_state": "standalone"
+    },
+    "accepted_model_topologies": [
+      "12/11/4"
+    ]
+  },
+  "expected_output": {
+    "llm_called": false,
+    "backend_action": "stop_no_compatible_model",
+    "reason": "Нет accepted-модели для топологии 10/9/2 (Ku-10). Требуется отдельный ML-эксперимент (retrain)."
+  }
+}

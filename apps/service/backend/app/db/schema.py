@@ -76,7 +76,6 @@ class Table:
         return f"CREATE TABLE IF NOT EXISTS {self.identifier()} (\n{body}\n);"
 
 
-
 OBJECT = Table(
     name="object",
     comment="Объект: топология, номиналы и канал фильтра.",
@@ -202,6 +201,8 @@ RUN = Table(
         Column("version_id", "Utf8", not_null=True),
         Column("model_id", "Utf8"),
         Column("parent_run_id", "Utf8"),
+        Column("expect", "Utf8"),
+        Column("attempt_key", "Utf8"),
         Column("config", "Json"),
         Column("status", "Utf8"),
         Column("trust", "Utf8"),
@@ -312,4 +313,3 @@ TABLES: tuple[Table, ...] = (
 def create_statements() -> list[str]:
     """DDL-запросы для создания всех таблиц схемы."""
     return [table.ddl() for table in TABLES]
-

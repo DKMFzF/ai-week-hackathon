@@ -116,13 +116,33 @@ class LocalStore:
             )
             return json.loads(json.dumps(row)) if row else None
 
-    def save_agent_session(self, version_id: str, session: dict[str, Any]) -> None:
+    def save_agent_session(
+        self, version_id: str, session: dict[str, Any], *, decision: dict[str, Any] | None = None
+    ) -> None:
         with self.lock:
             self.data["agent_sessions"] = [
                 r for r in self.data["agent_sessions"] if r["version_id"] != version_id
             ]
             self.data["agent_sessions"].append(json.loads(json.dumps(session, allow_nan=False)))
+            if decision is not None:
+                self._put_agent_decision(version_id, decision)
             self._save()
+
+    def _put_agent_decision(self, version_id: str, decision: dict[str, Any]) -> None:
+        rows = self.data["decisions"]
+        index = next((i for i, row in enumerate(rows) if row["id"] == decision["id"]), None)
+        old = rows[index] if index is not None else {}
+        record = {
+            **old,
+            **decision,
+            "version_id": version_id,
+            "proposed_by": "rule" if decision.get("fallback") else "agent",
+            "created_at": old.get("created_at") or datetime.now(UTC).isoformat(),
+        }
+        if index is None:
+            rows.append(record)
+        else:
+            rows[index] = record
 
     def read_analysis(self, run: dict[str, Any] | None) -> dict[str, Any] | None:
         if run is None or not run.get("analysis_path"):

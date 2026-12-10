@@ -126,6 +126,8 @@ class Run(BaseModel):
     version_id: str
     model_id: str | None = None
     parent_run_id: str | None = None
+    expect: str | None = None
+    attempt_key: str | None = None
     config: Any | None = None
     status: RunStatus | None = None
     trust: TrustLevel | None = None

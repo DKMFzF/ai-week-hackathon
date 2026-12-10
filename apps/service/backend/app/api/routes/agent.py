@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import uuid4
 
@@ -12,6 +14,7 @@ from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from app.analysis.agent_context import build_context
+from app.analysis.agent_demo import run_scenario, scenarios
 from app.analysis.agent_llm import explain
 from app.analysis.agent_policy import MAX_STEPS, recommendation
 from app.analysis.ml import methods
@@ -71,6 +74,7 @@ async def _work(app, version_id: str, action: str) -> None:
     store = app.state.store
     settings = get_settings()
     session = _session(store, version_id)
+    pending_decision = None
     try:
         version = _version(store, version_id)
         if action == "calculate":
@@ -83,7 +87,21 @@ async def _work(app, version_id: str, action: str) -> None:
             parsed = await run_in_threadpool(parse_s2p, path.read_bytes())
             record = store.get_object(version["object_id"])
             before = store.latest_run(version_id)
-            await _run_analysis(store, settings, record, version, parsed, method)
+            await _run_analysis(
+                store,
+                settings,
+                record,
+                version,
+                parsed,
+                method,
+                parent_run_id=before["id"] if before else None,
+                expect=decision["params"]["expect"],
+                attempt_key=json.dumps(
+                    {"method": method, "config": decision["params"].get("config", {})},
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ),
+            )
             after = store.latest_run(version_id)
             # Если ожидаемая проверка не улучшилась, больше не предлагаем этот метод.
             if before and after and decision["params"]["expect"] == "reconstruction":
@@ -123,14 +141,28 @@ async def _work(app, version_id: str, action: str) -> None:
                 selected = await run_in_threadpool(explain, context, selected, settings)
                 session["steps"] += 1
                 selected.update(id=f"proposal-{uuid4().hex}", run_id=run["id"])
+                pending_decision = {**selected, "outcome": "pending"}
                 session.update(status="pending", proposal=selected, message=None)
-        store.save_agent_session(version_id, session)
+        store.save_agent_session(version_id, session, decision=pending_decision)
     except Exception:
         logger.exception("Ошибка обработки рекомендации для версии %s", version_id)
         session.update(
             status="error", message="Не удалось обработать рекомендацию. Повторите попытку."
         )
         store.save_agent_session(version_id, session)
+
+
+@router.get("/agent/demos")
+def list_demos() -> list[dict]:
+    return scenarios()
+
+
+@router.get("/agent/demos/{scenario_id}")
+def demo(scenario_id: int) -> dict:
+    result = run_scenario(scenario_id)
+    if result is None:
+        raise ServiceError(404, "demo_not_found", "Сценарий не найден")
+    return result
 
 
 @router.get("/versions/{version_id}/agent")
@@ -140,10 +172,13 @@ def agent_state(version_id: str, store: StoreDep) -> dict:
 
 
 @router.post("/versions/{version_id}/agent/start")
+@router.post("/versions/{version_id}/agent/suggest")
 async def start_agent(version_id: str, store: StoreDep, request: Request) -> dict:
     _version(store, version_id)
     session = _session(store, version_id)
     if session["status"] in ("pending", "complete"):
+        return session
+    if session["status"] == "processing" and version_id in _jobs(request.app):
         return session
     if session["steps"] >= MAX_STEPS:
         raise ServiceError(409, "agent_limit", "Лимит обращений агента исчерпан")
@@ -154,6 +189,7 @@ async def start_agent(version_id: str, store: StoreDep, request: Request) -> dic
 
 
 @router.post("/versions/{version_id}/agent/decision")
+@router.post("/versions/{version_id}/agent/decide")
 async def decide(
     version_id: str, payload: DecisionInput, store: StoreDep, request: Request
 ) -> dict:
@@ -164,7 +200,12 @@ async def decide(
         raise ServiceError(409, "proposal_stale", "Предложение уже обработано или устарело")
     if (store.latest_run(version_id) or {}).get("id") != proposal["run_id"]:
         raise ServiceError(409, "proposal_stale", "Расчёт изменился; обновите рекомендацию")
-    decision = {**proposal, "outcome": payload.outcome}
+    decision = {
+        **proposal,
+        "outcome": payload.outcome,
+        "decided_by": "engineer",
+        "decided_at": datetime.now(UTC).isoformat(),
+    }
     session["decisions"].append(decision)
     session["proposal"] = None
     if payload.outcome == "rejected":
@@ -191,7 +232,7 @@ async def decide(
         )
     else:
         session.update(status="complete", message="Решение инженера сохранено")
-    store.save_agent_session(version_id, session)
+    store.save_agent_session(version_id, session, decision=decision)
     return session
 
 

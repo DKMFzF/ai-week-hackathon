@@ -1,0 +1,127 @@
+{
+  "scenario_id": 7,
+  "priority": 3,
+  "title": "Инженер отклонил tune_config",
+  "expected_chain": "следующий шаг — другое действие или escalate, не тот же tune_config; отклонённый шаг тратит вызов",
+  "input": {
+    "catalog": {
+      "base_module": {
+        "name": "extract_mq",
+        "algorithms": [
+          "nn",
+          "nn_refine",
+          "nn_math"
+        ],
+        "params": {
+          "refine_iters": {
+            "type": "int",
+            "min": 0,
+            "max": 50
+          }
+        },
+        "immutable_params": [
+          "sens_step"
+        ]
+      },
+      "addons": [
+        {
+          "name": "tune_config",
+          "uses_llm": true
+        },
+        {
+          "name": "train_request",
+          "uses_llm": true,
+          "has_train_script": true,
+          "allowed_modes": [
+            "finetune"
+          ]
+        },
+        {
+          "name": "report",
+          "uses_llm": true,
+          "agent_selectable": false
+        }
+      ]
+    },
+    "version": {
+      "id": 25,
+      "object": "Ku-12 канал 1",
+      "topology": "12/11/4",
+      "source": "cst",
+      "assembly_state": "standalone"
+    },
+    "history": [
+      {
+        "run_id": 70,
+        "module": "extract_mq",
+        "algorithm": "nn",
+        "model": "v1.3",
+        "config": {
+          "refine_iters": 0,
+          "sens_step": 0.01
+        },
+        "trust": "red",
+        "checks": {
+          "conditions": {
+            "passed": true
+          },
+          "ranges": {
+            "passed": true
+          },
+          "reconstruction": {
+            "value": 0.019,
+            "threshold": 0.01,
+            "passed": false
+          },
+          "stability": {
+            "weak_params": [],
+            "passed": true
+          }
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "step": 1,
+        "action": "tune_config",
+        "params": {
+          "algorithm": "nn_refine",
+          "config": {
+            "refine_iters": 20
+          },
+          "expect": "reconstruction"
+        },
+        "outcome": "rejected"
+      }
+    ],
+    "prev_versions": [],
+    "limits": {
+      "steps_left": 2,
+      "allowed": [
+        "tune_config",
+        "train_request",
+        "escalate"
+      ],
+      "tried": [
+        "nn|refine_iters=0"
+      ],
+      "closed": []
+    }
+  },
+  "expected_output": {
+    "action": "tune_config",
+    "params": {
+      "algorithm": "nn_math",
+      "config": {
+        "refine_iters": 30
+      },
+      "expect": "reconstruction"
+    },
+    "explanation": "Вариант nn_refine (refine_iters=20) отклонён инженером в decision:step1, ошибка восстановления 0.019 выше порога 0.010. Предлагаю альтернативный алгоритм nn_math.",
+    "based_on": [
+      "run:70",
+      "check:reconstruction",
+      "decision:step1"
+    ]
+  }
+}
