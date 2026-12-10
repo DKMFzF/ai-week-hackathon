@@ -269,9 +269,15 @@ export function VersionCompare({ from, to }: { from: VersionDetail; to: VersionD
             {rows.map((row) => (
               <div key={row.label} className="compare__row">
                 <span className="compare__cell compare__cell_primary">{row.label}</span>
-                <span className="compare__cell">{row.from}</span>
-                <span className="compare__cell compare__cell_value">{row.to}</span>
-                <span className="compare__cell">{row.delta}</span>
+                <span className="compare__cell" data-label={from.label}>
+                  {row.from}
+                </span>
+                <span className="compare__cell compare__cell_value" data-label={to.label}>
+                  {row.to}
+                </span>
+                <span className="compare__cell" data-label="Δ">
+                  {row.delta}
+                </span>
                 <span className="compare__cell">
                   <span className={`dot dot_${row.tone}`} aria-hidden />
                 </span>

@@ -4,6 +4,10 @@
   color-scheme: light;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
 }
@@ -144,8 +148,13 @@ body {
 }
 
 .app-sidebar__label {
+  display: inline;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.app-sidebar_collapsed .app-sidebar__label {
+  display: none;
 }
 
 .app-main {
@@ -167,7 +176,7 @@ body {
 /* --- Список объектов --- */
 .objects-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: var(--g-spacing-4);
 }
 
@@ -354,7 +363,7 @@ body {
 .app-header {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: var(--g-spacing-6);
@@ -365,8 +374,10 @@ body {
 
 .app-header__brand {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: var(--g-spacing-3);
+  min-width: 0;
 }
 
 .app-header__avatar {
@@ -376,10 +387,17 @@ body {
 
 .app-breadcrumbs {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: var(--g-spacing-2);
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.app-breadcrumbs::-webkit-scrollbar {
+  display: none;
 }
 
 .app-breadcrumbs__link {
@@ -998,6 +1016,7 @@ body {
 
 .jv__sample {
   border-radius: 16px;
+}
 
 /* --- Сравнение версий и журнал: реальные данные --- */
 .chart__line_from {
@@ -1038,8 +1057,6 @@ body {
   text-decoration: none;
 }
 
-}
-
 .jv__sample-link {
   color: var(--g-color-base-brand);
   font-weight: 600;
@@ -1050,6 +1067,355 @@ body {
   .jv__row,
   .analysis__metrics {
     grid-template-columns: 1fr;
+  }
+}
+
+/* --- Адаптив: планшеты --- */
+@media (max-width: 1180px) {
+  /* Карточка проверок и схема резонаторов не помещаются рядом с графиком. */
+  .analysis__grid,
+  .compare__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Адаптив: боковая панель превращается в нижнюю навигацию --- */
+@media (max-width: 900px) {
+  .app-sidebar,
+  .app-sidebar_collapsed {
+    position: fixed;
+    inset: auto 0 0 0;
+    /* Ниже модальных окон Gravity UI (z-index: 1000), выше контента. */
+    z-index: 30;
+    flex: none;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0;
+    padding: var(--g-spacing-2) var(--g-spacing-3)
+      calc(var(--g-spacing-2) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--g-color-line-generic);
+    border-right: 0;
+    background-color: var(--g-color-base-float);
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+    transition: none;
+  }
+
+  .app-sidebar__nav {
+    flex: 1;
+    flex-direction: row;
+    gap: var(--g-spacing-1);
+  }
+
+  .app-sidebar__link,
+  .app-sidebar_collapsed .app-sidebar__link {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 4px;
+    border-radius: var(--g-border-radius-m);
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .app-sidebar__label,
+  .app-sidebar_collapsed .app-sidebar__label {
+    display: inline;
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  .app-sidebar__toggle {
+    display: none;
+  }
+
+  /* Отступ под фиксированную панель, чтобы контент не уходил под неё. */
+  .app-main {
+    padding: var(--g-spacing-5) var(--g-spacing-5)
+      calc(var(--g-spacing-6) + 76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+
+/* --- Адаптив: мобильные экраны --- */
+@media (max-width: 720px) {
+  .app-header {
+    gap: var(--g-spacing-3);
+    padding: var(--g-spacing-3) var(--g-spacing-4);
+  }
+
+  .app-header__brand {
+    gap: var(--g-spacing-2);
+  }
+
+  .app-main {
+    padding: var(--g-spacing-4) var(--g-spacing-4)
+      calc(var(--g-spacing-5) + 76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-page,
+  .analysis,
+  .compare,
+  .models,
+  .journal,
+  .jv,
+  .object-detail {
+    gap: var(--g-spacing-4);
+  }
+
+  .app-main h1,
+  .app-main .g-text_variant_display-2 {
+    font-size: 26px;
+    line-height: 32px;
+    overflow-wrap: anywhere;
+  }
+
+  .surface {
+    padding: var(--g-spacing-4);
+    border-radius: 14px;
+  }
+
+  .version-timeline {
+    padding: var(--g-spacing-4) var(--g-spacing-3);
+  }
+
+  .version-timeline__track {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  /* Линия тянется по ширине видимой области и «ломается» при скролле,
+     поэтому на мобильных узлы показываем без неё. */
+  .version-timeline__line {
+    display: none;
+  }
+
+  .version-timeline__nodes {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .version-timeline__node {
+    flex: 1 0 84px;
+  }
+
+  .version-timeline__label {
+    font-size: 13px;
+  }
+
+  .version-timeline__note {
+    font-size: 10px;
+  }
+
+  /* Плотные инженерные графики читаемы только в натуральном масштабе,
+     поэтому на телефоне даём горизонтальную прокрутку. */
+  .analysis__chart,
+  .compare__chart {
+    min-height: 0;
+  }
+
+  .analysis__chart-area,
+  .compare__chart-area {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .analysis__chart-area .chart,
+  .compare__chart-area .chart {
+    width: 620px;
+    max-width: none;
+    min-height: 0;
+  }
+
+  .objects-grid {
+    gap: var(--g-spacing-3);
+  }
+
+  .objects-grid__item,
+  .objects-grid__create {
+    min-height: 148px;
+  }
+
+  .analysis__resonator-grid {
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: var(--g-spacing-3);
+  }
+
+  .analysis__resonator {
+    width: 100%;
+    max-width: 48px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  /* Таблица сравнения превращается в карточки: заголовок на строку,
+     значения версий и Δ — с подписями под ним. */
+  .compare__row_head {
+    display: none;
+  }
+
+  .compare__row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 16px;
+    grid-template-areas:
+      "label label label dot"
+      "from to delta dot";
+    row-gap: var(--g-spacing-2);
+    padding-block: var(--g-spacing-3);
+  }
+
+  .compare__cell:nth-child(1) {
+    grid-area: label;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .compare__cell:nth-child(2) {
+    grid-area: from;
+  }
+
+  .compare__cell:nth-child(3) {
+    grid-area: to;
+  }
+
+  .compare__cell:nth-child(4) {
+    grid-area: delta;
+  }
+
+  .compare__cell:nth-child(5) {
+    grid-area: dot;
+    align-self: center;
+    justify-content: center;
+    padding-top: 0;
+  }
+
+  .compare__cell[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--g-color-text-hint);
+  }
+
+  .journal__event {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--g-spacing-1);
+  }
+
+  .journal__time {
+    font-size: 13px;
+  }
+
+  .object-detail__field {
+    flex-wrap: wrap;
+    gap: var(--g-spacing-1) var(--g-spacing-3);
+  }
+
+  .object-detail__field > * {
+    min-width: 0;
+  }
+
+  .object-detail__field > *:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .jv__drop {
+    min-height: 220px;
+  }
+
+  .jv__actions {
+    flex-wrap: wrap;
+  }
+
+  .jv__actions .g-button {
+    flex: 1 1 160px;
+  }
+
+  .models__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Модальное окно и его кнопки на узком экране. Двойной класс перебивает
+     стили Gravity UI, которые в production-сборке подключаются после наших. */
+  .g-dialog.g-dialog {
+    --_--side-padding: var(--g-spacing-4);
+    max-height: calc(100dvh - 40px);
+  }
+
+  /* Скроллится только тело: заголовок и кнопки остаются на виду. */
+  .g-dialog-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .g-dialog-footer {
+    flex-shrink: 0;
+  }
+
+  .g-dialog-footer__bts-wrapper {
+    width: 100%;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .g-dialog-footer__bts-wrapper > * {
+    width: 100%;
+  }
+
+  .g-dialog-footer__button .g-button {
+    width: 100%;
+  }
+}
+
+/* --- Адаптив: компактные телефоны --- */
+@media (max-width: 480px) {
+  /* Двойной класс перебивает display:flex из Gravity UI. */
+  .app-header .app-header__brand-text {
+    display: none;
+  }
+
+  .app-main {
+    padding-inline: var(--g-spacing-3);
+  }
+
+  .app-sidebar,
+  .app-sidebar_collapsed {
+    padding-inline: var(--g-spacing-2);
+  }
+
+  .app-sidebar__label,
+  .app-sidebar_collapsed .app-sidebar__label {
+    font-size: 11px;
+  }
+
+  .app-main h1,
+  .app-main .g-text_variant_display-2 {
+    font-size: 23px;
+    line-height: 30px;
+  }
+
+  .surface {
+    padding: var(--g-spacing-3);
+  }
+
+  .analysis__chart-area .chart,
+  .compare__chart-area .chart {
+    width: 560px;
+  }
+
+  .journal__node {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .chart__legend {
+    font-size: 12px;
   }
 }
 

@@ -129,7 +129,7 @@ export function AppHeader() {
     <header className="app-header">
       <div className="app-header__brand">
         <span className="brand-mark">СВЧ</span>
-        <Flex direction="column">
+        <Flex className="app-header__brand-text" direction="column">
           <Text variant="subheader-1">Платформа СВЧ</Text>
         </Flex>
       </div>

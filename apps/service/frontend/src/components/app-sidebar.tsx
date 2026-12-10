@@ -44,7 +44,9 @@ export function AppSidebar() {
               title={collapsed ? item.label : undefined}
             >
               <Icon data={item.icon} size={16} />
-              {!collapsed && <span className="app-sidebar__label">{item.label}</span>}
+              {/* Подпись всегда в разметке: на мобильных навигация снизу показывает её
+                  даже в свёрнутом состоянии, скрывает только CSS. */}
+              <span className="app-sidebar__label">{item.label}</span>
             </Link>
           );
         })}
