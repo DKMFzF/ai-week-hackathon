@@ -12,23 +12,24 @@ import {
 } from "@gravity-ui/uikit";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { createVersion, errorIssues } from "@/lib/api";
+import { createVersion, errorIssues, listMlMethods } from "@/lib/api";
 import { SOURCE_LABELS } from "@/lib/format";
 import type {
   AssemblyState,
   FilterObject,
+  MlMethod,
   VersionCreateFields,
   VersionSource,
 } from "@/lib/types";
 
 const SAMPLE_URL = "/samples/ku-12-channel-3.s2p";
+const STATIC_METHOD = "static-m12-v1";
 
 /**
  * Страница создания версии объекта. Форма источника и образца, описание
- * изменений и загрузка .s2p. Файл проверяется бэкендом, после чего сразу
- * выполняется статичный расчёт M и Q.
+ * изменений, выбор метода и загрузка .s2p для расчёта M и Q.
  */
 export function NewVersion({ object }: { object: FilterObject }) {
   const router = useRouter();
@@ -42,6 +43,28 @@ export function NewVersion({ object }: { object: FilterObject }) {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [methods, setMethods] = useState<MlMethod[] | null>(null);
+  const [methodsError, setMethodsError] = useState<string | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState("");
+  const [methodsAttempt, setMethodsAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listMlMethods(controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) setMethods(items);
+      })
+      .catch((caught: unknown) => {
+        if (!controller.signal.aborted) {
+          setMethodsError(caught instanceof Error ? caught.message : "Ошибка загрузки");
+        }
+      });
+    return () => controller.abort();
+  }, [methodsAttempt]);
+
+  const method = selectedMethod || methods?.find((item) => item.available)?.id || "";
+  const methodAvailable = methods?.some((item) => item.id === method && item.available) ?? false;
+  const incompatibleSource = method !== "" && method !== STATIC_METHOD && fields.source === "bench";
 
   function update<K extends keyof VersionCreateFields>(
     key: K,
@@ -51,7 +74,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
   }
 
   async function handleSubmit() {
-    if (!file || !fields.change_note.trim()) {
+    if (!file || !fields.change_note.trim() || !methodAvailable || incompatibleSource) {
       return;
     }
     setSubmitting(true);
@@ -61,6 +84,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
     form.set("sample_no", fields.sample_no);
     form.set("assembly_state", fields.assembly_state);
     form.set("change_note", fields.change_note.trim());
+    form.set("method", method);
     form.set("file", file);
 
     try {
@@ -73,7 +97,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
   }
 
   const issues = errorIssues(error);
-  const canSubmit = Boolean(file && fields.change_note.trim()) && !submitting;
+  const canSubmit = Boolean(file && fields.change_note.trim() && methodAvailable && !incompatibleSource) && !submitting;
 
   return (
     <div className="jv">
@@ -92,6 +116,40 @@ export function NewVersion({ object }: { object: FilterObject }) {
         <div className="surface surface_white jv__form">
           <div className="jv__field">
             <Text variant="caption-2" color="secondary" className="eyebrow">
+              Метод расчёта
+            </Text>
+            {methodsError ? (
+              <Alert
+                theme="danger"
+                title="Не удалось загрузить методы"
+                message={
+                  <Flex direction="column" gap="spacing-2">
+                    <Text variant="body-1">{methodsError}</Text>
+                    <Button onClick={() => { setMethodsError(null); setMethodsAttempt((n) => n + 1); }}>
+                      Повторить
+                    </Button>
+                  </Flex>
+                }
+              />
+            ) : (
+              <Select
+                size="l"
+                width="max"
+                value={method ? [method] : []}
+                disabled={!methods || submitting}
+                placeholder={!methods ? "Загрузка методов…" : "Нет доступных методов"}
+                onUpdate={(value) => setSelectedMethod(value[0] ?? "")}
+              >
+                {methods?.map((item) => (
+                  <Select.Option key={item.id} value={item.id} disabled={!item.available}>
+                    {item.title}{!item.available && item.reason ? ` — ${item.reason}` : ""}
+                  </Select.Option>
+                ))}
+              </Select>
+            )}
+          </div>
+          <div className="jv__field">
+            <Text variant="caption-2" color="secondary" className="eyebrow">
               Источник
             </Text>
             <Select
@@ -106,6 +164,13 @@ export function NewVersion({ object }: { object: FilterObject }) {
                 </Select.Option>
               ))}
             </Select>
+            {incompatibleSource && (
+              <Alert
+                theme="warning"
+                title="Источник не поддерживается выбранной моделью"
+                message="Для ML-моделей выберите синтетические данные или расчёт CST. Данные стенда доступны для статичного расчёта."
+              />
+            )}
           </div>
 
           <div className="jv__field">

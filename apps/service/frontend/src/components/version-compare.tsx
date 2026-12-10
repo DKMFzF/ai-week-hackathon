@@ -56,6 +56,7 @@ function metricRow(
 }
 
 function trustTone(before: TrustLevel, after: TrustLevel): CompareTone {
+  if (before === "unknown" || after === "unknown") return "unknown";
   const difference = TRUST_RANK[after] - TRUST_RANK[before];
   if (difference === 0) {
     return "unknown";

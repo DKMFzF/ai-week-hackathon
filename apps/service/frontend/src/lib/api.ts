@@ -6,6 +6,7 @@ import type {
   FilterObject,
   HealthResponse,
   JournalEntry,
+  MlMethod,
   ObjectCreatePayload,
   VersionDetail,
 } from "./types";
@@ -89,6 +90,10 @@ export function getDependenciesHealth(
 }
 
 // --- Объекты и версии -------------------------------------------------------
+
+export function listMlMethods(signal?: AbortSignal): Promise<MlMethod[]> {
+  return request<MlMethod[]>("/api/v1/ml/methods", { signal });
+}
 
 export function listObjects(signal?: AbortSignal): Promise<FilterObject[]> {
   return request<FilterObject[]>("/api/v1/objects", { signal });

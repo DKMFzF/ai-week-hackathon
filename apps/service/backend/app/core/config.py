@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     storage_dir: str = "storage"
     s2p_max_bytes: int = 5 * 1024 * 1024
     analysis_perturbations: int = 2
+    ml_checkpoint: str | None = None
+    ml_jax_checkpoint: str | None = None
+    ml_bounds_file: str | None = None
 
     # Yandex Managed Service for Valkey: подключение без TLS идёт на порт 6379.
     valkey_host: str | None = None

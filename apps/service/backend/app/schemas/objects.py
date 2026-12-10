@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 Source = Literal["cst", "bench", "synthetic"]
 AssemblyState = Literal["standalone", "in_assembly"]
-TrustLevel = Literal["green", "yellow", "red"]
+TrustLevel = Literal["green", "yellow", "red", "unknown"]
 ObjectStatus = Literal["ready", "running", "error", "draft"]
 CheckStatus = Literal["pass", "fail", "unknown"]
 RunStatus = Literal["done", "running", "error"]
@@ -169,6 +169,7 @@ class AnalysisView(BaseModel):
     chart: ChartView
     matrix: MatrixView
     resonators: list[ResonatorView]
+    ml_result: dict | None = None
 
 
 class VersionView(BaseModel):

@@ -2,10 +2,11 @@
 
 from fastapi import APIRouter
 
-from app.api.routes import health, journal, objects, versions
+from app.api.routes import health, journal, ml, objects, versions
 
 api_router = APIRouter()
 api_router.include_router(health.router)
+api_router.include_router(ml.router)
 api_router.include_router(objects.router)
 api_router.include_router(versions.router)
 api_router.include_router(journal.router)
