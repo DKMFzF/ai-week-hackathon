@@ -11,6 +11,7 @@ import json
 import logging
 import re
 import urllib.request
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, Literal
 
@@ -34,13 +35,66 @@ REPORT_FIELDS = (
     "decision_and_next_step",
 )
 MAX_RESPONSE_BYTES = 1024 * 1024
+MAX_TRACE_TEXT = 2000
+Trace = Callable[[dict[str, Any]], None]
 
 
 class LLMResponseError(ValueError):
     """Ответ LLM не соответствует контракту."""
 
 
-def _call_llm(prompt: str, payload: dict[str, Any], settings: Settings) -> str:
+def _emit(trace: Trace | None, stage: str, title: str, **details: Any) -> None:
+    """Передать этап генерации наблюдателю.
+
+    Ошибка наблюдателя не должна ломать вызов LLM, поэтому она только логируется.
+    """
+    if trace is None:
+        return
+    try:
+        trace({"stage": stage, "title": title, **details})
+    except Exception:
+        logger.debug("Не удалось записать этап генерации", exc_info=True)
+
+
+def _read_stream(lines: Iterable[bytes | str], trace: Trace | None = None) -> str:
+    """Собрать текст из SSE-потока Chat Completions и отдать его наблюдателю.
+
+    Yandex Foundation Models присылает в ``delta`` два вида текста: размышления
+    модели (``reasoning_content``) и итоговый ответ (``content``). В контракт
+    возвращается только ответ, а клиент видит оба потока по мере генерации.
+    """
+    chunks: list[str] = []
+    total = 0
+    for raw in lines:
+        total += len(raw)
+        if total > MAX_RESPONSE_BYTES:
+            raise LLMResponseError("Ответ LLM слишком большой")
+        line = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+        line = line.strip()
+        if not line or not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            break
+        document = json.loads(data)
+        choices = document.get("choices") or [{}]
+        delta = (choices[0] or {}).get("delta") or {}
+        reasoning = delta.get("reasoning_content")
+        if isinstance(reasoning, str) and reasoning:
+            _emit(trace, "llm_delta", "Ход рассуждений", kind="reasoning", delta=reasoning)
+        piece = delta.get("content")
+        if isinstance(piece, str) and piece:
+            chunks.append(piece)
+            _emit(trace, "llm_delta", "Ответ модели", kind="answer", delta=piece)
+    return "".join(chunks)
+
+
+def _call_llm(
+    prompt: str,
+    payload: dict[str, Any],
+    settings: Settings,
+    trace: Trace | None = None,
+) -> str:
     if not settings.llm_api_key or not settings.llm_model:
         raise LLMResponseError("LLM не настроена")
     headers = {
@@ -57,6 +111,9 @@ def _call_llm(prompt: str, payload: dict[str, Any], settings: Settings) -> str:
         ],
         "temperature": 0,
         "max_tokens": 4096,
+        # Стриминг включается только при наличии наблюдателя: так клиент видит,
+        # как модель генерирует текст, не дожидаясь полного ответа.
+        "stream": trace is not None,
     }
     request = urllib.request.Request(
         settings.llm_base_url,
@@ -65,11 +122,14 @@ def _call_llm(prompt: str, payload: dict[str, Any], settings: Settings) -> str:
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=settings.llm_timeout_seconds) as response:
-        raw = response.read(MAX_RESPONSE_BYTES + 1)
-    if len(raw) > MAX_RESPONSE_BYTES:
-        raise LLMResponseError("Ответ LLM слишком большой")
-    document = json.loads(raw)
-    text = document["choices"][0]["message"]["content"]
+        if trace is not None:
+            text = _read_stream(response, trace)
+        else:
+            raw = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_RESPONSE_BYTES:
+                raise LLMResponseError("Ответ LLM слишком большой")
+            document = json.loads(raw)
+            text = document["choices"][0]["message"]["content"]
     if not isinstance(text, str) or not text.strip():
         raise LLMResponseError("Пустой ответ LLM")
     return text
@@ -154,18 +214,40 @@ def validate_agent_output(
         return False, None, str(exc)
 
 
-def decide_next_step(context: dict[str, Any], settings: Settings) -> dict[str, Any]:
+def decide_next_step(
+    context: dict[str, Any],
+    settings: Settings,
+    trace: Trace | None = None,
+) -> dict[str, Any]:
     """Запросить одно предложение; при сбое вернуть разрешённое резервное решение."""
     fallback = _safe_rule(context)
+    _emit(trace, "rule", "Проверено разрешённое действие", action=fallback["action"])
     try:
         prompt = (PROMPTS / "agent_system.txt").read_text(encoding="utf-8")
-        raw = _call_llm(prompt, {"context": context, "server_candidate": fallback}, settings)
+        _emit(trace, "llm_request", "Запрос к LLM API", model=settings.llm_model or "")
+        raw = _call_llm(
+            prompt, {"context": context, "server_candidate": fallback}, settings, trace
+        )
+        _emit(
+            trace,
+            "llm_response",
+            "Ответ LLM получен",
+            text=raw[:MAX_TRACE_TEXT],
+            characters=len(raw),
+        )
         valid, parsed, reason = validate_agent_output(raw, context)
         if not valid or parsed is None:
             raise LLMResponseError(reason)
+        _emit(trace, "validated", "Ответ LLM принят серверными правилами")
         return parsed
-    except (OSError, ValueError, KeyError, IndexError, TypeError):
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
         logger.info("LLM недоступна или её предложение отклонено; используется резервное правило")
+        _emit(
+            trace,
+            "fallback",
+            "Использовано резервное правило",
+            reason=(str(exc).strip() or "LLM недоступна")[:300],
+        )
         return fallback
 
 
@@ -306,7 +388,10 @@ def _report_candidates(context: dict[str, Any], audience: str) -> dict[str, list
 
 
 def generate_report(
-    context: dict[str, Any], audience: Literal["engineer", "customer"], settings: Settings
+    context: dict[str, Any],
+    audience: Literal["engineer", "customer"],
+    settings: Settings,
+    trace: Trace | None = None,
 ) -> dict[str, Any]:
     """Сформировать отчёт из известных фактов; LLM выбирает готовые формулировки."""
     if audience not in ("engineer", "customer"):
@@ -316,7 +401,17 @@ def generate_report(
     fallback = True
     try:
         prompt = (PROMPTS / "report_system.txt").read_text(encoding="utf-8")
-        raw = _call_llm(prompt, {"audience": audience, "candidates": candidates}, settings)
+        _emit(trace, "llm_request", "Запрос к LLM API", model=settings.llm_model or "")
+        raw = _call_llm(
+            prompt, {"audience": audience, "candidates": candidates}, settings, trace
+        )
+        _emit(
+            trace,
+            "llm_response",
+            "Ответ LLM получен",
+            text=raw[:MAX_TRACE_TEXT],
+            characters=len(raw),
+        )
         choices = _parse_json(raw)
         if set(choices) != set(REPORT_FIELDS) or any(
             isinstance(choices[field], bool)
@@ -327,8 +422,15 @@ def generate_report(
             raise LLMResponseError("Некорректные индексы формулировок отчёта")
         selected = choices
         fallback = False
-    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        _emit(trace, "validated", "Выбранные формулировки приняты серверными правилами")
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
         logger.info("LLM недоступна или вернула некорректный отчёт; используется шаблон")
+        _emit(
+            trace,
+            "fallback",
+            "Использован шаблон отчёта",
+            reason=(str(exc).strip() or "LLM недоступна")[:300],
+        )
     return {
         **{field: candidates[field][selected[field]] for field in REPORT_FIELDS},
         "audience": audience,

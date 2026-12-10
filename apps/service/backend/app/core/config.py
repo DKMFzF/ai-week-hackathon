@@ -99,6 +99,9 @@ class Settings(BaseSettings):
         "s3_bucket",
         "s3_access_key",
         "s3_secret_key",
+        "llm_api_key",
+        "llm_model",
+        "llm_folder_id",
         mode="before",
     )
     @classmethod

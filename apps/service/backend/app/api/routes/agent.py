@@ -5,7 +5,10 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import threading
+from collections.abc import Callable
 from datetime import UTC, datetime
+from inspect import signature
 from typing import Literal
 from uuid import uuid4
 
@@ -43,6 +46,8 @@ def _session(store: PlatformStore, version_id: str) -> dict:
         "decisions": [],
         "closed": [],
         "draft": None,
+        # Журнал последнего вызова LLM: интерфейс показывает путь генерации.
+        "generation": None,
         # Агент исчерпал варианты: повторный подбор даст то же действие.
         "exhausted": False,
     }
@@ -72,11 +77,171 @@ def _start_job(app, version_id: str, action: str) -> None:
     )
 
 
+def _busy(app, version_id: str) -> bool:
+    job = _jobs(app).get(version_id)
+    return job is not None and not job.done()
+
+
+def _generation_slot(app) -> tuple[dict[str, dict], threading.Lock]:
+    """Журналы пути генерации по версиям: общие для задания и WebSocket."""
+    if not hasattr(app.state, "agent_generations"):
+        app.state.agent_generations = {}
+        app.state.agent_generations_lock = threading.Lock()
+    return app.state.agent_generations, app.state.agent_generations_lock
+
+
+def _generation_snapshot(app, version_id: str) -> dict | None:
+    generations, lock = _generation_slot(app)
+    with lock:
+        value = generations.get(version_id)
+        return json.loads(json.dumps(value)) if value else None
+
+
+MAX_GENERATION_CHARS = 12000
+
+
+def _start_generation(app, version_id: str, operation: str, source: str) -> Callable[[dict], None]:
+    """Начать журнал генерации; этапы дополняются из потока вызова LLM."""
+    generations, lock = _generation_slot(app)
+    now = datetime.now(UTC).isoformat()
+    with lock:
+        generations[version_id] = {
+            "status": "running",
+            "operation": operation,
+            "source": source,
+            "started_at": now,
+            "updated_at": now,
+            "finished_at": None,
+            "fallback": None,
+            "reason": None,
+            "model": None,
+            # Живой текст модели: размышления и итоговый ответ.
+            "reasoning": "",
+            "text": "",
+            "events": [],
+        }
+
+    def emit(event: dict) -> None:
+        stamp = datetime.now(UTC).isoformat()
+        stage = event.get("stage")
+        with lock:
+            current = generations.get(version_id)
+            if current is None:
+                return
+            if stage == "llm_delta":
+                key = "reasoning" if event.get("kind") == "reasoning" else "text"
+                existing = current.get(key) or ""
+                if len(existing) < MAX_GENERATION_CHARS:
+                    delta = str(event.get("delta") or "")
+                    current[key] = (existing + delta)[:MAX_GENERATION_CHARS]
+                current["updated_at"] = stamp
+                return
+            if stage == "llm_request" and event.get("model"):
+                current["model"] = event["model"]
+            if stage == "fallback":
+                current["reason"] = event.get("reason")
+            current["events"].append({**event, "at": stamp})
+            current["updated_at"] = stamp
+
+    return emit
+
+
+def _finish_generation(
+    app, version_id: str, status: str, fallback: bool | None = None
+) -> dict | None:
+    """Завершить журнал и вернуть снимок для сохранения в сессии агента."""
+    generations, lock = _generation_slot(app)
+    now = datetime.now(UTC).isoformat()
+    with lock:
+        current = generations.get(version_id)
+        if current is None:
+            return None
+        current.update(status=status, updated_at=now, finished_at=now)
+        if fallback is not None:
+            current["fallback"] = fallback
+        return json.loads(json.dumps(current))
+
+
+def _decide(context: dict, settings, trace: Callable[[dict], None] | None):
+    """Вызвать генерацию с журналом, не ломая подмены функции в тестах."""
+    try:
+        accepts_trace = "trace" in signature(decide_next_step).parameters
+    except (TypeError, ValueError):
+        accepts_trace = False
+    if accepts_trace:
+        return decide_next_step(context, settings, trace=trace)
+    return decide_next_step(context, settings)
+
+
+def _auto_markers(app) -> dict[str, str]:
+    if not hasattr(app.state, "agent_auto_markers"):
+        app.state.agent_auto_markers = {}
+    return app.state.agent_auto_markers
+
+
+def _maybe_auto_recommend(app, store: PlatformStore, version_id: str) -> bool:
+    """Запустить генерацию рекомендации без нажатия кнопки.
+
+    Агент сам предлагает следующий шаг после завершённого цикла, а интерфейс
+    получает этапы вызова LLM по WebSocket. Повтор для той же пары
+    «расчёт + решения» не выполняется, чтобы сбой не расходовал лимит шагов.
+    """
+    state = _session(store, version_id)
+    if (
+        state["status"] != "complete"
+        or state.get("proposal")
+        or state.get("exhausted")
+        or state.get("customer_report")
+    ):
+        return False
+    if state.get("steps", 0) >= MAX_STEPS:
+        return False
+    run = store.latest_run(version_id)
+    if not run or run.get("status") != "done" or _busy(app, version_id):
+        return False
+    marker = f"{run['id']}:{len(state.get('decisions') or [])}:{state.get('steps', 0)}"
+    markers = _auto_markers(app)
+    if markers.get(version_id) == marker:
+        return False
+    try:
+        _start_job(app, version_id, "recommend")
+    except ServiceError:
+        return False
+    markers[version_id] = marker
+    state.update(
+        status="processing",
+        message="ИИ формирует рекомендацию",
+        operation="recommend",
+        intent="improve",
+    )
+    store.save_agent_session(version_id, state)
+    return True
+
+
 async def _work(app, version_id: str, action: str) -> None:
     store = app.state.store
     settings = get_settings()
     session = _session(store, version_id)
     pending_decision = None
+    emit: Callable[[dict], None] | None = None
+    generation_fallback: bool | None = None
+
+    def ensure_generation(operation: str) -> Callable[[dict], None]:
+        """Создать журнал перед первым вызовом LLM и записать постановку в очередь."""
+        nonlocal emit
+        if emit is None:
+            emit = _start_generation(
+                app, version_id, operation, session.get("intent") or "recommend"
+            )
+            emit(
+                {
+                    "stage": "queued",
+                    "title": "Агент получил запрос на генерацию",
+                    "operation": operation,
+                }
+            )
+        return emit
+
     try:
         version = _version(store, version_id)
         if action == "calculate":
@@ -162,8 +327,16 @@ async def _work(app, version_id: str, action: str) -> None:
                     "outcome": "pending",
                     "fallback": True,
                 }
+                trace = ensure_generation("report_engineer")
                 session["engineer_report"] = await run_in_threadpool(
-                    generate_report, context, "engineer", settings
+                    generate_report, context, "engineer", settings, trace=trace
+                )
+                generation_fallback = session["engineer_report"].get("fallback")
+                trace(
+                    {
+                        "stage": "complete",
+                        "title": "Лимит шагов исчерпан: подготовлен итоговый отчёт",
+                    }
                 )
                 session.update(
                     status="complete",
@@ -173,10 +346,20 @@ async def _work(app, version_id: str, action: str) -> None:
                 )
             else:
                 context = build_context(store, version, session, settings)
+                trace = ensure_generation("recommend")
+                trace(
+                    {
+                        "stage": "context",
+                        "title": "Контекст собран: история расчётов, решения и лимиты",
+                        "runs": len(context.get("history") or []),
+                        "decisions": len(context.get("decisions") or []),
+                        "steps_left": context["limits"]["steps_left"],
+                    }
+                )
                 # Резервируем вызов до обращения к LLM, чтобы рестарт не обошёл лимит.
                 session["steps"] += 1
                 store.save_agent_session(version_id, session)
-                selected = await run_in_threadpool(decide_next_step, context, settings)
+                selected = await run_in_threadpool(_decide, context, settings, trace)
                 # Повтор уже принятого или отклонённого действия не предлагаем:
                 # иначе «Подобрать метод с ИИ» бесконечно возвращал бы то же самое.
                 repeated = any(
@@ -194,12 +377,19 @@ async def _work(app, version_id: str, action: str) -> None:
                         if session["decisions"]:
                             context["final_decision"] = session["decisions"][-1]
                         session["engineer_report"] = await run_in_threadpool(
-                            generate_report, context, "engineer", settings
+                            generate_report, context, "engineer", settings, trace=trace
                         )
+                        generation_fallback = session["engineer_report"].get("fallback")
                     except Exception:
                         logger.warning(
                             "Не удалось подготовить итоговый отчёт агента", exc_info=True
                         )
+                    trace(
+                        {
+                            "stage": "complete",
+                            "title": "Новых вариантов нет: подготовлен итоговый отчёт",
+                        }
+                    )
                     session.update(
                         status="complete",
                         proposal=None,
@@ -212,6 +402,16 @@ async def _work(app, version_id: str, action: str) -> None:
                 else:
                     selected.update(id=f"proposal-{uuid4().hex}", run_id=run["id"])
                     pending_decision = {**selected, "outcome": "pending"}
+                    trace(
+                        {
+                            "stage": "proposal",
+                            "title": f"Рекомендация готова: {selected['action']}",
+                            "action": selected["action"],
+                            "explanation": selected["explanation"],
+                            "fallback": bool(selected.get("fallback")),
+                        }
+                    )
+                    generation_fallback = bool(selected.get("fallback"))
                     session.update(status="pending", proposal=selected, message=None)
         elif action in ("report_engineer", "report_customer"):
             context = build_context(store, version, session, settings)
@@ -223,15 +423,32 @@ async def _work(app, version_id: str, action: str) -> None:
                 and context.get("final_decision", {}).get("action") == "train_request"
             ):
                 session["draft"] = build_train_recipe(context, settings)
-            report = await run_in_threadpool(generate_report, context, audience, settings)
+            trace = ensure_generation(action)
+            report = await run_in_threadpool(
+                generate_report, context, audience, settings, trace=trace
+            )
+            generation_fallback = report.get("fallback")
+            trace(
+                {
+                    "stage": "complete",
+                    "title": "Отчёт сформирован",
+                    "audience": audience,
+                }
+            )
             session[f"{audience}_report"] = report
             session.update(status="complete", message="Решение инженера сохранено")
+        snapshot = _finish_generation(app, version_id, "done", generation_fallback)
+        if snapshot is not None:
+            session["generation"] = snapshot
         store.save_agent_session(version_id, session, decision=pending_decision)
     except Exception:
         logger.exception("Ошибка обработки рекомендации для версии %s", version_id)
         session.update(
             status="error", message="Не удалось обработать рекомендацию. Повторите попытку."
         )
+        snapshot = _finish_generation(app, version_id, "failed")
+        if snapshot is not None:
+            session["generation"] = snapshot
         store.save_agent_session(version_id, session)
 
 
@@ -249,9 +466,14 @@ def demo(scenario_id: int) -> dict:
 
 
 @router.get("/versions/{version_id}/agent")
-def agent_state(version_id: str, store: StoreDep) -> dict:
+def agent_state(version_id: str, store: StoreDep, request: Request) -> dict:
     _version(store, version_id)
-    return _session(store, version_id)
+    state = _session(store, version_id)
+    # Пока задание выполняется, путь генерации ещё не сохранён в сессии.
+    live = _generation_snapshot(request.app, version_id)
+    if live is not None:
+        state["generation"] = live
+    return state
 
 
 @router.post("/versions/{version_id}/agent/start")
@@ -380,7 +602,7 @@ async def agent_ws(websocket: WebSocket, version_id: str) -> None:
     operation = saved.get("operation")
     if (
         saved["status"] == "processing"
-        and version_id not in _jobs(websocket.app)
+        and not _busy(websocket.app, version_id)
         and operation in ("recommend", "calculate", "report_engineer", "report_customer")
     ):
         _start_job(websocket.app, version_id, operation)
@@ -389,11 +611,19 @@ async def agent_ws(websocket: WebSocket, version_id: str) -> None:
     try:
         while True:
             state = _session(store, version_id)
+            live = _generation_snapshot(websocket.app, version_id)
+            if live is not None:
+                state["generation"] = live
             if state != previous:
                 await websocket.send_json({"type": "agent.state", "state": state})
                 previous = state
+                # Агент рекомендует сам: вызов LLM запускается до нажатия кнопки,
+                # а путь генерации приходит клиенту следующими событиями agent.state.
+                if _maybe_auto_recommend(websocket.app, store, version_id):
+                    previous = None
             try:
-                message = await asyncio.wait_for(websocket.receive_text(), timeout=1)
+                # Короткий тайм-аут: живой текст модели передаётся чаще, чем раз в секунду.
+                message = await asyncio.wait_for(websocket.receive_text(), timeout=0.3)
                 if message == "ping":
                     await websocket.send_json({"type": "pong"})
             except TimeoutError:

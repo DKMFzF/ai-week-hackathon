@@ -1,5 +1,6 @@
 """Проверки правил и сохранения рекомендаций."""
 
+import json
 import time
 
 from app.analysis.agent_policy import recommendation
@@ -89,6 +90,115 @@ def test_agent_state_is_saved_and_ws_restores_it(client, monkeypatch):
         ).status_code
         == 409
     )
+
+
+def test_ws_starts_recommendation_before_button_and_streams_generation(client, monkeypatch):
+    """Агент сам запускает вызов LLM после завершения цикла и отдаёт путь генерации."""
+    monkeypatch.setenv("CASE02_LLM_API_KEY", "")
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+    store = client.app.state.store
+    obj = store.create_object(name="test", n_resonators=12, f0_hz=1e9, bw_hz=1e6, topology=[])
+    ver = make_version(store, obj["id"])
+    checks = [
+        {"kind": kind, "status": "pass"}
+        for kind in ("conditions", "ranges", "reconstruction", "stability")
+    ]
+    store.create_run(
+        ver["id"], status="done", model="cnn", trust="green", analysis={"checks": checks}
+    )
+    # Предыдущий цикл завершён: кнопку «Подобрать метод с ИИ» не нажимали.
+    store.save_agent_session(
+        ver["id"],
+        {
+            "version_id": ver["id"],
+            "status": "complete",
+            "steps": 0,
+            "proposal": None,
+            "decisions": [],
+            "closed": [],
+            "draft": None,
+            "generation": None,
+            "exhausted": False,
+            "intent": "improve",
+        },
+    )
+    url = f"/api/v1/versions/{ver['id']}/agent"
+    state = None
+    with client.websocket_connect(url + "/ws") as socket:
+        for _ in range(100):
+            message = socket.receive_json()
+            if message.get("type") == "agent.state":
+                state = message["state"]
+            if state and state["status"] == "pending":
+                break
+    assert state is not None and state["proposal"] is not None
+    assert state["proposal"]["action"] in ("accept_result", "tune_config")
+    assert state["steps"] == 1
+    generation = state["generation"]
+    assert generation["status"] == "done"
+    assert generation["source"] == "improve"
+    stages = [event["stage"] for event in generation["events"]]
+    assert stages[0] == "queued"
+    assert {"context", "rule", "fallback"}.issubset(stages)
+    assert stages[-1] == "proposal"
+    # Без ключа LLM путь генерации фиксирует резервное правило и его причину.
+    assert generation["fallback"] is True
+    assert client.get(url).json()["generation"]["status"] == "done"
+
+
+def test_generation_keeps_streamed_model_text(client, monkeypatch):
+    """Сгенерированный текст модели сохраняется в состоянии для интерфейса."""
+    import app.agent.llm_client as llm_client
+
+    proposal = {
+        "action": "accept_result",
+        "params": {"caveats": []},
+        "explanation": "Модель советует принять результат",
+        "based_on": ["run:r1"],
+    }
+    raw = json.dumps(proposal)
+
+    def fake_call(_prompt, _payload, _settings, trace=None):
+        if trace is not None:
+            trace(
+                {
+                    "stage": "llm_delta",
+                    "title": "Ход рассуждений",
+                    "kind": "reasoning",
+                    "delta": "Проверки пройдены.",
+                }
+            )
+            trace(
+                {
+                    "stage": "llm_delta",
+                    "title": "Ответ модели",
+                    "kind": "answer",
+                    "delta": raw,
+                }
+            )
+        return raw
+
+    monkeypatch.setattr(llm_client, "_call_llm", fake_call)
+    store = client.app.state.store
+    obj = store.create_object(name="test", n_resonators=12, f0_hz=1e9, bw_hz=1e6, topology=[])
+    ver = make_version(store, obj["id"])
+    checks = [
+        {"kind": kind, "status": "pass"}
+        for kind in ("conditions", "ranges", "reconstruction", "stability")
+    ]
+    store.create_run(
+        ver["id"], status="done", model="cnn", trust="green", analysis={"checks": checks}
+    )
+    url = f"/api/v1/versions/{ver['id']}/agent"
+    client.post(url + "/start")
+    state = wait_for_state(client, url, lambda item: item["status"] == "pending")
+    generation = state["generation"]
+    assert generation["status"] == "done"
+    assert generation["reasoning"] == "Проверки пройдены."
+    assert json.loads(generation["text"])["explanation"] == proposal["explanation"]
+    assert generation["model"] is None
 
 
 def wait_for_state(client, url: str, predicate):

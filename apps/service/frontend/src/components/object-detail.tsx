@@ -62,10 +62,6 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
   const [selectedId, setSelectedId] = useState(latest?.id ?? "");
   const selected = object.versions.find((version) => version.id === selectedId) ?? latest;
   const [detail, setDetail] = useState<VersionDetail | null>(null);
-  // Отчёт для заказчика готовит ИИ-агент: версия, для которой он уже подготовлен.
-  const [customerReportVersionId, setCustomerReportVersionId] = useState<string | null>(null);
-  const customerReportReady =
-    customerReportVersionId !== null && customerReportVersionId === selected?.id;
   const [reportBusy, setReportBusy] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
 
@@ -76,14 +72,6 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
     getVersion(versionId, controller.signal)
       .then(setDetail)
       .catch(() => { if (!controller.signal.aborted) setDetail(null); });
-    fetch(`${API_BASE_URL}/api/v1/versions/${encodeURIComponent(versionId)}/agent`, { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((agent: { customer_report?: unknown } | null) => {
-        if (!controller.signal.aborted) {
-          setCustomerReportVersionId(agent?.customer_report ? versionId : null);
-        }
-      })
-      .catch(() => { if (!controller.signal.aborted) setCustomerReportVersionId(null); });
     return () => controller.abort();
   }, [selected?.id]);
 
@@ -92,13 +80,14 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
     setReportError(null);
     try {
       const version = await getVersion(versionId);
-      const response = await fetch(`${API_BASE_URL}/api/v1/versions/${encodeURIComponent(versionId)}/agent`);
-      if (!response.ok) throw new Error("Не удалось получить состояние агента");
-      const agent = await response.json() as {
-        proposal?: { explanation?: string; action?: string; params?: { algorithm?: string }; fallback?: boolean } | null;
-        engineer_report?: AgentReportText | null;
-        customer_report?: AgentReportText | null;
-      };
+      // Состояние агента подтягиваем по возможности: отчёт формируется и без него.
+      const agent = await fetch(`${API_BASE_URL}/api/v1/versions/${encodeURIComponent(versionId)}/agent`)
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null) as {
+          proposal?: { explanation?: string; action?: string; params?: { algorithm?: string }; fallback?: boolean } | null;
+          engineer_report?: AgentReportText | null;
+          customer_report?: AgentReportText | null;
+        } | null;
       const analysis = version.analysis;
       const lines = [
         "ОТЧЁТ ПО РАСЧЁТУ", `Объект: ${version.object.name}`, `Версия: ${version.label} (${version.id})`,
@@ -112,11 +101,11 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
           `Полоса по S21, Гц: ${analysis.metrics.measured_bw_hz ?? "нет данных"}`,
           "", "ПРОВЕРКИ", ...analysis.checks.map((check) => `${check.title}: ${CHECK_STATUS_LABELS[check.status]} · ${check.reason || "нет пояснения"}`)]
           : [version.run?.error_text ?? "Результат расчёта отсутствует."]),
-        ...(agent.proposal ? ["", "РЕКОМЕНДАЦИЯ АГЕНТА", agent.proposal.explanation ?? "Нет пояснения",
+        ...(agent?.proposal ? ["", "РЕКОМЕНДАЦИЯ АГЕНТА", agent.proposal.explanation ?? "Нет пояснения",
           ...(agent.proposal.params?.algorithm ? [`Предложенный метод: ${agent.proposal.params.algorithm}`] : []),
           ...(agent.proposal.fallback ? ["Источник: резервное правило"] : [])] : []),
-        ...(agent.customer_report ? reportSection(agent.customer_report) : []),
-        ...(agent.engineer_report ? reportSection(agent.engineer_report) : []),
+        ...(agent?.customer_report ? reportSection(agent.customer_report) : []),
+        ...(agent?.engineer_report ? reportSection(agent.engineer_report) : []),
       ];
       const url = URL.createObjectURL(new Blob(["\ufeff", lines.join("\n")], { type: "text/plain;charset=utf-8" }));
       const link = document.createElement("a");
@@ -162,12 +151,12 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
         </Text>
       </Flex>
 
+      {/* Отчёт формируется в любой момент: данные берутся из версии и состояния агента. */}
       <Flex direction="column" alignItems="flex-end" gap="spacing-1">
         <Button
           size="l"
           loading={reportBusy}
-          disabled={!customerReportReady || reportBusy}
-          title={customerReportReady ? undefined : "Сначала подготовьте отчёт для заказчика в блоке ИИ-агента"}
+          disabled={reportBusy}
           onClick={() => void downloadReport(selected.id)}
         >
           Скачать отчёт · {selected.label}
@@ -270,7 +259,7 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
               )} */}
               <AgentRecommendation key={selected.id} versionId={selected.id} objectId={object.id} autoStart={false} onRunChange={() => {
                 void getVersion(selected.id).then(setDetail).catch(() => setDetail(null));
-              }} onCustomerReportChange={(ready) => setCustomerReportVersionId(ready ? selected.id : null)} />
+              }} />
             </Flex>
           </Card>
         </Col>

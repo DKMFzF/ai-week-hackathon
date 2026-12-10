@@ -99,6 +99,96 @@ def test_report_handles_unknown_and_rejects_invented_text(monkeypatch, context, 
     assert "Инженер принял предложение" in report["decision_and_next_step"]
 
 
+def test_generation_trace_shows_llm_path(monkeypatch, context, settings):
+    """Путь генерации фиксирует запрос к LLM, её ответ и принятие правилами."""
+    rule = recommendation(context)
+    proposal = {
+        "action": rule["action"],
+        "params": rule["params"],
+        "explanation": "выбран метод",
+        "based_on": ["run:r2"],
+    }
+    monkeypatch.setattr(llm_client, "_call_llm", lambda *args: json.dumps(proposal))
+    events = []
+    result = llm_client.decide_next_step(context, settings, trace=events.append)
+    assert result["fallback"] is False
+    assert [event["stage"] for event in events] == [
+        "rule",
+        "llm_request",
+        "llm_response",
+        "validated",
+    ]
+    assert events[1]["model"] == "test"
+    assert events[2]["text"] == json.dumps(proposal)
+    assert events[2]["characters"] == len(json.dumps(proposal))
+
+
+def test_generation_trace_records_fallback_reason(monkeypatch, context, settings):
+    """При сбое LLM путь генерации показывает причину резервного правила."""
+
+    def unavailable(*_args):
+        raise OSError("LLM недоступна")
+
+    monkeypatch.setattr(llm_client, "_call_llm", unavailable)
+    events = []
+    result = llm_client.decide_next_step(context, settings, trace=events.append)
+    assert result["fallback"] is True
+    assert [event["stage"] for event in events] == ["rule", "llm_request", "fallback"]
+    assert "LLM недоступна" in events[-1]["reason"]
+
+
+def test_stream_parser_collects_reasoning_and_answer():
+    """SSE-поток разделяет размышления модели и итоговый текст ответа."""
+    lines = [
+        'data: {"choices":[{"delta":{"reasoning_content":"сравниваю"}}]}',
+        "",
+        'data: {"choices":[{"delta":{"content":"{\\"action\\":"}}]}',
+        'data: {"choices":[{"delta":{"content":"\\"escalate\\"}"}}]}',
+        "data: [DONE]",
+    ]
+    events = []
+    text = llm_client._read_stream(lines, events.append)
+    assert text == '{"action":"escalate"}'
+    assert [event["kind"] for event in events] == ["reasoning", "answer", "answer"]
+    assert events[0]["delta"] == "сравниваю"
+
+
+def test_generation_trace_streams_model_text(monkeypatch, context, settings):
+    """Модель отдаёт текст по частям, и каждая часть попадает в журнал."""
+    rule = recommendation(context)
+    proposal = {
+        "action": rule["action"],
+        "params": rule["params"],
+        "explanation": "выбран метод",
+        "based_on": ["run:r2"],
+    }
+    raw = json.dumps(proposal)
+
+    def fake_call(_prompt, _payload, _settings, trace=None):
+        if trace is not None:
+            trace({"stage": "llm_delta", "title": "", "kind": "reasoning", "delta": "думаю"})
+            trace({"stage": "llm_delta", "title": "", "kind": "answer", "delta": raw})
+        return raw
+
+    monkeypatch.setattr(llm_client, "_call_llm", fake_call)
+    events = []
+    result = llm_client.decide_next_step(context, settings, trace=events.append)
+    assert result["fallback"] is False
+    deltas = [event for event in events if event["stage"] == "llm_delta"]
+    assert [event["kind"] for event in deltas] == ["reasoning", "answer"]
+    assert deltas[1]["delta"] == raw
+
+
+def test_report_generation_trace_marks_template_fallback(monkeypatch, context, settings):
+    """Отчёт по шаблону тоже попадает в журнал генерации."""
+    monkeypatch.setattr(llm_client, "_call_llm", lambda *args: '{"title":"выдуманный"}')
+    context["final_decision"] = {"action": "escalate", "params": {}, "outcome": "accepted"}
+    events = []
+    report = llm_client.generate_report(context, "engineer", settings, trace=events.append)
+    assert report["fallback"] is True
+    assert [event["stage"] for event in events] == ["llm_request", "llm_response", "fallback"]
+
+
 def test_customer_report_hides_methods_and_ids(monkeypatch, context, settings):
     monkeypatch.setattr(llm_client, "_call_llm", lambda *args: (_ for _ in ()).throw(OSError()))
     report = llm_client.generate_report(context, "customer", settings)

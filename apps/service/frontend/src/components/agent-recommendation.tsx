@@ -16,6 +16,35 @@ type Proposal = {
   based_on: string[];
   fallback: boolean;
 };
+/** Этап пути генерации: агент присылает его по WebSocket до решения инженера. */
+type GenerationEvent = {
+  stage: string;
+  title: string;
+  at: string;
+  /** Сырой текст ответа LLM; показывается до проверки серверными правилами. */
+  text?: string;
+  reason?: string;
+  action?: string;
+  explanation?: string;
+  model?: string;
+  audience?: string;
+  characters?: number;
+};
+type AgentGeneration = {
+  status: "running" | "done" | "failed";
+  operation: string;
+  source: string;
+  started_at: string;
+  updated_at: string;
+  finished_at?: string | null;
+  fallback?: boolean | null;
+  reason?: string | null;
+  model?: string | null;
+  /** Живой текст модели: ход рассуждений и итоговый ответ. */
+  reasoning?: string;
+  text?: string;
+  events: GenerationEvent[];
+};
 type AgentState = {
   version_id: string;
   status: "idle" | "processing" | "pending" | "complete" | "unavailable" | "error";
@@ -31,6 +60,8 @@ type AgentState = {
   draft?: { mode: string; reason?: string } | null;
   engineer_report?: AgentReport | null;
   customer_report?: AgentReport | null;
+  /** Журнал последнего вызова LLM: что именно и как сгенерировал агент. */
+  generation?: AgentGeneration | null;
 };
 
 type AgentReport = {
@@ -51,17 +82,28 @@ const ACTIONS: Record<string, string> = {
   escalate: "Передать инженеру",
 };
 
+/** Объяснение из JSON-ответа модели: его и показываем как сгенерированный текст. */
+function modelExplanation(text: string): string | null {
+  try {
+    const value = JSON.parse(text) as { explanation?: unknown };
+    if (typeof value.explanation === "string" && value.explanation.trim()) {
+      return value.explanation.trim();
+    }
+  } catch {
+    // Пока стриминг не завершён, JSON может быть неполным.
+  }
+  return null;
+}
+
 export function AgentRecommendation({
   versionId,
   objectId,
   onRunChange,
-  onCustomerReportChange,
   autoStart = true,
 }: {
   versionId: string;
   objectId?: string;
   onRunChange?: () => void;
-  onCustomerReportChange?: (ready: boolean) => void;
   autoStart?: boolean;
 }) {
   const [state, setState] = useState<AgentState | null>(null);
@@ -69,15 +111,12 @@ export function AgentRecommendation({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const onRunChangeRef = useRef(onRunChange);
-  const onCustomerReportChangeRef = useRef(onCustomerReportChange);
   const lastRun = useRef<string | null>(null);
   useEffect(() => { onRunChangeRef.current = onRunChange; }, [onRunChange]);
-  useEffect(() => { onCustomerReportChangeRef.current = onCustomerReportChange; }, [onCustomerReportChange]);
 
-  // Единая точка применения состояния: отчёт для заказчика включает кнопку скачивания.
+  // Единая точка применения состояния из HTTP-ответов агента.
   const applyState = useCallback((next: AgentState) => {
     setState(next);
-    onCustomerReportChangeRef.current?.(Boolean(next.customer_report));
   }, []);
 
   useEffect(() => {
@@ -161,18 +200,6 @@ export function AgentRecommendation({
     } finally { setBusy(false); }
   }
 
-  async function createCustomerReport() {
-    setBusy(true);
-    setError(null);
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/v1/versions/${encodeURIComponent(versionId)}/report`, { method: "POST" });
-      if (!response.ok) throw new Error("Не удалось подготовить отчёт");
-      applyState(await response.json() as AgentState);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Не удалось подготовить отчёт");
-    } finally { setBusy(false); }
-  }
-
   const proposal = state?.proposal;
   // Одинаковые возможности на всех страницах: блок зависит только от сохранённого
   // состояния версии, а не от того, открыт он в анализе версии или в карточке объекта.
@@ -210,7 +237,9 @@ export function AgentRecommendation({
           Подобрать метод с ИИ
         </Button>
       )}
-      {state?.status === "processing" && <Flex alignItems="center" gap="spacing-2"><Spin size="s" /><Text>{state.message}</Text></Flex>}
+      {state?.status === "processing" && state.operation !== "recommend" && <Flex alignItems="center" gap="spacing-2"><Spin size="s" /><Text>{state.message}</Text></Flex>}
+      {/* Текст модели приходит по WebSocket ещё до решения инженера. */}
+      {state?.generation && <Generation generation={state.generation} />}
       {proposal && <>
         <Flex alignItems="center" gap="spacing-2" wrap>
           <Text variant="subheader-2">{ACTIONS[proposal.action] ?? proposal.action}</Text>
@@ -231,11 +260,40 @@ export function AgentRecommendation({
         </Flex>
       </>}
       {/* {state?.engineer_report && <Report report={state.engineer_report} />} */}
-      {state?.status === "complete" && state.engineer_report && !state.customer_report && (
-        <Button disabled={busy} onClick={() => void createCustomerReport()}>Подготовить отчёт для заказчика</Button>
-      )}
       {/* {state?.customer_report && <Report report={state.customer_report} />} */}
       {error && <Alert theme="danger" title="Ошибка" message={error} />}
+    </Flex>
+  );
+}
+
+function Generation({ generation }: { generation: AgentGeneration }) {
+  // Страницы работы показывают генерацию рекомендации; отчёты видны отдельным блоком.
+  if (generation.operation !== "recommend") {
+    return null;
+  }
+  const running = generation.status === "running";
+  const reasoning = generation.reasoning?.trim();
+  const text = generation.text?.trim();
+  if (!running && !reasoning && !text) {
+    return null;
+  }
+  const explanation = text ? modelExplanation(text) : null;
+  return (
+    <Flex direction="column" gap="spacing-2" className="generation">
+      {generation.fallback === true && <Label theme="warning">Резервное правило</Label>}
+      {/* Ход рассуждений модели виден сразу, ещё до готового ответа. */}
+      {reasoning && (
+        <details className="generation__details" open={running}>
+          <summary className="generation__summary">Ход рассуждений модели</summary>
+          <pre className="generation__text">{reasoning}</pre>
+        </details>
+      )}
+      {explanation && <Text variant="body-1">{explanation}</Text>}
+      {generation.fallback === true && generation.reason && (
+        <Text variant="caption-2" color="secondary">
+          {generation.reason}
+        </Text>
+      )}
     </Flex>
   );
 }
