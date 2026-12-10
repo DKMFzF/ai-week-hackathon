@@ -98,6 +98,7 @@ class RunView(BaseModel):
     trust_reason: str | None = None
     duration_ms: int | None = None
     error_text: str | None = None
+    ml_result: dict | None = None
     created_at: datetime
 
 

@@ -17,7 +17,13 @@ from app.analysis import (
     parse_s2p,
     validate_s2p,
 )
-from app.analysis.ml import IncompatibleModel, analyze_ml, methods
+from app.analysis.ml import (
+    IncompatibleModel,
+    MLIncompatibleModel,
+    MLMethodError,
+    analyze_ml,
+    methods,
+)
 from app.analysis.static import SUPPORTED_RESONATORS
 from app.api.routes.objects import StoreDep
 from app.api.views import version_view
@@ -244,6 +250,9 @@ async def _run_analysis(
             error_text=error_text,
             model=method,
             analysis=None,
+            ml_result=(
+                exc.response if isinstance(exc, (MLMethodError, MLIncompatibleModel)) else None
+            ),
         )
         store.add_journal_entry(
             kind="run.failed",

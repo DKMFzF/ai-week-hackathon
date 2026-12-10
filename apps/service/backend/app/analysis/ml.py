@@ -28,6 +28,22 @@ class IncompatibleModel(ValueError):
     """Вход или изделие противоречат паспорту метода."""
 
 
+class MLMethodError(ValueError):
+    """Ошибка вычисления с исходным ответом ML-плагина."""
+
+    def __init__(self, response: dict[str, Any]) -> None:
+        self.response = response
+        super().__init__((response.get("error") or {}).get("message", "Ошибка ML-модуля"))
+
+
+class MLIncompatibleModel(IncompatibleModel):
+    """Несовместимость с сохранением ответа ML-плагина."""
+
+    def __init__(self, response: dict[str, Any]) -> None:
+        self.response = response
+        super().__init__((response.get("error") or {}).get("message", "Ошибка ML-модуля"))
+
+
 METHODS = {
     "cnn": "CNN",
     "trf": "TRF: несколько стартов",
@@ -147,8 +163,10 @@ def analyze_ml(
     )
     if response["status"] != "ok":
         error = response.get("error") or {}
-        error_type = IncompatibleModel if error.get("code") == "incompatible_model" else ValueError
-        raise error_type(error.get("message", "Ошибка ML-модуля"))
+        error_type = (
+            MLIncompatibleModel if error.get("code") == "incompatible_model" else MLMethodError
+        )
+        raise error_type(response)
     matrix = np.asarray(response["coupling_matrix"]["M"])
     q = response["coupling_matrix"]["Q"]
     s = response["s_params"]["reconstructed"]
