@@ -15,7 +15,9 @@ class Settings(BaseSettings):
     app_name: str = "Case 02 API"
     environment: Literal["local", "test", "production"] = "local"
     api_prefix: str = "/api/v1"
-    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    cors_origins: Annotated[list[str], NoDecode] = [
+        "http://localhost:3000", "http://127.0.0.1:3000"
+    ]
 
     # Локальное хранилище платформы: индекс объектов, файлы .s2p и результаты.
     storage_dir: str = "storage"
