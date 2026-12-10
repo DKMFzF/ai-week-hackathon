@@ -29,7 +29,7 @@ def extract(f, s, *, method, checkpoint=None, source=None):
     else:
         if checkpoint is None:
             raise ValueError('Для JAX CNN необходим checkpoint .npz')
-        if f[0] > models.F_SYNTH[0] or f[-1] < models.F_SYNTH[-1]:
+        if f[0] > models.F_SYNTH[0] + 1 or f[-1] < models.F_SYNTH[-1] - 1:
             raise ValueError('Частотная сетка не покрывает сетку обучения CNN')
         s0 = s3 / physics.port_d2(physics.omega(f))[:, None]
         interpolated = np.stack([
@@ -86,7 +86,9 @@ def extract(f, s, *, method, checkpoint=None, source=None):
         sse = float(losses[0])
         if method.endswith('s'):
             z_lm, losses_lm = physics.lm_batch(initial, observed, om, n_iter=200)
-            if float(losses_lm[0]) <= sse:
+            hom_valid = np.isfinite(sse) and np.isfinite(z).all()
+            lm_valid = np.isfinite(losses_lm[0]) and np.isfinite(z_lm).all()
+            if lm_valid and (not hom_valid or float(losses_lm[0]) <= sse):
                 z, sse = z_lm, float(losses_lm[0])
                 details['selected'] = 'lm'
             else:
