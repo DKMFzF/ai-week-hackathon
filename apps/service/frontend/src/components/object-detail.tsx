@@ -10,8 +10,8 @@ import { VersionTimeline } from "@/components/version-timeline";
 import { API_BASE_URL, getVersion } from "@/lib/api";
 import {
   ASSEMBLY_LABELS,
+  CONFIRMATION_META,
   SOURCE_LABELS,
-  STATUS_META,
   TRUST_META,
   CHECK_STATUS_LABELS,
   formatDate,
@@ -38,6 +38,7 @@ function versionDescription(version: VersionSummary): string {
 export function ObjectDetail({ object }: { object: FilterObject }) {
   const router = useRouter();
   const latest = object.versions[object.versions.length - 1];
+  const confirmation = CONFIRMATION_META[object.confirmed ? "confirmed" : "pending"];
   const [selectedId, setSelectedId] = useState(latest?.id ?? "");
   const selected = object.versions.find((version) => version.id === selectedId) ?? latest;
   const [detail, setDetail] = useState<VersionDetail | null>(null);
@@ -119,8 +120,8 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
           <Text as="h1" variant="display-2">
             {object.name}
           </Text>
-          <Label theme={STATUS_META[object.status].theme} size="s">
-            {STATUS_META[object.status].label}
+          <Label theme={confirmation.theme} size="s">
+            {confirmation.label}
           </Label>
         </Flex>
         <Text variant="body-2" color="secondary">

@@ -72,18 +72,28 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
     explanation = "Требуется рассмотрение инженером."
     if not unknown and not failed:
         candidate = next(iter(eligible_methods(context)), None)
-        if (limits.get("intent") == "improve" and "tune_config" in limits["allowed"]
-                and candidate and checks["reconstruction"].get("value") is not None):
+        if (
+            limits.get("intent") == "improve"
+            and "tune_config" in limits["allowed"]
+            and candidate
+            and checks["reconstruction"].get("value") is not None
+        ):
             action = "tune_config"
             params = {"algorithm": candidate, "config": {}, "expect": "reconstruction"}
-            explanation = (f"Все проверки пройдены. Для сравнения предлагается повторить расчёт "
-                           f"({METHOD_LABELS.get(candidate, candidate)}); улучшение не гарантировано.")
+            label = METHOD_LABELS.get(candidate, candidate)
+            explanation = (
+                "Все проверки пройдены. Для сравнения предлагается повторить расчёт "
+                f"({label}); улучшение не гарантировано."
+            )
         else:
             action, params = "accept_result", {"caveats": []}
             explanation = "Все четыре проверки пройдены; результат можно принять."
             if "предварительные критерии" in (run.get("trust_reason") or ""):
                 params = {"caveats": ["Пороги предварительные и не откалиброваны инженером"]}
-                explanation = "Все четыре проверки пройдены по предварительным критериям; требуется инженерная оценка."
+                explanation = (
+                    "Все четыре проверки пройдены по предварительным критериям; "
+                    "требуется инженерная оценка."
+                )
     elif not unknown and failed == ["stability"] and checks["stability"].get("weak_params"):
         action = "accept_result"
         params = {"caveats": checks["stability"]["weak_params"]}
@@ -104,16 +114,25 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
                 "train_request",
                 {"mode": "finetune", "reason": f"Повторяется ошибка проверки {expect_label}"},
             )
-            explanation = f"Проверка {expect_label} не пройдена и в предыдущих версиях — рекомендуется дообучение модели."
+            explanation = (
+                f"Проверка {expect_label} не пройдена и в предыдущих версиях — "
+                "рекомендуется дообучение модели."
+            )
             based += [
                 f"prev_versions:{v['id']}"
                 for v in context["prev_versions"]
                 if expect in v.get("failed", [])
             ]
         elif candidate and "tune_config" in limits["allowed"]:
-            action, params = "tune_config", {"algorithm": candidate, "config": {}, "expect": expect}
+            action, params = (
+                "tune_config",
+                {"algorithm": candidate, "config": {}, "expect": expect},
+            )
             cand_label = METHOD_LABELS.get(candidate, candidate)
-            explanation = f"Проверка {expect_label} не пройдена; предлагается повторить расчёт ({cand_label})."
+            explanation = (
+                f"Проверка {expect_label} не пройдена; "
+                f"предлагается повторить расчёт ({cand_label})."
+            )
         elif context["version"].get("source") == "bench" and "remeasure" in limits["allowed"]:
             action, params = (
                 "remeasure",
@@ -125,7 +144,10 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
                 "train_request",
                 {"mode": "finetune", "reason": f"Не пройдена проверка {expect_label}"},
             )
-            explanation = f"Проверка {expect_label} не пройдена; доступные варианты подбора исчерпаны, рекомендуется дообучение."
+            explanation = (
+                f"Проверка {expect_label} не пройдена; доступные варианты подбора исчерпаны, "
+                "рекомендуется дообучение."
+            )
     elif unknown:
         unknown_labels = ", ".join(CHECK_LABELS.get(k, k) for k in unknown)
         explanation = f"Не все проверки выполнены или откалиброваны ({unknown_labels})."

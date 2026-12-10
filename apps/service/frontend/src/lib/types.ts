@@ -66,6 +66,8 @@ export type FilterObject = {
   created_at: string;
   status: ObjectStatus;
   last_trust: TrustLevel | null;
+  /** Последняя версия допущена инженером к сборке решением «допуск к сборке». */
+  confirmed: boolean;
   versions: VersionSummary[];
 };
 

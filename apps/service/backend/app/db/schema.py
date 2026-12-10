@@ -7,7 +7,7 @@
 Связи «один ко многим»:
 
 * ``object`` 1→* ``version``, ``requirement``;
-* ``version`` 1→* ``run``, ``decision``;
+* ``version`` 1→* ``run``, ``decision``, ``agent_session``;
 * ``run`` 1→* ``result``, ``check``;
 * ``module`` 1→* ``model``;
 * ``model`` 1→* ``run``, ``dataset``;
@@ -210,6 +210,7 @@ RUN = Table(
         Column("duration_ms", "Uint64"),
         Column("error_text", "Utf8"),
         Column("analysis_path", "Utf8"),
+        Column("ml_result", "Json"),
         Column("created_at", "Timestamp"),
     ),
     primary_key=("id",),
@@ -294,6 +295,18 @@ JOURNAL = Table(
 )
 
 
+AGENT_SESSION = Table(
+    name="agent_session",
+    comment="Состояние агента по версии: шаг, предложение и решения.",
+    columns=(
+        Column("version_id", "Utf8", not_null=True),
+        Column("session", "Json"),
+        Column("updated_at", "Timestamp"),
+    ),
+    primary_key=("version_id",),
+)
+
+
 TABLES: tuple[Table, ...] = (
     OBJECT,
     REQUIREMENT,
@@ -307,6 +320,7 @@ TABLES: tuple[Table, ...] = (
     CHECK,
     DECISION,
     JOURNAL,
+    AGENT_SESSION,
 )
 
 

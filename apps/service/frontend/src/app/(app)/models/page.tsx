@@ -39,7 +39,7 @@ export default function ModelsPage() {
       >
         <Flex direction="column" gap="spacing-1">
           <Text as="h1" variant="display-2">
-            Модели
+            Модули
           </Text>
           <Text variant="body-2" color="secondary">
             Базовые модули и настройки

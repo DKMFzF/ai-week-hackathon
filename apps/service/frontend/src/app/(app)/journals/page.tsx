@@ -70,7 +70,9 @@ export default function JournalsPage() {
 
   const objects = current?.objects ?? [];
   const entries = current?.entries ?? [];
-  const chains = objects.filter((object) => object.versions.length > 0).slice(0, 6);
+  const chains = objects
+    .filter((object) => object.versions.length > 0 && (!filter || object.id === filter))
+    .slice(0, 6);
 
   return (
     <div className="journal">
@@ -207,10 +209,6 @@ export default function JournalsPage() {
                 </div>
               );
             })}
-
-            <Text variant="body-1" color="secondary">
-              жёлтым и красным: версия с замечаниями или без результата расчёта
-            </Text>
           </div>
         </div>
       )}

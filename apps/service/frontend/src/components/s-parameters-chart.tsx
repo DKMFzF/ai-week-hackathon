@@ -70,7 +70,7 @@ export function SParametersChart({ chart }: { chart: ChartData }) {
   const markerY = y(markerCurve[deviation.index] ?? yMax);
 
   return (
-    <Flex direction="column" gap="spacing-3" height="100%">
+    <Flex direction="column" gap="spacing-3" alignItems={"center"} height="100%">
       <Flex gap="spacing-4" wrap className="chart__legend">
         <span className="chart__legend-item">
           <span className="chart__swatch chart__swatch_s11" />

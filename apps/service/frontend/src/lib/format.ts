@@ -1,7 +1,6 @@
 import type {
   AssemblyState,
   CheckStatus,
-  ObjectStatus,
   TrustLevel,
   VersionSource,
 } from "./types";
@@ -17,14 +16,13 @@ export const ASSEMBLY_LABELS: Record<AssemblyState, string> = {
   in_assembly: "В сборке",
 };
 
-export const STATUS_META: Record<
-  ObjectStatus,
-  { label: string; theme: "success" | "info" | "danger" | "unknown" }
+/** Подтверждение объекта инженером: два состояния вместо технических статусов. */
+export const CONFIRMATION_META: Record<
+  "confirmed" | "pending",
+  { label: string; theme: "success" | "unknown" }
 > = {
-  ready: { label: "обработан", theme: "success" },
-  running: { label: "в работе", theme: "info" },
-  error: { label: "ошибка", theme: "danger" },
-  draft: { label: "черновик", theme: "unknown" },
+  confirmed: { label: "Подтверждён инженером", theme: "success" },
+  pending: { label: "Не подтверждён", theme: "unknown" },
 };
 
 export const TRUST_META: Record<

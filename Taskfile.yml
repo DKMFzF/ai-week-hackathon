@@ -7,6 +7,11 @@ tasks:
       - cd apps/service/backend && uv sync
       - cd apps/service/frontend && npm install
 
+  install-ml:
+    desc: Доустановить ML-зависимости бэкенда (torch, jax, flax, optax, scikit-rf)
+    cmds:
+      - cd apps/service/backend && uv sync --group dev --group ml
+
   backend:
     desc: Запустить FastAPI с автоперезагрузкой на порту 8000
     dir: apps/service/backend
@@ -19,8 +24,34 @@ tasks:
     cmds:
       - npm run dev
 
+  free-ports:
+    desc: Освободить порты 8000 и 3000 от зависших dev-процессов
+    cmds:
+      - |
+        for port in 8000 3000; do
+          # lsof возвращает код 1, если порт свободен: глушим errexit у go-task.
+          pids=$(lsof -ti tcp:$port -sTCP:LISTEN || true)
+          if [ -n "$pids" ]; then
+            echo "Порт $port занят (pid: $pids) — останавливаю"
+            echo "$pids" | xargs kill 2>/dev/null || true
+            sleep 1
+            pids=$(lsof -ti tcp:$port -sTCP:LISTEN || true)
+            if [ -n "$pids" ]; then
+              echo "Порт $port всё ещё занят (pid: $pids) — kill -9"
+              echo "$pids" | xargs kill -9 2>/dev/null || true
+            fi
+          fi
+        done
+
   dev:
-    desc: Запустить бэкенд и фронтенд одновременно
+    desc: Освободить порты и запустить бэкенд и фронтенд одновременно
+    cmds:
+      - task: free-ports
+      - task: dev-services
+
+  dev-services:
+    # Служебная задача: deps выполняются параллельно, поэтому Ctrl-C гасит оба процесса.
+    internal: true
     deps: [backend, frontend]
 
   test:

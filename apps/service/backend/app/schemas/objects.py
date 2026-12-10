@@ -85,6 +85,8 @@ class ObjectView(BaseModel):
     created_at: datetime
     status: ObjectStatus
     last_trust: TrustLevel | None = None
+    #: Последняя версия допущена инженером к сборке (решение «допуск к сборке»).
+    confirmed: bool = False
     versions: list[VersionSummary] = Field(default_factory=list)
 
 

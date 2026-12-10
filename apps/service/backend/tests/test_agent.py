@@ -20,6 +20,19 @@ def context(statuses):
     }
 
 
+def make_version(store, object_id, *, s2p_content=b"data"):
+    """Создать версию с обязательными полями формы загрузки .s2p."""
+    return store.create_version(
+        object_id,
+        source="cst",
+        sample_no=None,
+        assembly_state="standalone",
+        change_note="тестовая версия",
+        s2p_filename="test.s2p",
+        s2p_content=s2p_content,
+    )
+
+
 def test_unknown_check_is_not_accepted():
     ctx = context({"conditions": "pass", "ranges": "pass", "reconstruction": "pass"})
     assert recommendation(ctx)["action"] == "escalate"
@@ -47,7 +60,7 @@ def test_agent_state_is_saved_and_ws_restores_it(client, monkeypatch):
     get_settings.cache_clear()
     store = client.app.state.store
     obj = store.create_object(name="test", n_resonators=12, f0_hz=1e9, bw_hz=1e6, topology=[])
-    ver = store.create_version(obj["id"], source="cst", s2p_content=b"data")
+    ver = make_version(store, obj["id"])
     checks = [
         {"kind": k, "status": "pass"}
         for k in ("conditions", "ranges", "reconstruction", "stability")
@@ -83,7 +96,7 @@ def test_approved_recommendation_reruns_module_and_records_parent(client, monkey
     import app.api.routes.agent as route
 
     def available(_settings):
-        return [{"id": "cnn_trf", "title": "CNN + TRF", "available": True, "reason": None}]
+        return [{"id": "jax_m2", "title": "JAX M2", "available": True, "reason": None}]
 
     monkeypatch.setattr(agent_context, "methods", available)
     monkeypatch.setattr(agent_context, "ml_passport_applicable", lambda *_: True)
@@ -92,7 +105,7 @@ def test_approved_recommendation_reruns_module_and_records_parent(client, monkey
     monkeypatch.setattr(route, "parse_s2p", lambda content: content)
 
     async def fake_run(store, settings, record, version, parsed, method, **kwargs):
-        assert method == "cnn_trf"
+        assert method == "jax_m2"
         assert parsed == b"data"
         checks = [
             {"kind": k, "status": "pass", "value": 0.001 if k == "reconstruction" else None}
@@ -110,7 +123,7 @@ def test_approved_recommendation_reruns_module_and_records_parent(client, monkey
     monkeypatch.setattr(route, "_run_analysis", fake_run)
     store = client.app.state.store
     obj = store.create_object(name="test", n_resonators=12, f0_hz=1e9, bw_hz=1e6, topology=[])
-    ver = store.create_version(obj["id"], source="cst", s2p_content=b"data")
+    ver = make_version(store, obj["id"])
     checks = [
         {
             "kind": k,
@@ -145,9 +158,10 @@ def test_approved_recommendation_reruns_module_and_records_parent(client, monkey
     latest = store.latest_run(ver["id"])
     assert latest["parent_run_id"] == first["id"]
     assert latest["expect"] == "reconstruction"
-    assert "cnn_trf" in latest["attempt_key"]
-    assert store.data["decisions"][0]["outcome"] == "accepted"
-    assert store.data["decisions"][1]["outcome"] == "pending"
+    assert "jax_m2" in latest["attempt_key"]
+    decisions = store.list_decisions(ver["id"])
+    assert decisions[0]["outcome"] == "accepted"
+    assert decisions[1]["outcome"] == "pending"
 
 
 def test_all_eight_demo_scenarios(client):
@@ -236,7 +250,7 @@ def test_catalog_does_not_offer_incompatible_ml_methods(client, monkeypatch):
     obj = store.create_object(
         name="wrong topology", n_resonators=10, f0_hz=1e9, bw_hz=1e6, topology=[]
     )
-    ver = store.create_version(obj["id"], source="cst", s2p_content=b"data")
+    ver = make_version(store, obj["id"])
     store.create_run(
         ver["id"],
         status="done",

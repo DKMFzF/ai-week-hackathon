@@ -214,6 +214,8 @@ def test_decision_is_recorded_and_journaled(client: TestClient) -> None:
     first = upload_version(client, created["id"]).json()
     second = upload_version(client, created["id"]).json()
 
+    assert client.get(f"/api/v1/objects/{created['id']}").json()["confirmed"] is False
+
     response = client.post(
         f"/api/v1/versions/{second['id']}/decisions",
         json={
@@ -234,6 +236,9 @@ def test_decision_is_recorded_and_journaled(client: TestClient) -> None:
     assert "допущена к сборке" in entry["title"]
     assert "Версия 1 → Версия 2" in entry["description"]
     assert "допускаем после сравнения" in entry["description"]
+
+    confirmed = client.get(f"/api/v1/objects/{created['id']}").json()
+    assert confirmed["confirmed"] is True
 
 
 def test_decision_rejects_foreign_version(client: TestClient) -> None:

@@ -590,5 +590,22 @@ MOCK_ROWS: dict[str, list[dict[str, Any]]] = {
             "actor": "engineer",
         },
     ],
+    "agent_session": [
+        {
+            "version_id": "ku-12-channel-1-v3",
+            "session": j(
+                {
+                    "version_id": "ku-12-channel-1-v3",
+                    "status": "pending",
+                    "steps": 1,
+                    "proposal": None,
+                    "decisions": [],
+                    "closed": [],
+                    "draft": None,
+                }
+            ),
+            "updated_at": NOW,
+        },
+    ],
 }
 

@@ -135,6 +135,7 @@ class Run(BaseModel):
     duration_ms: int | None = None
     error_text: str | None = None
     analysis_path: str | None = None
+    ml_result: Any | None = None
     created_at: datetime | None = None
 
 
@@ -194,6 +195,14 @@ class JournalEntry(BaseModel):
     actor: str | None = None
 
 
+class AgentSession(BaseModel):
+    """Состояние агента по версии."""
+
+    version_id: str
+    session: Any | None = None
+    updated_at: datetime | None = None
+
+
 MODELS: dict[str, type[BaseModel]] = {
     "object": Object,
     "requirement": Requirement,
@@ -207,4 +216,5 @@ MODELS: dict[str, type[BaseModel]] = {
     "check": Check,
     "decision": Decision,
     "journal": JournalEntry,
+    "agent_session": AgentSession,
 }

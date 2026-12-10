@@ -16,6 +16,7 @@ EXPECTED_TABLES = {
     "check",
     "decision",
     "journal",
+    "agent_session",
 }
 
 

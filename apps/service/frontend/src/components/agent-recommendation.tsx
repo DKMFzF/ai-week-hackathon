@@ -168,7 +168,6 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
         <Text variant="body-1">{proposal.explanation}</Text>
         {typeof proposal.params.algorithm === "string" && <Text>Метод: {proposal.params.algorithm}</Text>}
         {Array.isArray(proposal.params.caveats) && proposal.params.caveats.length > 0 && <Text>Оговорки: {proposal.params.caveats.join(", ")}</Text>}
-        <Text variant="caption-1" color="secondary">Основание: {proposal.based_on.join(", ")}</Text>
         <Flex gap="spacing-2" wrap>
           {proposal.action === "tune_config" && typeof proposal.params.algorithm === "string" && objectId && (
             <Button component={Link} href={newVersionHref(objectId, proposal.params.algorithm)} view="action" disabled={busy}>
@@ -178,7 +177,6 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
           <Button view={proposal.action === "tune_config" && objectId ? "normal" : "action"} disabled={busy} onClick={() => void decide("accepted")}>
             {proposal.action === "tune_config" && objectId ? "Повторить текущую версию" : "Принять"}
           </Button>
-          <Button disabled={busy} onClick={() => void decide("rejected")}>Отклонить</Button>
         </Flex>
       </>}
       {state?.message && state.status !== "processing" && <Text>{state.message}</Text>}
@@ -186,7 +184,6 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
       {state?.engineer_report && <Report report={state.engineer_report} />}
       {state?.status === "complete" && state.engineer_report && <Button disabled={busy} onClick={() => void createCustomerReport()}>Подготовить отчёт для заказчика</Button>}
       {state?.customer_report && <Report report={state.customer_report} />}
-      {!!state?.decisions.length && <Text variant="caption-1" color="secondary">Решений в истории: {state.decisions.length} · обращений агента: {state.steps} из 3</Text>}
       {error && <Alert theme="danger" title="Ошибка" message={error} />}
     </Flex>
   );
@@ -199,6 +196,5 @@ function Report({ report }: { report: AgentReport }) {
     <Text>{report.trust_summary}</Text>
     <Text>{report.unreliable_and_caveats}</Text>
     <Text>{report.decision_and_next_step}</Text>
-    {report.fallback && <Text variant="caption-1" color="secondary">Отчёт по резервному шаблону</Text>}
   </Flex>;
 }

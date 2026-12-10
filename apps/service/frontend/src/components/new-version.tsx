@@ -89,6 +89,14 @@ export function NewVersion({ object, suggestedMethod }: { object: FilterObject; 
   }, [methodsAttempt]);
 
   const methodById = new Map((methods ?? []).map((item) => [item.id, item]));
+  const extraMethods = (methods ?? []).filter(
+    (item) =>
+      item.available &&
+      item.id !== STATIC_METHOD &&
+      !TOP_METHODS.some((method) => method.id === item.id),
+  );
+  const methodLabel = (id: string) =>
+    TOP_METHODS.find((method) => method.id === id)?.label ?? methodById.get(id)?.title ?? id;
   const selectedIsML = selectedMethod !== "" && selectedMethod !== STATIC_METHOD;
   const passportMatches = hasCase02Passport(object);
   const sourceSupportsML = fields.source === "synthetic" || fields.source === "cst";
@@ -149,29 +157,19 @@ export function NewVersion({ object, suggestedMethod }: { object: FilterObject; 
             <Alert
               theme="info"
               title="Метод перенесён из рекомендации"
-              message={`Предложен ${TOP_METHODS.find((item) => item.id === selectedMethod)?.label ?? selectedMethod}. Загрузите файл и выберите источник, чтобы продолжить.`}
+              message={`Предложен ${methodLabel(selectedMethod)}. Загрузите файл и выберите источник, чтобы продолжить.`}
             />
           )}
           {file && (
             <div className="jv__field">
               <Text variant="caption-2" color="secondary" className="eyebrow">
-                Пять рекомендуемых методов
-              </Text>
-              <Text variant="body-1" color="secondary">
-                Выберите метод для этого файла. После расчёта ИИ-агент предложит следующий шаг.
+                Метод расчёта
               </Text>
               {!passportMatches && (
                 <Alert
                   theme="warning"
                   title="Паспорт объекта не подходит для пяти ML-методов"
                   message="Создайте объект с топологией «Кейс 02», 12 резонаторами, частотой 12,73 ГГц и полосой 41 МГц. Для текущего объекта доступен статический расчёт."
-                />
-              )}
-              {!sourceSupportsML && (
-                <Alert
-                  theme="info"
-                  title="Выберите источник файла"
-                  message="Для пяти ML-методов выберите ниже источник «Синтетика» или «Расчёт CST». Для стендового замера доступен статический расчёт."
                 />
               )}
               {methodsError ? (
@@ -188,48 +186,65 @@ export function NewVersion({ object, suggestedMethod }: { object: FilterObject; 
                   }
                 />
               ) : (
-                <Flex gap="spacing-2" wrap>
-                  {TOP_METHODS.map((method) => {
-                    const actual = methodById.get(method.id);
-                    const compatible = passportMatches && sourceSupportsML;
-                    const disabled = !actual?.available || !compatible || submitting;
-                    const reason = !actual?.available
-                      ? actual?.reason ?? "Метод недоступен на сервере"
-                      : !passportMatches
-                        ? "Нужен паспорт кейса 02: 12,73 ГГц, 41 МГц и заданная топология"
+                <Select
+                  size="l"
+                  width="max"
+                  placeholder="Выберите метод расчёта"
+                  value={selectedMethod ? [selectedMethod] : []}
+                  options={[
+                    ...TOP_METHODS.map((method) => {
+                      const actual = methodById.get(method.id);
+                      const available = actual?.available === true;
+                      const compatible = passportMatches && sourceSupportsML;
+                      const reason = !available
+                        ? actual?.reason ?? "Метод недоступен на сервере"
+                        : !passportMatches
+                          ? "нужен паспорт кейса 02: 12,73 ГГц, 41 МГц и заданная топология"
+                          : !sourceSupportsML
+                            ? "для ML выберите синтетику или расчёт CST"
+                            : null;
+                      return {
+                        value: method.id,
+                        content: reason ? `${method.label} — ${reason}` : method.label,
+                        disabled: !available || !compatible || submitting,
+                      };
+                    }),
+                    ...extraMethods.map((item) => {
+                      const reason = !passportMatches
+                        ? "нужен паспорт кейса 02: 12,73 ГГц, 41 МГц и заданная топология"
                         : !sourceSupportsML
-                          ? "Для ML выберите синтетику или расчёт CST"
-                          : undefined;
-                    return (
-                      <Flex key={method.id} direction="column" gap="spacing-1">
-                        <Button
-                          view={selectedMethod === method.id ? "action" : "outlined"}
-                          disabled={disabled}
-                          onClick={() => setSelectedMethod(method.id)}
-                        >
-                          {method.label}
-                        </Button>
-                        {reason && methods && !actual?.available && (
-                          <Text variant="caption-2" color="secondary">{reason}</Text>
-                        )}
-                      </Flex>
-                    );
-                  })}
-                </Flex>
+                          ? "для ML выберите синтетику или расчёт CST"
+                          : null;
+                      return {
+                        value: item.id,
+                        content: reason ? `${item.title} — ${reason}` : item.title,
+                        disabled: reason !== null || submitting,
+                      };
+                    }),
+                    {
+                      value: STATIC_METHOD,
+                      content: "Статический расчёт M и Q",
+                      disabled: submitting,
+                    },
+                  ]}
+                  onUpdate={(value) => setSelectedMethod(value[0] ?? "")}
+                  disabled={submitting}
+                />
               )}
-              <Button
-                view={selectedMethod === STATIC_METHOD ? "action" : "normal"}
-                disabled={submitting}
-                onClick={() => setSelectedMethod(STATIC_METHOD)}
-              >
-                Статический расчёт M и Q
-              </Button>
-              {selectedMethod === STATIC_METHOD && (
-                <Text variant="body-1">Выбран статический расчёт M и Q.</Text>
+              <Text variant="caption-2" color="secondary">
+                Первые пять методов — рекомендуемые для кейса 02; статический расчёт доступен
+                всегда, ML-методы требуют паспорт объекта и источник «Синтетика» или «Расчёт CST».
+              </Text>
+              {!sourceSupportsML && (
+                <Alert
+                  theme="info"
+                  title="Выберите источник файла"
+                  message="Для пяти ML-методов выберите ниже источник «Синтетика» или «Расчёт CST». Для стендового замера доступен статический расчёт."
+                />
               )}
               {selectedIsML && canUseSelectedMethod && (
                 <Text variant="body-1">
-                  Выбран метод: {TOP_METHODS.find((item) => item.id === selectedMethod)?.label}.
+                  Выбран метод: {methodLabel(selectedMethod)}.
                 </Text>
               )}
               {selectedIsML && !canUseSelectedMethod && (
@@ -240,9 +255,6 @@ export function NewVersion({ object, suggestedMethod }: { object: FilterObject; 
                     ? "Выберите для объекта топологию кейса 02, f0 12,73 ГГц и полосу 41 МГц."
                     : "Для ML-метода укажите источник «Синтетика» или «Расчёт CST»."}
                 />
-              )}
-              {!selectedMethod && (
-                <Text variant="caption-2" color="secondary">Метод ещё не выбран.</Text>
               )}
             </div>
           )}

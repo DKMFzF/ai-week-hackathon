@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { NewObjectDialog } from "@/components/new-object-dialog";
 import { PageLoading } from "@/components/page-state";
 import { listObjects } from "@/lib/api";
-import { STATUS_META, TRUST_META } from "@/lib/format";
+import { CONFIRMATION_META, TRUST_META } from "@/lib/format";
 import { newVersionHref, objectHref } from "@/lib/routes";
 import type { FilterObject } from "@/lib/types";
 
@@ -60,12 +60,12 @@ export default function ObjectsPage() {
             Каждый фильтр с текущей версией и уровнем доверия
           </Text>
         </Flex>
-        <Button view="action" size="l" onClick={() => setCreateOpen(true)}>
+        {/* <Button view="action" size="l" onClick={() => setCreateOpen(true)}>
           <Button.Icon>
             <Icon data={CirclePlus} />
           </Button.Icon>
           Новый объект
-        </Button>
+        </Button> */}
       </Flex>
 
       {error && <Alert theme="danger" title="API недоступен" message={error} />}
@@ -83,7 +83,7 @@ export default function ObjectsPage() {
       {objects && objects.length > 0 && (
         <div className="objects-grid">
           {objects.map((object) => {
-            const status = STATUS_META[object.status];
+            const status = CONFIRMATION_META[object.confirmed ? "confirmed" : "pending"];
             const trust = object.last_trust ? TRUST_META[object.last_trust] : null;
             return (
               <Link key={object.id} href={objectHref(object.id)} className="objects-grid__item">

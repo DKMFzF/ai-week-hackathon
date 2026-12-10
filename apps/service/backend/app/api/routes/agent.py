@@ -83,8 +83,8 @@ async def _work(app, version_id: str, action: str) -> None:
             available = {m["id"] for m in methods(settings) if m["available"]}
             if method not in available or method not in RERUN_METHODS:
                 raise ValueError("Метод больше недоступен")
-            path = store.root / version["s2p_path"]
-            parsed = await run_in_threadpool(parse_s2p, path.read_bytes())
+            path = store.read_s2p(version)
+            parsed = await run_in_threadpool(parse_s2p, path)
             record = store.get_object(version["object_id"])
             if not record or not ml_passport_applicable(record, version.get("source")):
                 raise ValueError("Метод не подходит по паспорту изделия")

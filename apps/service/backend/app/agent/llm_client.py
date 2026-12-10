@@ -140,8 +140,11 @@ def validate_agent_output(
                 "explanation": (
                     f"Все проверки пройдены. Для сравнения предлагается повторить расчёт "
                     f"({method_label}); улучшение не гарантировано."
-                    if passed else
-                    f"Проверка {expect_label} не пройдена; предлагается повторить расчёт ({method_label})."
+                    if passed
+                    else (
+                        f"Проверка {expect_label} не пройдена; "
+                        f"предлагается повторить расчёт ({method_label})."
+                    )
                 ),
             }
         elif parsed["params"] != expected["params"]:
@@ -184,7 +187,11 @@ def _check_text(name: str, check: dict[str, Any], *, include_value: bool) -> str
         v_str = f"{value:.4f}".rstrip("0").rstrip(".") if isinstance(value, float) else str(value)
         result += f" ({v_str}"
         if threshold is not None:
-            t_str = f"{threshold:.4f}".rstrip("0").rstrip(".") if isinstance(threshold, float) else str(threshold)
+            t_str = (
+                f"{threshold:.4f}".rstrip("0").rstrip(".")
+                if isinstance(threshold, float)
+                else str(threshold)
+            )
             result += f" при пороге {t_str}"
         result += ")"
     for key, label in (("out_of_range", "вне диапазона"), ("weak_params", "слабые параметры")):

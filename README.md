@@ -98,12 +98,21 @@ task install     # uv sync + npm install
 task dev         # FastAPI на :8000 и Next.js на :3000
 ```
 
+ML-методы (torch, jax, flax, optax, scikit-rf) в базовую установку не входят:
+`task install-ml` доставит их. Доступность методов и причину отказа отдаёт
+`GET /api/v1/ml/methods`; без весов (`CASE02_ML_CHECKPOINT`, `CASE02_ML_JAX_CHECKPOINT`)
+и границ (`CASE02_ML_BOUNDS_FILE`) остаётся только статический расчёт.
+
 Без Task доступны прямые команды:
 
 ```bash
 cd apps/service/backend && uv run uvicorn app.main:app --reload --port 8000
 cd apps/service/frontend && npm run dev
 ```
+
+`task dev` перед запуском освобождает порты 8000 и 3000: если остался висеть процесс от
+прошлого запуска, он останавливается автоматически. Отдельно то же самое делает
+`task free-ports` — помогает при ошибке `Address already in use` в ручном запуске.
 
 Swagger — <http://localhost:8000/docs>, интерфейс — <http://localhost:3000>. Проверки:
 `task test` (pytest), `task lint` (ruff + eslint + tsc). Настройки бэкенда читаются из

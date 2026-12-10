@@ -227,14 +227,9 @@ export function NewObjectDialog({
                   }));
                 }}
               >
-                <Select.Option value="chain">Цепочка</Select.Option>
+                {/* <Select.Option value="chain">Цепочка</Select.Option> */}
                 <Select.Option value="case02">Кейс 02: цепочка и перекрёстные связи</Select.Option>
               </Select>
-              {form.topology === "case02" && (
-                <Text variant="caption-2" color="secondary">
-                  Для методов кейса 02: f0 12,73 ГГц, полоса 41 МГц, связи 2–11, 3–10, 4–9 и 5–8.
-                </Text>
-              )}
             </div>
           )}
 

@@ -69,6 +69,17 @@ def version_summary(store: PlatformStore, version: dict[str, Any]) -> VersionSum
     )
 
 
+def _confirmed(store: PlatformStore, versions: list[dict[str, Any]]) -> bool:
+    """Последняя версия объекта допущена инженером к сборке."""
+    if not versions:
+        return False
+    return any(
+        decision.get("action") == "accept_for_assembly"
+        and decision.get("actor") == "engineer"
+        for decision in store.list_decisions(versions[-1]["id"])
+    )
+
+
 def object_view(store: PlatformStore, record: dict[str, Any]) -> ObjectView:
     """Ответ по объекту: паспорт, версии, статус и последнее доверие."""
     versions = store.list_versions(record["id"])
@@ -95,6 +106,7 @@ def object_view(store: PlatformStore, record: dict[str, Any]) -> ObjectView:
         created_at=record["created_at"],
         status=status,
         last_trust=summaries[-1].trust if summaries else None,
+        confirmed=_confirmed(store, versions),
         versions=summaries,
     )
 
