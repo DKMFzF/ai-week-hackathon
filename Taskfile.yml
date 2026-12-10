@@ -1,0 +1,81 @@
+version: "3"
+
+tasks:
+  install:
+    desc: Установить зависимости бэкенда и фронтенда
+    cmds:
+      - cd apps/service/backend && uv sync
+      - cd apps/service/frontend && npm install
+
+  backend:
+    desc: Запустить FastAPI с автоперезагрузкой на порту 8000
+    dir: apps/service/backend
+    cmds:
+      - uv run uvicorn app.main:app --reload --port 8000
+
+  frontend:
+    desc: Запустить Next.js на порту 3000
+    dir: apps/service/frontend
+    cmds:
+      - npm run dev
+
+  dev:
+    desc: Запустить бэкенд и фронтенд одновременно
+    deps: [backend, frontend]
+
+  test:
+    desc: Прогнать тесты бэкенда
+    dir: apps/service/backend
+    cmds:
+      - uv run pytest
+
+  lint:
+    desc: Проверить бэкенд и фронтенд
+    cmds:
+      - cd apps/service/backend && uv run ruff check .
+      - cd apps/service/frontend && npm run lint && npm run typecheck
+
+  build:
+    desc: Собрать фронтенд (next build)
+    dir: apps/service/frontend
+    cmds:
+      - npm run build
+
+  preview:
+    desc: Запустить собранный фронтенд на порту 3000
+    dir: apps/service/frontend
+    cmds:
+      - npm run start
+
+  token:
+    desc: Перевыпустить IAM-токен Yandex Cloud и обновить .env бэкенда
+    cmds:
+      - ./scripts/refresh-yc-token.sh
+
+  db-init:
+    desc: Создать таблицы платформы СВЧ в YDB (идемпотентно)
+    dir: apps/service/backend
+    cmds:
+      - uv run python -m app.db.init_tables
+
+  db-seed:
+    desc: Наполнить таблицы YDB мок-данными (идемпотентно)
+    dir: apps/service/backend
+    cmds:
+      - uv run python -m app.db.seed
+
+  check-deps:
+    desc: Проверить доступность Valkey и YDB через API
+    cmds:
+      - curl -fsS http://localhost:8000/api/v1/health/dependencies
+
+  valkey:
+    desc: Поднять локальный Valkey в Docker (порт 6379)
+    cmds:
+      - docker compose up -d valkey
+
+  valkey-down:
+    desc: Остановить локальный Valkey
+    cmds:
+      - docker compose down
+

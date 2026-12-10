@@ -1,0 +1,231 @@
+# case02-api
+
+HTTP API платформы СВЧ для кейса 02 (извлечение эквивалентных параметров фильтра).
+API отвечает за объекты, версии, проверку .s2p и детерминированный («статичный»)
+расчёт M и Q по прямой модели. ML, обучение и LLM в этот контур не входят.
+
+## Запуск
+
+```bash
+cd apps/service/backend
+uv sync
+cp .env.example .env
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+- Swagger: <http://localhost:8000/docs>
+- Проверка доступности: `GET /api/v1/health`
+
+Настройки читаются из окружения с префиксом `CASE02_` (см. `.env.example`). Источники CORS
+перечисляются через запятую: `CASE02_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000`.
+
+## Объекты, версии и статичный расчёт
+
+| Метод и путь | Назначение |
+| --- | --- |
+| `GET /api/v1/objects` | список объектов с версиями и последним доверием |
+| `POST /api/v1/objects` | создать объект: имя, число резонаторов, f0, полосу, канал |
+| `GET /api/v1/objects/{id}` | объект, версии, статус |
+| `POST /api/v1/objects/{id}/versions` | multipart: источник, образец, изменение и `.s2p`; сразу выполняет расчёт |
+| `GET /api/v1/versions/{id}` | версия, запуск, проверки, график и схема резонаторов |
+| `POST /api/v1/versions/{id}/decisions` | записать решение инженера (допуск к сборке) |
+| `GET /api/v1/journal` | полная история действий; фильтр `object_id`, `limit` |
+
+Пайплайн версии: файл сохраняется в `storage/s2p/…` → проверка Touchstone (2 порта,
+возрастающие частоты в Гц, ≥ 51 точки, пассивность, покрытие полосы объекта) → статичный
+расчёт M 14×14 и Q → четыре проверки и уровень доверия → JSON результата в `storage/results/`.
+
+Статичный расчёт (`app/analysis`) подбирает 29 элементов матрицы связи и добротность
+методом наименьших квадратов по прямой модели из `docs/case02_reference.py`. Это
+детерминированный численный метод, а не ML: одинаковый файл и паспорт дают одинаковый
+результат. Модуль поддерживает топологию на 12 резонаторов; для другой топологии версия
+создаётся, но запуск завершается с причиной и красным уровнем доверия.
+
+Пороги проверок фиксированы для MVP (`RESPONSE_RMS_LIMIT`, `STABILITY_M_LIMIT`,
+`STABILITY_Q_LIMIT` в `app/analysis/static.py`) и ещё не откалиброваны на отложенных данных.
+
+Демонстрационный файл, который проходит проверку и расчёт:
+
+```bash
+# из apps/service/backend
+uv run python -m scripts.generate_sample_s2p
+```
+
+Скрипт пишет `apps/service/frontend/public/samples/ku-12-channel-3.s2p` и копию в
+`tests/fixtures/`. Файл построен для объекта «12 резонаторов · f0 12,73 ГГц · полоса 36 МГц».
+
+## Локальное хранилище
+
+```
+storage/
+  platform.json     объекты, версии и запуски (записи только добавляются)
+  s2p/<object>/     исходные файлы версий
+  results/<run>.json результаты статичного расчёта
+```
+
+Каталог задаётся `CASE02_STORAGE_DIR` и не попадает в git. Схема YDB из
+`app/db/schema.py` сохранена для облачного контура; HTTP API MVP работает с локальным
+хранилищем и не требует внешней БД.
+
+## Журнал и решения
+
+Каждое изменение состояния записывается в `journal` (только добавление, без
+перезаписи): создание объекта, создание версии, отказ загрузки `.s2p`, успешный и
+неуспешный расчёт, решение «допустить к сборке». События содержат ссылки на объект,
+версию и запуск, поэтому история остаётся читаемой и после появления новых версий.
+
+```bash
+curl "http://localhost:8000/api/v1/journal?limit=50"
+curl -X POST http://localhost:8000/api/v1/versions/<version_id>/decisions \
+  -H 'Content-Type: application/json' \
+  -d '{"action": "accept_for_assembly", "compare_with": "<prev_version_id>", "comment": "допускаем"}'
+```
+
+## Облачные сервисы
+
+Бэкенд подключается к Yandex Managed Service for Valkey и Yandex Managed Service for YDB.
+
+| Переменная | Назначение |
+| --- | --- |
+| `CASE02_VALKEY_HOST`, `CASE02_VALKEY_PORT` | Хост и порт Valkey (TLS + публичный доступ → 6380) |
+| `CASE02_VALKEY_USERNAME`, `CASE02_VALKEY_PASSWORD` | Пользователь и пароль Valkey |
+| `CASE02_VALKEY_DB`, `CASE02_VALKEY_TLS` | Номер базы и режим TLS |
+| `CASE02_VALKEY_CA_CERT_FILE` | Путь к корневому сертификату Yandex Cloud |
+| `CASE02_VALKEY_SSL_CHECK_HOSTNAME` | Проверять соответствие hostname сертификату (по умолчанию `true`) |
+| `CASE02_YDB_ENDPOINT`, `CASE02_YDB_DATABASE` | grpcs-эндпоинт и путь базы YDB |
+| `CASE02_YDB_TOKEN` | IAM-токен для YDB (живёт около 12 часов) |
+
+`task token` перевыпускает IAM-токен, кладёт его в `~/my_token` и обновляет
+`apps/service/backend/.env`. Если `CASE02_YDB_TOKEN` пуст, используется
+`ydb.credentials_from_env_variables()` — ключ сервисного аккаунта или метаданные ВМ.
+
+Состояние подключений отдаёт `GET /api/v1/health/dependencies`:
+
+```json
+{
+  "status": "degraded",
+  "valkey": {"status": "unavailable", "latency_ms": null, "error": "..."},
+  "ydb": {"status": "ok", "latency_ms": 91.16, "error": null}
+}
+```
+
+Возможные значения статуса: `ok`, `unavailable`, `not_configured`. Кластер `valkey-tls`
+создан с TLS и публичным IP, поэтому доступен и с рабочей машины, и из облачной сети.
+Подключение идёт на порт 6380, корневой сертификат — `certs/YandexInternalRootCA.crt`
+(скачан с `https://storage.yandexcloud.net/cloud-certs/RootCA.pem`). YDB serverless
+доступен по интернету.
+
+### Локальный Valkey (опционально)
+
+Если облако недоступно (нет сети или квоты), можно поднять Valkey в Docker. Адрес
+переопределяется в `apps/service/backend/.env.local`: файл читается после `.env` (поздние
+файлы приоритетнее) и не попадает в git.
+
+```dotenv
+CASE02_VALKEY_HOST=localhost
+CASE02_VALKEY_PORT=6379
+CASE02_VALKEY_USERNAME=
+CASE02_VALKEY_PASSWORD=
+CASE02_VALKEY_TLS=false
+CASE02_VALKEY_CA_CERT_FILE=
+```
+
+```bash
+task valkey        # docker compose up -d valkey
+task backend       # API видит локальный Valkey
+task valkey-down   # остановить контейнер
+```
+
+Чтобы вернуться к облачному кластеру, удалите `.env.local`.
+
+## Схема данных в YDB
+
+Структуры хранения описаны в `app/db/schema.py` — единый источник правды (таблицы,
+колонки, первичные ключи, вторичные индексы). Типизированные строки тех же таблиц —
+в `app/db/models.py`. Соответствие моделей и схемы проверяется тестом.
+
+```bash
+task db-init
+# или напрямую
+cd apps/service/backend && uv run python -m app.db.init_tables
+```
+
+Создание идемпотентно (`CREATE TABLE IF NOT EXISTS`), повторный запуск безопасен.
+Связи «один ко многим» опираются на глобальные вторичные индексы по колонкам-внешним
+ключам.
+
+Наполнить таблицы мок-данными (описаны в `app/db/mock_data.py`, пишутся через `UPSERT`):
+
+```bash
+task db-seed
+# или напрямую
+cd apps/service/backend && uv run python -m app.db.seed
+```
+
+| Таблица | Назначение | Ключ | Индексы |
+| --- | --- | --- | --- |
+| `object` | Объект (топология, номиналы, канал) | `id` | — |
+| `requirement` | Требование ТЗ | `id` | `object_id` |
+| `version` | Версия объекта | `id` | `object_id` |
+| `data_type` | Тип данных результата | `code` | — |
+| `module` | Модуль (base/addon) | `id` | — |
+| `model` | Модель | `id` | `module_id` |
+| `dataset` | Обучающий набор | `id` | `model_id` |
+| `run` | Запуск | `id` | `version_id`, `model_id` |
+| `result` | Результат запуска | `id` | `run_id` |
+| `check` | Проверка запуска | `id` | `run_id` |
+| `decision` | Решение по версии | `id` | `version_id` |
+
+## Проверки
+
+```bash
+cd apps/service/backend
+uv run pytest
+uv run ruff check .
+```
+
+## Структура
+
+```
+app/
+  main.py          создание FastAPI-приложения, CORS, lifespan и обработчики ошибок
+  api/router.py    сборка версий API под /api/v1
+  api/routes/      health, objects, versions
+  api/views.py     сборка ответов из записей хранилища
+  analysis/        разбор .s2p, прямая модель и статичный расчёт M/Q
+  clients/         подключения к Valkey и YDB
+  core/config.py   настройки через pydantic-settings
+  core/errors.py   единый формат ошибок и ServiceError
+  db/schema.py     схема данных YDB: таблицы, ключи и индексы (DDL)
+  db/models.py     Pydantic-модели строк YDB
+  db/mock_data.py  мок-данные для наполнения таблиц
+  db/init_tables.py создание таблиц в YDB (task db-init)
+  db/seed.py       наполнение таблиц мок-данными (task db-seed)
+  schemas/         Pydantic-схемы объектов, версий и расчёта
+  storage/         локальное хранилище JSON + файлы (.s2p, результаты)
+scripts/           генерация демонстрационного .s2p
+tests/             pytest + httpx TestClient
+```
+
+## Контракт ошибок
+
+Все ошибки возвращаются в одном виде, чтобы фронтенд мог показать причину:
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Некорректные параметры запроса",
+    "details": []
+  }
+}
+```
+
+`code` — машиночитаемый идентификатор: `http_404`, `validation_error`, `internal_error`.
+`details` присутствует только при наличии дополнительных данных.
+
+## Дальше по бэклогу
+
+`docs/taskfile.yaml` задаёт задачи BE-01…BE-10: схема хранения, версии фильтра, загрузка S2P,
+запуски, проверки, решения инженера. API-контракты (ARCH-02) фиксируются до реализации
+остальных маршрутов.

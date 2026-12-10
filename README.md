@@ -77,6 +77,59 @@ python -m apps.training.case02.evaluate_em data/ds_filter_12order --manifest art
 
 В `artifacts/case02/em-splits/` создаются `dev.json` и `holdout.json`. Отложенную выборку используют после выбора модели и фиксации настроек. При добавлении файлов существующие назначения не меняются, но состав выборок и отчёт нужно зафиксировать заново.
 
+## Платформа: API и интерфейс
+
+Сервис платформы разделён на два приложения:
+
+- `apps/service/backend` — FastAPI (Python 3.12, [uv](https://docs.astral.sh/uv/)) с
+  подключениями к Yandex Managed Service for Valkey и YDB и локальным хранилищем MVP;
+- `apps/service/frontend` — Next.js (App Router, TypeScript, Gravity UI).
+
+В интерфейсе объект создаётся через модальное окно, версия — через таймлайн; экран
+сравнения показывает реальные метрики двух расчётов, а журнал (`/journals`) — полную
+историю: объекты, версии, отказы загрузки, расчёты и решения.
+
+Требования: Python 3.12, uv, Node.js 20.9+ и npm. Установка и запуск из корня:
+
+```bash
+task install     # uv sync + npm install
+task dev         # FastAPI на :8000 и Next.js на :3000
+```
+
+Без Task доступны прямые команды:
+
+```bash
+cd apps/service/backend && uv run uvicorn app.main:app --reload --port 8000
+cd apps/service/frontend && npm run dev
+```
+
+Swagger — <http://localhost:8000/docs>, интерфейс — <http://localhost:3000>. Проверки:
+`task test` (pytest), `task lint` (ruff + eslint + tsc). Настройки бэкенда читаются из
+окружения с префиксом `CASE02_` (см. `apps/service/backend/.env.example`), фронтенд
+использует `NEXT_PUBLIC_API_BASE_URL`. Контракт ошибок и структура приложений описаны в
+README каждого приложения.
+
+`task build` собирает фронтенд (`next build`), `task preview` запускает его на :3000.
+`task check-deps` проверяет подключения к Valkey и YDB через
+`/api/v1/health/dependencies`. IAM-токен для YDB живёт около 12 часов, его перевыпускает
+`task token` (обновляет `~/my_token` и `.env` бэкенда).
+
+## Сценарий платформы (MVP)
+
+В интерфейсе работают создание объекта, создание версии через таймлайн и загрузка `.s2p`.
+Бэкенд проверяет файл, выполняет детерминированный (статичный) расчёт матрицы связи M и
+добротности Q по прямой модели кейса 02 и возвращает график S11/S21, четыре проверки,
+уровень доверия и схему резонаторов. LLM и локальная ML-модель в этот контур не входят.
+Демонстрационный файл: `apps/service/frontend/public/samples/ku-12-channel-3.s2p`
+(12 резонаторов, f0 12,73 ГГц, полоса 36 МГц). Данные MVP лежат в
+`apps/service/backend/storage/` (не попадает в git).
+
+`task valkey` поднимает локальный Valkey в Docker на случай работы без облака
+(`task valkey-down` останавливает контейнер, адрес переопределяется в
+`apps/service/backend/.env.local`). Облачный кластер `valkey-tls` создан с TLS и публичным
+IP и доступен с рабочей машины на порту 6380 с корневым сертификатом из
+`apps/service/backend/certs/`.
+
 ## Полезные ссылки
 
 - [Просмотр S-параметров](https://tersaeda.com/ru/tools/touchstone-viewer)
