@@ -115,3 +115,38 @@ def test_train_recipe_references_sources_without_invented_bounds(context, settin
     assert result["data_sources"] == ["v1", "v2"]
     assert result["ranges"]["out_of_range"] == ["Q"]
     assert result["ranges"]["bounds"] is None
+
+
+def test_llm_can_choose_another_allowed_method(monkeypatch, context, settings):
+    context["limits"]["algorithms"] = ["cnn_trf", "jax_m2"]
+    rule = recommendation(context)
+    proposal = {
+        "action": "tune_config",
+        "params": {**rule["params"], "algorithm": "jax_m2"},
+        "explanation": "выбран метод",
+        "based_on": ["run:r2"],
+    }
+    monkeypatch.setattr(llm_client, "_call_llm", lambda *args: json.dumps(proposal))
+    result = llm_client.decide_next_step(context, settings)
+    assert result["fallback"] is False
+    assert result["params"]["algorithm"] == "jax_m2"
+    assert "jax_m2" in result["explanation"]
+
+
+def test_llm_cannot_choose_rejected_method_or_change_config(monkeypatch, context, settings):
+    context["limits"]["algorithms"] = ["cnn_trf", "jax_m2"]
+    context["decisions"] = [
+        {"outcome": "rejected", "action": "tune_config", "params": {"algorithm": "jax_m2"}}
+    ]
+    rule = recommendation(context)
+    proposal = {
+        "action": "tune_config",
+        "params": {**rule["params"], "algorithm": "jax_m2"},
+        "explanation": "выбран метод",
+        "based_on": ["run:r2"],
+    }
+    monkeypatch.setattr(llm_client, "_call_llm", lambda *args: json.dumps(proposal))
+    assert llm_client.decide_next_step(context, settings)["params"]["algorithm"] == "cnn_trf"
+    proposal["params"]["algorithm"] = "cnn_trf"
+    proposal["params"]["config"] = {"max_nfev": 9999}
+    assert llm_client.decide_next_step(context, settings)["fallback"] is True

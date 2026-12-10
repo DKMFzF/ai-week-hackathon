@@ -7,6 +7,26 @@ from typing import Any
 CHECKS = ("conditions", "ranges", "reconstruction", "stability")
 MAX_STEPS = 3
 MAX_TUNES = 2
+RERUN_METHODS = ("cnn_trf", "trf", "jax_m2", "jax_m4s")
+
+
+def eligible_methods(context: dict[str, Any]) -> list[str]:
+    limits = context["limits"]
+    tried = limits.get("tried", [])
+    closed = limits.get("closed", [])
+    rejected = context.get("decisions", [])
+    return [
+        name
+        for name in limits.get("algorithms", [])
+        if name not in tried
+        and name not in closed
+        and not any(
+            d.get("outcome") == "rejected"
+            and d.get("action") == "tune_config"
+            and d.get("params", {}).get("algorithm") == name
+            for d in rejected
+        )
+    ]
 
 
 def check_statuses(checks: dict[str, Any]) -> dict[str, str]:
@@ -31,7 +51,6 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
     failed = [kind for kind in CHECKS if status[kind] == "fail"]
     unknown = [kind for kind in CHECKS if status[kind] == "unknown"]
     limits = context["limits"]
-    available = limits.get("algorithms", [])
     rejected = context.get("decisions", [])
     based = [f"run:{run['run_id']}", *[f"check:{key}" for key in CHECKS]]
     action, params = "escalate", {"reason": "Недостаточно данных для безопасного выбора"}
@@ -48,23 +67,7 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
         repeated = any(
             expect in item.get("failed", []) for item in context.get("prev_versions", [])
         )
-        tried = limits.get("tried", [])
-        closed = limits.get("closed", [])
-        candidate = next(
-            (
-                name
-                for name in available
-                if name not in tried
-                and name not in closed
-                and not any(
-                    d.get("outcome") == "rejected"
-                    and d.get("action") == "tune_config"
-                    and d.get("params", {}).get("algorithm") == name
-                    for d in rejected
-                )
-            ),
-            None,
-        )
+        candidate = next(iter(eligible_methods(context)), None)
         if (
             repeated
             and context["version"].get("source") != "bench"

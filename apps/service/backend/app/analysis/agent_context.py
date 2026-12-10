@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.analysis.agent_policy import CHECKS, MAX_STEPS, MAX_TUNES
+from app.analysis.agent_policy import CHECKS, MAX_STEPS, MAX_TUNES, RERUN_METHODS
 from app.analysis.ml import methods, ml_passport_applicable
 from app.core.config import Settings
 from app.storage import PlatformStore
@@ -67,10 +67,14 @@ def build_context(
                 }
             )
     available = [item for item in methods(settings) if item["available"]]
-    # Проверенные варианты: CNN + TRF использует те же исходные данные и серверные границы;
-    # TRF — независимый расчёт на той же сетке. Параметры задаёт сервер.
+    # JAX M2/M4s доступны при наличии их весов и зависимостей; настройки задаёт сервер.
+    preferred = (
+        ("jax_m2", "jax_m4s", "cnn_trf", "trf")
+        if runs and runs[-1]["model"].startswith("jax_")
+        else RERUN_METHODS
+    )
     candidates = (
-        [m for m in ("cnn_trf", "trf") if any(item["id"] == m for item in available)]
+        [m for m in preferred if any(item["id"] == m for item in available)]
         if obj and ml_passport_applicable(obj, version.get("source"))
         else []
     )

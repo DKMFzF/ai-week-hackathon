@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from app.agent.llm_client import build_train_recipe, decide_next_step, generate_report
 from app.analysis.agent_context import build_context
 from app.analysis.agent_demo import run_scenario, scenarios
-from app.analysis.agent_policy import MAX_STEPS
+from app.analysis.agent_policy import MAX_STEPS, RERUN_METHODS
 from app.analysis.ml import methods, ml_passport_applicable
 from app.analysis.s2p import parse_s2p
 from app.api.routes.objects import StoreDep
@@ -81,7 +81,7 @@ async def _work(app, version_id: str, action: str) -> None:
             decision = session["decisions"][-1]
             method = decision["params"]["algorithm"]
             available = {m["id"] for m in methods(settings) if m["available"]}
-            if method not in available or method not in ("cnn_trf", "trf"):
+            if method not in available or method not in RERUN_METHODS:
                 raise ValueError("Метод больше недоступен")
             path = store.root / version["s2p_path"]
             parsed = await run_in_threadpool(parse_s2p, path.read_bytes())

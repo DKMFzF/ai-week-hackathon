@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Literal
 
-from app.analysis.agent_policy import CHECKS, check_statuses, recommendation
+from app.analysis.agent_policy import CHECKS, check_statuses, eligible_methods, recommendation
 from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -112,8 +112,28 @@ def validate_agent_output(
             isinstance(item, str) for item in parsed["based_on"]
         ):
             raise LLMResponseError("Некорректное основание")
-        if parsed["action"] != expected["action"] or parsed["params"] != expected["params"]:
+        if parsed["action"] != expected["action"] or not isinstance(parsed["params"], dict):
             raise LLMResponseError("Предложение не соответствует разрешённому правилу")
+        if expected["action"] == "tune_config":
+            params = parsed["params"]
+            if (
+                set(params) != {"algorithm", "config", "expect"}
+                or params["algorithm"] not in eligible_methods(context)
+                or params["config"] != expected["params"]["config"]
+                or params["expect"] != expected["params"]["expect"]
+            ):
+                raise LLMResponseError("Метод или настройки не разрешены")
+            method = params["algorithm"]
+            expected = {
+                **expected,
+                "params": {**expected["params"], "algorithm": method},
+                "explanation": (
+                    f"Проверка {params['expect']} не пройдена; "
+                    f"предлагается расчёт методом {method}."
+                ),
+            }
+        elif parsed["params"] != expected["params"]:
+            raise LLMResponseError("Параметры действия не соответствуют правилу")
         return True, {**expected, "fallback": False}, ""
     except (ValueError, KeyError, TypeError) as exc:
         return False, None, str(exc)
