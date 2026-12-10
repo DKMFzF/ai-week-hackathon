@@ -56,7 +56,7 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
             result['error'] = {'code': 'incompatible_model', 'message': checks[0]['details']['reason']}
             return result
         service = InferenceService(checkpoint=config.get('checkpoint'), bounds=config.get('bounds'),
-                                   method_options=config.get('method_options'))
+                                   method_options=config.get('method_options'), source=source)
         response = service.infer_arrays(f, s, method=config.get('method', 'cnn'))
         result['method'] = response['method']
         if response['status'] != 'ok':

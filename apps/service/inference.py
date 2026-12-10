@@ -43,14 +43,17 @@ def _validation(input_status='unknown', parameter_status='unknown', rmse=None, r
 class InferenceService:
     """Настройки методов создаются бэкендом; вход каждого запроса — байты S2P."""
 
-    def __init__(self, checkpoint=None, bounds=None, *, methods=None, method_options=None):
+    def __init__(self, checkpoint=None, bounds=None, *, methods=None, method_options=None, source=None):
         self.checkpoint = Path(checkpoint) if checkpoint is not None else None
         self.bounds = bounds
+        self.source = source
         self.methods = {'cnn': self._cnn, 'trf': self._trf, 'cnn_trf': self._cnn_trf,
                         'de': self._de, 'de_nominal': self._de_nominal,
                         'de_trf': self._de_trf, 'de_trf_nominal': self._de_trf_nominal,
                         'cnn_local': self._cnn_local,
                         'jax_m0': self._jax_m0, 'jax_m1': self._jax_m1, 'jax_m2': self._jax_m2}
+        for name in ('jax_m2a', 'jax_m3', 'jax_m4', 'jax_m4s', 'jax_m0h', 'jax_m0hs', 'jax_q', 'jax_qc', 'jax_qh', 'jax_qch', 'jax_qhs', 'jax_qchs', 'jax_qfilter'):
+            self.methods[name] = lambda f, s, name=name: self._jax_extract(f, s, name)
         if methods:
             if self.methods.keys() & methods.keys():
                 raise ValueError('Нельзя заменить встроенный метод пользовательским')
@@ -88,7 +91,7 @@ class InferenceService:
 
     def _jax_extract(self, f, s, method):
         from modules.extract_mq.jax_case02.adapter import extract
-        return extract(f, s, method=method, checkpoint=self.checkpoint)
+        return extract(f, s, method=method, checkpoint=self.checkpoint, source=self.source)
 
     def _jax_m0(self, f, s):
         return self._jax_extract(f, s, 'jax_m0')
@@ -200,7 +203,7 @@ class InferenceService:
             return envelope
         envelope['validation']['input'] = 'pass'
         try:
-            uses_model = method in ('cnn', 'cnn_trf', 'cnn_local', 'jax_m1', 'jax_m2')
+            uses_model = method in ('cnn', 'cnn_trf', 'cnn_local') or (method.startswith('jax_') and method not in ('jax_m0', 'jax_m0h', 'jax_m0hs'))
             model_hash = _digest(self.checkpoint) if uses_model and self.checkpoint is not None else None
             envelope['method']['version'] = f'sha256:{model_hash}' if model_hash else '1.0'
             bounds_hash = None
@@ -208,10 +211,20 @@ class InferenceService:
                 lower, upper = self._bounds()
                 bounds_hash = hashlib.sha256(json.dumps(
                     [lower.tolist(), upper.tolist()], allow_nan=False, separators=(',', ':')).encode()).hexdigest()
+            extra_files = []
+            if method == 'jax_m3' and self.checkpoint is not None:
+                extra_files = ['cnn_seed1.npz', 'cnn_seed2.npz', 'sigma_z.json', 'sigma_s.json']
+            elif method in ('jax_q', 'jax_qc', 'jax_qh', 'jax_qch', 'jax_qhs', 'jax_qchs') and self.checkpoint is not None:
+                extra_files = ['q_heads.npz']
+            artifact_hashes = {name: _digest(self.checkpoint.parent / name) for name in extra_files}
             start = time.perf_counter()
             matrix, q, diagnostics = self.methods[method](frequencies, s)
             if model_hash and model_hash != _digest(self.checkpoint):
                 raise MethodFailure('Веса изменились во время расчёта')
+            if any(_digest(self.checkpoint.parent / name) != digest for name, digest in artifact_hashes.items()):
+                raise MethodFailure('Артефакты метода изменились во время расчёта')
+            if artifact_hashes:
+                diagnostics['artifact_sha256'] = artifact_hashes
             validate_parameters(matrix, q)
             reconstructed = forward_s(frequencies, matrix, q)
             if not np.isfinite(reconstructed).all():

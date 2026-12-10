@@ -7,10 +7,25 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from app.analysis.ml import ROOT, analyze_ml
+from app.analysis.ml import ROOT, analyze_ml, methods
 from app.analysis.s2p import S2PData
 from app.analysis.static import StaticResult, analyze
 from app.core.config import Settings
+
+
+def test_ensemble_and_quantum_require_their_extra_artifacts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.analysis.ml.importlib.util.find_spec", lambda name: object())
+    checkpoint = tmp_path / "cnn_seed0.npz"
+    checkpoint.write_bytes(b"placeholder")
+    entries = {item["id"]: item for item in methods(Settings(
+        _env_file=None, ml_jax_checkpoint=str(checkpoint)
+    ))}
+    assert not entries["jax_m3"]["available"]
+    assert "cnn_seed1.npz" in entries["jax_m3"]["reason"]
+    assert not entries["jax_q"]["available"]
+    assert "q_heads.npz" in entries["jax_q"]["reason"]
 
 
 def test_method_catalog_includes_static_and_reports_unconfigured(client: TestClient) -> None:

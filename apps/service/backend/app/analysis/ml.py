@@ -40,11 +40,25 @@ METHODS = {
     "jax_m0": "JAX: LM с номинала (M0)",
     "jax_m1": "JAX: CNN (M1)",
     "jax_m2": "JAX: CNN + LM (M2)",
+    "jax_m2a": "JAX: CNN + Adam (M2a)",
+    "jax_m3": "JAX: ансамбль + LM (M3)",
+    "jax_m4": "JAX: CNN + гомотопия (M4)",
+    "jax_m4s": "JAX: CNN + LM / гомотопия (M4′)",
+    "jax_m0h": "JAX: номинал + гомотопия (M0h)",
+    "jax_m0hs": "JAX: номинал + LM / гомотопия (M0h′)",
+    "jax_q": "Квантовая голова + LM (Q, симулятор)",
+    "jax_qc": "Классическая голова + LM (Qc)",
+    "jax_qh": "Квантовая голова + гомотопия (Qh, симулятор)",
+    "jax_qch": "Классическая голова + гомотопия (Qch)",
+    "jax_qhs": "Квантовая голова + LM / гомотопия (Qh′, симулятор)",
+    "jax_qchs": "Классическая голова + LM / гомотопия (Qch′)",
+    "jax_qfilter": "Квантовая модель фильтра + LM (симулятор)",
 }
 CNN_METHODS = {"cnn", "cnn_trf", "cnn_local"}
 BOUNDED_METHODS = {"trf", "cnn_trf", "de", "de_nominal", "de_trf", "de_trf_nominal", "cnn_local"}
-JAX_METHODS = {"jax_m0", "jax_m1", "jax_m2"}
-JAX_CNN_METHODS = {"jax_m1", "jax_m2"}
+JAX_METHODS = {name for name in METHODS if name.startswith("jax_")}
+JAX_CNN_METHODS = JAX_METHODS - {"jax_m0", "jax_m0h", "jax_m0hs"}
+QUANTUM_HEAD_METHODS = {"jax_q", "jax_qc", "jax_qh", "jax_qch", "jax_qhs", "jax_qchs"}
 
 
 def _file(value: str | None) -> Path | None:
@@ -72,6 +86,16 @@ def methods(settings: Settings) -> list[dict[str, Any]]:
             and _file(settings.ml_jax_checkpoint) is None
         ):
             reason = "Не заданы доступные веса JAX CNN на сервере"
+        if (reason is None and method in (JAX_CNN_METHODS | {"jax_m0h", "jax_m0hs"})
+                and importlib.util.find_spec("optax") is None):
+            reason = "Нет зависимости optax"
+        if reason is None and method in ({"jax_m3"} | QUANTUM_HEAD_METHODS):
+            weights = _file(settings.ml_jax_checkpoint).parent
+            names = (["cnn_seed1.npz", "cnn_seed2.npz", "sigma_z.json", "sigma_s.json"]
+                     if method == "jax_m3" else ["q_heads.npz"])
+            missing_files = [name for name in names if not (weights / name).is_file()]
+            if missing_files:
+                reason = "Нет файлов весов: " + ", ".join(missing_files)
         if reason is None and method in BOUNDED_METHODS and _file(settings.ml_bounds_file) is None:
             reason = "Не заданы границы параметров на сервере"
         result.append({"id": method, "title": title, "available": reason is None, "reason": reason})
