@@ -24,7 +24,12 @@ const CHECK_TONES: Record<CheckStatus, string> = {
 };
 
 function checkReason(check: CheckInfo): string {
-  return `${CHECK_STATUS_LABELS[check.status]} · ${check.reason}`;
+  const reason = check.reason?.trim();
+  const fallback =
+    check.status === "unknown"
+      ? "Для этой проверки нет данных."
+      : "Расчётный модуль не передал пояснение.";
+  return `${CHECK_STATUS_LABELS[check.status]} · ${reason || fallback}`;
 }
 
 /**
@@ -142,7 +147,7 @@ export function VersionAnalysis({ version }: { version: VersionDetail }) {
                 </div>
                 <div className="analysis__metric">
                   <Text variant="caption-2" color="secondary" className="eyebrow">
-                    f0 / полоса
+                    f0 / полоса по S21 (−3 дБ)
                   </Text>
                   <Text variant="subheader-1">
                     {formatGhz(analysis.metrics.measured_f0_hz)} /{" "}

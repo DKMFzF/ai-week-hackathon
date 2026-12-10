@@ -12,22 +12,43 @@ from app.storage import PlatformStore
 
 def _checks(analysis: dict[str, Any] | None) -> dict[str, Any]:
     if not analysis:
-        return {key: {"status": "unknown", "passed": None} for key in CHECKS}
+        return {
+            key: {
+                "status": "unknown",
+                "passed": None,
+                "reason": "Проверка не выполнена или нет данных.",
+            }
+            for key in CHECKS
+        }
     raw = (analysis.get("ml_result") or {}).get("checks") or analysis.get("checks") or []
     result = {}
     for check in raw:
         status = check.get("status", "unknown")
         details = check.get("details") or {}
+        reason = details.get("reason", check.get("reason"))
+        if not isinstance(reason, str) or not reason.strip():
+            reason = (
+                "Проверка не выполнена или нет данных."
+                if status == "unknown"
+                else "Расчётный модуль не передал пояснение."
+            )
         result[check["kind"]] = {
             "status": status,
             "passed": {"pass": True, "fail": False}.get(status),
             "value": check.get("value"),
             "threshold": check.get("threshold"),
-            "reason": details.get("reason", check.get("reason", "")),
+            "reason": reason,
             **{key: details[key] for key in ("out_of_range", "weak_params") if key in details},
         }
     for key in CHECKS:
-        result.setdefault(key, {"status": "unknown", "passed": None})
+        result.setdefault(
+            key,
+            {
+                "status": "unknown",
+                "passed": None,
+                "reason": "Проверка не выполнена или нет данных.",
+            },
+        )
     return result
 
 
@@ -48,6 +69,7 @@ def build_context(
                 "model": details.get("method"),
                 "config": (details.get("diagnostics") or {}).get("options", {}),
                 "trust": run.get("trust"),
+                "trust_reason": run.get("trust_reason"),
                 "checks": _checks(analysis),
                 "error": run.get("error_text"),
             }
@@ -69,7 +91,7 @@ def build_context(
     available = [item for item in methods(settings) if item["available"]]
     # JAX M2/M4s доступны при наличии их весов и зависимостей; настройки задаёт сервер.
     preferred = (
-        ("jax_m2", "jax_m4s", "cnn_trf", "trf")
+        ("jax_m2", "jax_m4s", "jax_m3", "jax_m4", "jax_m2a")
         if runs and runs[-1]["model"].startswith("jax_")
         else RERUN_METHODS
     )

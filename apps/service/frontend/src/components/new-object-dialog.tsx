@@ -20,10 +20,10 @@ const INITIAL: FormState = {
   name: "",
   n_resonators: "12",
   f0_ghz: "12,73",
-  bw_mhz: "36",
+  bw_mhz: "41",
   channel_no: "",
   parent_assembly_id: "",
-  topology: "chain",
+  topology: "case02",
 };
 
 function parseNumber(value: string): number {
@@ -88,12 +88,14 @@ export function NewObjectDialog({
         bw_hz: bwHz,
         channel_no: form.channel_no ? Number.parseInt(form.channel_no, 10) : null,
         parent_assembly_id: form.parent_assembly_id.trim() || null,
-        ...(form.topology === "case02" ? {
-          topology: [
-            ...Array.from({ length: 11 }, (_, i) => [i + 1, i + 2]),
-            [2, 11], [3, 10], [4, 9], [5, 8],
-          ],
-        } : {}),
+        ...(form.topology === "case02"
+          ? {
+              topology: [
+                ...Array.from({ length: 11 }, (_, i) => [i + 1, i + 2]),
+                [2, 11], [3, 10], [4, 9], [5, 8],
+              ],
+            }
+          : {}),
       });
       setForm(INITIAL);
       setSubmitting(false);
@@ -144,7 +146,8 @@ export function NewObjectDialog({
                 type="number"
                 value={form.n_resonators}
                 onUpdate={(value) => setForm((current) => ({
-                  ...current, n_resonators: value,
+                  ...current,
+                  n_resonators: value,
                   topology: Number(value) === 12 ? current.topology : "chain",
                 }))}
               />
@@ -162,32 +165,6 @@ export function NewObjectDialog({
               />
             </div>
           </div>
-
-          {nResonators === 12 && (
-            <div className="jv__field">
-              <Text variant="caption-2" color="secondary" className="eyebrow">
-                Топология
-              </Text>
-              <Select
-                size="l"
-                width="max"
-                value={[form.topology]}
-                onUpdate={(value) => setForm((current) => ({
-                  ...current,
-                  topology: value[0] === "case02" ? "case02" : "chain",
-                  ...(value[0] === "case02" ? { f0_ghz: "12,73", bw_mhz: "41" } : {}),
-                }))}
-              >
-                <Select.Option value="chain">Цепочка</Select.Option>
-                <Select.Option value="case02">Кейс 02: цепочка и перекрёстные связи</Select.Option>
-              </Select>
-              {form.topology === "case02" && (
-                <Text variant="caption-2" color="secondary">
-                  Связи 2–11, 3–10, 4–9, 5–8; для ML-модели нужны 12,73 ГГц и полоса 41 МГц.
-                </Text>
-              )}
-            </div>
-          )}
 
           <div className="jv__row">
             <div className="jv__field">
@@ -230,6 +207,35 @@ export function NewObjectDialog({
               title="Статичный модуль рассчитан на 12 резонаторов"
               message="Объект можно создать, но при загрузке версии расчёт остановится с причиной «топология не поддерживается»."
             />
+          )}
+
+          {nResonators === 12 && (
+            <div className="jv__field">
+              <Text variant="caption-2" color="secondary" className="eyebrow">
+                Топология
+              </Text>
+              <Select
+                size="l"
+                width="max"
+                value={[form.topology]}
+                onUpdate={(value) => {
+                  const topology = value[0] === "case02" ? "case02" : "chain";
+                  setForm((current) => ({
+                    ...current,
+                    topology,
+                    ...(topology === "case02" ? { f0_ghz: "12,73", bw_mhz: "41" } : {}),
+                  }));
+                }}
+              >
+                <Select.Option value="chain">Цепочка</Select.Option>
+                <Select.Option value="case02">Кейс 02: цепочка и перекрёстные связи</Select.Option>
+              </Select>
+              {form.topology === "case02" && (
+                <Text variant="caption-2" color="secondary">
+                  Для методов кейса 02: f0 12,73 ГГц, полоса 41 МГц, связи 2–11, 3–10, 4–9 и 5–8.
+                </Text>
+              )}
+            </div>
           )}
 
           {error && <Alert theme="danger" title="Объект не создан" message={error} />}

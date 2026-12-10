@@ -26,11 +26,33 @@ import type {
 } from "@/lib/types";
 
 const SAMPLE_URL = "/samples/ku-12-channel-3.s2p";
+const SYNTHETIC_SAMPLE_URL = "/samples/case02-synthetic.s2p";
 const STATIC_METHOD = "static-m12-v1";
+const TOP_METHODS = [
+  { id: "jax_m2", label: "M2 · CNN + LM" },
+  { id: "jax_m4s", label: "M4′ · выбор лучшего уточнения" },
+  { id: "jax_m3", label: "M3 · ансамбль + LM" },
+  { id: "jax_m4", label: "M4 · гомотопия" },
+  { id: "jax_m2a", label: "M2a · CNN + Adam" },
+] as const;
+const CASE02_EDGES = new Set([
+  ...Array.from({ length: 11 }, (_, i) => `${i + 1}-${i + 2}`),
+  "2-11", "3-10", "4-9", "5-8",
+]);
+
+function hasCase02Passport(object: FilterObject): boolean {
+  const edges = new Set(object.topology.map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`));
+  return object.n_resonators === 12
+    && Math.abs(object.f0_hz - 12.73e9) <= 1
+    && Math.abs(object.bw_hz - 41e6) <= 1
+    && edges.size === CASE02_EDGES.size
+    && [...CASE02_EDGES].every((edge) => edges.has(edge));
+}
 
 /**
  * Страница создания версии объекта. Форма источника и образца, описание
- * изменений, выбор метода и загрузка .s2p для расчёта M и Q.
+ * изменений и загрузка .s2p. Файл проверяется бэкендом, после чего сразу
+ * выполняется статичный расчёт M и Q.
  */
 export function NewVersion({ object }: { object: FilterObject }) {
   const router = useRouter();
@@ -42,6 +64,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
     change_note: "",
   });
   const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
   const [methods, setMethods] = useState<MlMethod[] | null>(null);
@@ -57,15 +80,20 @@ export function NewVersion({ object }: { object: FilterObject }) {
       })
       .catch((caught: unknown) => {
         if (!controller.signal.aborted) {
-          setMethodsError(caught instanceof Error ? caught.message : "Ошибка загрузки");
+          setMethodsError(caught instanceof Error ? caught.message : "Не удалось загрузить методы");
         }
       });
     return () => controller.abort();
   }, [methodsAttempt]);
 
-  const method = selectedMethod || methods?.find((item) => item.available)?.id || "";
-  const methodAvailable = methods?.some((item) => item.id === method && item.available) ?? false;
-  const incompatibleSource = method !== "" && method !== STATIC_METHOD && fields.source === "bench";
+  const methodById = new Map((methods ?? []).map((item) => [item.id, item]));
+  const selectedIsML = selectedMethod !== "" && selectedMethod !== STATIC_METHOD;
+  const passportMatches = hasCase02Passport(object);
+  const sourceSupportsML = fields.source === "synthetic" || fields.source === "cst";
+  const selectedIsAvailable = selectedMethod === STATIC_METHOD
+    || methodById.get(selectedMethod)?.available === true;
+  const canUseSelectedMethod = selectedIsAvailable
+    && (!selectedIsML || (passportMatches && sourceSupportsML));
 
   function update<K extends keyof VersionCreateFields>(
     key: K,
@@ -75,7 +103,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
   }
 
   async function handleSubmit() {
-    if (!file || !fields.change_note.trim() || !methodAvailable || incompatibleSource) {
+    if (!file || !fields.change_note.trim() || !selectedMethod || !canUseSelectedMethod) {
       return;
     }
     setSubmitting(true);
@@ -85,7 +113,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
     form.set("sample_no", fields.sample_no);
     form.set("assembly_state", fields.assembly_state);
     form.set("change_note", fields.change_note.trim());
-    form.set("method", method);
+    form.set("method", selectedMethod);
     form.set("file", file);
 
     try {
@@ -98,7 +126,7 @@ export function NewVersion({ object }: { object: FilterObject }) {
   }
 
   const issues = errorIssues(error);
-  const canSubmit = Boolean(file && fields.change_note.trim() && methodAvailable && !incompatibleSource) && !submitting;
+  const canSubmit = Boolean(file && selectedMethod && fields.change_note.trim() && canUseSelectedMethod) && !submitting;
 
   return (
     <div className="jv">
@@ -115,40 +143,100 @@ export function NewVersion({ object }: { object: FilterObject }) {
 
       <div className="jv__grid">
         <div className="surface surface_white jv__form">
-          <div className="jv__field">
-            <Text variant="caption-2" color="secondary" className="eyebrow">
-              Метод расчёта
-            </Text>
-            {methodsError ? (
-              <Alert
-                theme="danger"
-                title="Не удалось загрузить методы"
-                message={
-                  <Flex direction="column" gap="spacing-2">
-                    <Text variant="body-1">{methodsError}</Text>
-                    <Button onClick={() => { setMethodsError(null); setMethodsAttempt((n) => n + 1); }}>
-                      Повторить
-                    </Button>
-                  </Flex>
-                }
-              />
-            ) : (
-              <Select
-                size="l"
-                width="max"
-                value={method ? [method] : []}
-                disabled={!methods || submitting}
-                placeholder={!methods ? "Загрузка методов…" : "Нет доступных методов"}
-                onUpdate={(value) => setSelectedMethod(value[0] ?? "")}
+          {file && (
+            <div className="jv__field">
+              <Text variant="caption-2" color="secondary" className="eyebrow">
+                Пять рекомендуемых методов
+              </Text>
+              <Text variant="body-1" color="secondary">
+                Выберите метод для этого файла. После расчёта ИИ-агент предложит следующий шаг.
+              </Text>
+              {!passportMatches && (
+                <Alert
+                  theme="warning"
+                  title="Паспорт объекта не подходит для пяти ML-методов"
+                  message="Создайте объект с топологией «Кейс 02», 12 резонаторами, частотой 12,73 ГГц и полосой 41 МГц. Для текущего объекта доступен статический расчёт."
+                />
+              )}
+              {!sourceSupportsML && (
+                <Alert
+                  theme="info"
+                  title="Выберите источник файла"
+                  message="Для пяти ML-методов выберите ниже источник «Синтетика» или «Расчёт CST». Для стендового замера доступен статический расчёт."
+                />
+              )}
+              {methodsError ? (
+                <Alert
+                  theme="danger"
+                  title="Не удалось загрузить методы"
+                  message={
+                    <Flex direction="column" gap="spacing-2">
+                      <Text variant="body-1">{methodsError}</Text>
+                      <Button onClick={() => { setMethodsError(null); setMethodsAttempt((n) => n + 1); }}>
+                        Повторить
+                      </Button>
+                    </Flex>
+                  }
+                />
+              ) : (
+                <Flex gap="spacing-2" wrap>
+                  {TOP_METHODS.map((method) => {
+                    const actual = methodById.get(method.id);
+                    const compatible = passportMatches && sourceSupportsML;
+                    const disabled = !actual?.available || !compatible || submitting;
+                    const reason = !actual?.available
+                      ? actual?.reason ?? "Метод недоступен на сервере"
+                      : !passportMatches
+                        ? "Нужен паспорт кейса 02: 12,73 ГГц, 41 МГц и заданная топология"
+                        : !sourceSupportsML
+                          ? "Для ML выберите синтетику или расчёт CST"
+                          : undefined;
+                    return (
+                      <Flex key={method.id} direction="column" gap="spacing-1">
+                        <Button
+                          view={selectedMethod === method.id ? "action" : "outlined"}
+                          disabled={disabled}
+                          onClick={() => setSelectedMethod(method.id)}
+                        >
+                          {method.label}
+                        </Button>
+                        {reason && methods && !actual?.available && (
+                          <Text variant="caption-2" color="secondary">{reason}</Text>
+                        )}
+                      </Flex>
+                    );
+                  })}
+                </Flex>
+              )}
+              <Button
+                view={selectedMethod === STATIC_METHOD ? "action" : "normal"}
+                disabled={submitting}
+                onClick={() => setSelectedMethod(STATIC_METHOD)}
               >
-                {methods?.map((item) => (
-                  <Select.Option key={item.id} value={item.id} disabled={!item.available}>
-                    {item.title}{!item.available && item.reason ? ` — ${item.reason}` : ""}
-                  </Select.Option>
-                ))}
-              </Select>
-            )}
-          </div>
+                Статический расчёт M и Q
+              </Button>
+              {selectedMethod === STATIC_METHOD && (
+                <Text variant="body-1">Выбран статический расчёт M и Q.</Text>
+              )}
+              {selectedIsML && canUseSelectedMethod && (
+                <Text variant="body-1">
+                  Выбран метод: {TOP_METHODS.find((item) => item.id === selectedMethod)?.label}.
+                </Text>
+              )}
+              {selectedIsML && !canUseSelectedMethod && (
+                <Alert
+                  theme="warning"
+                  title="Метод не подходит к паспорту или источнику"
+                  message={!passportMatches
+                    ? "Выберите для объекта топологию кейса 02, f0 12,73 ГГц и полосу 41 МГц."
+                    : "Для ML-метода укажите источник «Синтетика» или «Расчёт CST»."}
+                />
+              )}
+              {!selectedMethod && (
+                <Text variant="caption-2" color="secondary">Метод ещё не выбран.</Text>
+              )}
+            </div>
+          )}
           <div className="jv__field">
             <Text variant="caption-2" color="secondary" className="eyebrow">
               Источник
@@ -165,13 +253,6 @@ export function NewVersion({ object }: { object: FilterObject }) {
                 </Select.Option>
               ))}
             </Select>
-            {incompatibleSource && (
-              <Alert
-                theme="warning"
-                title="Источник не поддерживается выбранной моделью"
-                message="Для ML-моделей выберите синтетические данные или расчёт CST. Данные стенда доступны для статичного расчёта."
-              />
-            )}
           </div>
 
           <div className="jv__field">
@@ -221,12 +302,21 @@ export function NewVersion({ object }: { object: FilterObject }) {
             accept={[".s2p"]}
             multiple={false}
             disabled={submitting}
-            onUpdateAccepted={(items) => setFile(items[0] ?? null)}
+            onUpdateAccepted={(items) => {
+              setFile(items[0] ?? null);
+              setFileError(null);
+              setSelectedMethod("");
+            }}
+            onUpdateRejected={() => {
+              setFile(null);
+              setSelectedMethod("");
+              setFileError("Выберите один файл с расширением .s2p.");
+            }}
           >
             <div className="jv__drop-content">
               <Text variant="subheader-2">Файл .s2p</Text>
               <Text variant="body-1" color="secondary">
-                проверим формат, единицы частоты и сетку
+                Нажмите здесь или перетащите файл. Проверим формат и сетку частот.
               </Text>
               {file && (
                 <Text variant="caption-2" color="secondary">
@@ -235,18 +325,25 @@ export function NewVersion({ object }: { object: FilterObject }) {
               )}
             </div>
           </FileDropZone>
+          {fileError && <Alert theme="danger" title="Файл не выбран" message={fileError} />}
 
           <div className="surface surface_gray jv__sample">
             <Flex direction="column" gap="spacing-2">
               <Text variant="caption-2" color="secondary" className="eyebrow">
-                Демонстрационный файл
+                Примеры файлов
               </Text>
               <Text variant="body-1">
-                12 резонаторов · f0 12,73 ГГц · полоса 36 МГц. Проходит проверку и статичный
-                расчёт.
+                Для пяти ML-методов: синтетика, 12 резонаторов, топология «Кейс 02»,
+                f0 12,73 ГГц и полоса 41 МГц. После загрузки выберите источник «Синтетика».
+              </Text>
+              <Link className="jv__sample-link" href={SYNTHETIC_SAMPLE_URL} download>
+                Скачать пример для ML · 41 МГц
+              </Link>
+              <Text variant="body-1">
+                Для статического расчёта: 12 резонаторов, f0 12,73 ГГц и полоса 36 МГц.
               </Text>
               <Link className="jv__sample-link" href={SAMPLE_URL} download>
-                Скачать пример .s2p
+                Скачать пример для статического расчёта · 36 МГц
               </Link>
             </Flex>
           </div>

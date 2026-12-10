@@ -131,10 +131,11 @@ export const JOURNAL_KIND_META: Record<
   "decision.accepted": { label: "решение", theme: "success" },
 };
 
-export const TRUST_RANK: Record<Exclude<TrustLevel, "unknown">, number> = {
+export const TRUST_RANK: Record<TrustLevel, number> = {
   green: 3,
   yellow: 2,
   red: 1,
+  unknown: 0,
 };
 
 /** Короткий статус запуска для карточки версии. */

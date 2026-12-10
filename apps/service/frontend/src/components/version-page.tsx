@@ -40,12 +40,17 @@ export function VersionPage({ versionId }: { versionId: string }) {
   if (!current?.version) {
     return <PageLoading label="Загружаем результат расчёта…" />;
   }
-  return <>
-    <VersionAnalysis version={current.version} />
-    <div className="surface surface_white">
-      <AgentRecommendation versionId={versionId} onRunChange={() => {
-        void getVersion(versionId).then((version) => setState({ id: versionId, version }));
-      }} />
-    </div>
-  </>;
+  return (
+    <>
+      <VersionAnalysis version={current.version} />
+      <div className="surface surface_white">
+        <AgentRecommendation
+          versionId={versionId}
+          onRunChange={() => {
+            void getVersion(versionId).then((version) => setState({ id: versionId, version }));
+          }}
+        />
+      </div>
+    </>
+  );
 }

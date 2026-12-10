@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from apps.service.inference import InferenceService
-from docs.case02_reference import POSITIONS
+from docs.case02_reference import POSITIONS, matrix_group_errors
 
 
 def _check(kind, status='unknown', value=None, threshold=None, reason='', **details):
@@ -74,7 +74,9 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
                        not (ranges[name][0] <= value <= ranges[name][1])]
             status = 'fail' if outside else 'unknown' if missing else 'pass'
             return _check('ranges', status, len(outside), 0,
-                          'Проверка диапазонов параметров', out_of_range=outside, missing_ranges=missing)
+                          'Предварительные диапазоны синтетического обучения' +
+                          (': вне диапазона ' + ', '.join(outside) if outside else ': параметры внутри диапазонов'),
+                          out_of_range=outside, missing_ranges=missing)
 
         output = response['result']
         checks[1] = range_check(output)
@@ -94,8 +96,38 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
             raise ValueError('Некорректный порог восстановления в паспорте')
         checks[2] = _check('reconstruction', 'unknown' if limit is None else
                            ('pass' if recon <= limit else 'fail'), recon, limit,
-                           'Комплексный RMSE для S11, S21 и S22; порог требует калибровки')
-        checks[3] = _check('stability', reason='Уровень возмущений и пороги устойчивости не откалиброваны')
+                           (f'Комплексный RMSE S11, S21, S22: {recon:.6g}; '
+                            + (f'предварительный порог {limit:.6g}' if limit is not None else 'порог не задан')))
+        stability = passport.get('thresholds', {}).get('stability')
+        if stability is None:
+            checks[3] = _check('stability', reason='Уровень возмущений и пороги устойчивости не заданы')
+        else:
+            noise_level = float(stability['noise_level'])
+            m_limit = float(stability['max_group_mae'])
+            q_limit = float(stability['max_q_relative_change'])
+            samples = int(stability['samples'])
+            if not all(np.isfinite(v) and v > 0 for v in (noise_level, m_limit, q_limit)) or samples < 1:
+                raise ValueError('Некорректные настройки проверки устойчивости в паспорте')
+            rng = np.random.default_rng(int(stability.get('seed', 42)))
+            m_errors, q_errors = [], []
+            for _ in range(samples):
+                noise = noise_level * (rng.standard_normal(s.shape) + 1j * rng.standard_normal(s.shape)) / np.sqrt(2)
+                retry = service.infer_arrays(f, s + noise, method=config.get('method', 'cnn'))
+                if retry['status'] != 'ok':
+                    checks[3] = _check('stability', reason='Повторный расчёт с возмущением не завершён',
+                                       error=retry.get('error'))
+                    break
+                perturbed = retry['result']
+                m_errors.append(max(matrix_group_errors(output['M'], perturbed['M']).values()))
+                q_errors.append(abs(float(perturbed['Q']) - float(output['Q'])) / float(output['Q']))
+            else:
+                m_change, q_change = max(m_errors), max(q_errors)
+                checks[3] = _check('stability', 'pass' if m_change <= m_limit and q_change <= q_limit else 'fail',
+                                   m_change, m_limit,
+                                   f'Предварительная проверка: шум {noise_level:g}, изменение M {m_change:.6g} '
+                                   f'(порог {m_limit:g}), Q {q_change * 100:.3g}% (порог {q_limit * 100:g}%)',
+                                   q_relative_change=q_change, q_threshold=q_limit,
+                                   noise_level=noise_level, samples=samples)
         statuses = [item['status'] for item in checks]
         if statuses[0] == 'fail' or statuses[2] == 'fail':
             trust, reason = 'red', 'Не пройдена проверка применимости или восстановления'
@@ -105,6 +137,8 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
             trust, reason = 'yellow', 'Не пройдена проверка диапазонов или устойчивости'
         else:
             trust, reason = 'green', 'Все четыре проверки пройдены'
+        if (passport.get('calibration') or {}).get('status') == 'experimental':
+            reason += '; предварительные критерии, инженерная калибровка не проводилась'
         if refinement is not None:
             response['diagnostics']['automatic_refinement'] = refinement
         pred = output['s_reconstructed']

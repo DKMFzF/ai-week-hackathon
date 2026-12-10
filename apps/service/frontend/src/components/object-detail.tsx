@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { AgentDemos } from "@/components/agent-demos";
-import { AgentRecommendation } from "@/components/agent-recommendation";
 import { VersionTimeline } from "@/components/version-timeline";
 import {
   ASSEMBLY_LABELS,
@@ -162,12 +160,20 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
         <Col size={[12, { m: 6 }]}>
           <Card view="outlined" padding="spacing-5" height="100%">
             <Flex direction="column" gap="spacing-3" height="100%">
-              <AgentRecommendation key={selected.id} versionId={selected.id} />
+              <Flex direction="column" gap="spacing-1">
+                <Text variant="caption-2" color="secondary" className="eyebrow">
+                  ИИ-агент · следующий шаг
+                </Text>
+                <Text variant="subheader-2">Не подключён</Text>
+                <Text variant="body-1" color="secondary">
+                  Сейчас работают создание версий, проверка .s2p и статичный расчёт M и Q.
+                  Рекомендации LLM появятся в следующем этапе.
+                </Text>
+              </Flex>
             </Flex>
           </Card>
         </Col>
       </Row>
-      <Card view="outlined" padding="spacing-5"><AgentDemos /></Card>
     </div>
   );
 }

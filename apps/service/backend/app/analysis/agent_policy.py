@@ -7,7 +7,7 @@ from typing import Any
 CHECKS = ("conditions", "ranges", "reconstruction", "stability")
 MAX_STEPS = 3
 MAX_TUNES = 2
-RERUN_METHODS = ("cnn_trf", "trf", "jax_m2", "jax_m4s")
+RERUN_METHODS = ("jax_m2", "jax_m4s", "jax_m3", "jax_m4", "jax_m2a")
 
 
 def eligible_methods(context: dict[str, Any]) -> list[str]:
@@ -58,6 +58,9 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
     if not unknown and not failed:
         action, params = "accept_result", {"caveats": []}
         explanation = "Все четыре проверки пройдены; результат можно принять."
+        if "предварительные критерии" in (run.get("trust_reason") or ""):
+            params = {"caveats": ["Пороги предварительные и не откалиброваны инженером"]}
+            explanation = "Все четыре проверки пройдены по предварительным критериям; требуется инженерная оценка."
     elif not unknown and failed == ["stability"] and checks["stability"].get("weak_params"):
         action = "accept_result"
         params = {"caveats": checks["stability"]["weak_params"]}

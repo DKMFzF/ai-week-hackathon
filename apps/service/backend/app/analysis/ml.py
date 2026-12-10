@@ -15,6 +15,7 @@ from app.analysis.static import (
     STATIC_MODEL_ID,
     STATIC_MODEL_TITLE,
     StaticResult,
+    _band_edges,
     _chart,
     _detuning_level,
     _s21_metrics,
@@ -198,21 +199,34 @@ def analyze_ml(
         "reconstruction": "Восстановление S",
         "stability": "Устойчивость",
     }
-    checks = [
-        {
-            "kind": item["kind"],
-            "title": check_titles[item["kind"]],
-            "status": item["status"],
-            "value": item["value"],
-            "threshold": item["threshold"],
-            "reason": item["details"].get("reason", ""),
-        }
-        for item in response["checks"]
-    ]
+    checks = []
+    for item in response["checks"]:
+        details = item.get("details") or {}
+        reason = details.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            reason = (
+                "Проверка не выполнена или нет данных."
+                if item["status"] == "unknown"
+                else "Расчётный модуль не передал пояснение."
+            )
+        checks.append(
+            {
+                "kind": item["kind"],
+                "title": check_titles[item["kind"]],
+                "status": item["status"],
+                "value": item.get("value"),
+                "threshold": item.get("threshold"),
+                "reason": reason,
+            }
+        )
     trust, reason = response["trust"]["status"], response["trust"]["reason"]
     metrics = _s21_metrics(data, f0_hz=record["f0_hz"], bw_hz=record["bw_hz"])
+    s21_db = 20 * np.log10(np.maximum(np.abs(data.s[:, 1, 0]), 1e-15))
+    edges = _band_edges(data.frequencies_hz, s21_db, int(np.argmax(s21_db)))
     metrics.update(
-        {"q": q, "response_rms": response["metrics"]["complex_rmse"], "n_points": data.n_points}
+        {"q": q, "response_rms": response["metrics"]["complex_rmse"], "n_points": data.n_points,
+         "measured_f0_hz": (edges[0] + edges[1]) / 2 if edges else None,
+         "measured_bw_hz": edges[1] - edges[0] if edges else None}
     )
     payload = {
         "model": method,
