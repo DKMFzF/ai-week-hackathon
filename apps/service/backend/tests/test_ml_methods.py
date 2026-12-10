@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.analysis.ml import ROOT, analyze_ml, methods
-from app.analysis.s2p import S2PData
+from app.analysis.s2p import S2PData, parse_s2p
 from app.analysis.static import StaticResult, analyze
 from app.core.config import Settings
 
@@ -161,3 +161,67 @@ def test_adapter_preserves_unknown_and_response(monkeypatch: pytest.MonkeyPatch)
     record["bw_hz"] = 36e6
     with pytest.raises(ValueError, match="паспорту"):
         analyze_ml(data, record, "synthetic", "jax_m0", Settings())
+
+
+class _StubInference:
+    """Заглушка инференса: до весов доходит только пройденная проверка условий."""
+
+    def __init__(self, **options: object) -> None:
+        self.options = options
+
+    def infer_arrays(self, frequencies, s, *, method: str = "cnn") -> dict:
+        return {
+            "status": "error",
+            "method": {"name": method, "version": None},
+            "error": {"code": "method_failed", "message": "веса в тесте не заданы"},
+        }
+
+
+def _load_plugin():
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    return pytest.importorskip("modules.extract_mq.module")
+
+
+def test_plugin_conditions_accept_sweep_wider_than_passport_band(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plugin = _load_plugin()
+    monkeypatch.setattr(plugin, "InferenceService", _StubInference)
+    data = parse_s2p((Path(__file__).parent / "fixtures" / "ku-12-channel-3.s2p").read_bytes())
+    passport = plugin.load_passport()
+    result = plugin.run(
+        inputs={
+            "s_params": {"f_hz": data.frequencies_hz, "s": data.s},
+            "topology_id": passport["topology"]["id"],
+            "source": "cst",
+        },
+        config={"method": "jax_m2"},
+        passport=passport,
+    )
+    assert data.frequencies_hz[0] < passport["band_hz"][0]
+    assert data.frequencies_hz[-1] > passport["band_hz"][1]
+    conditions = result["checks"][0]
+    assert conditions["kind"] == "conditions"
+    assert conditions["status"] == "pass"
+    assert result["error"]["code"] == "method_failed"
+
+
+def test_plugin_conditions_reject_sweep_narrower_than_passport_band() -> None:
+    plugin = _load_plugin()
+    passport = plugin.load_passport()
+    grid = np.linspace(12.70e9, 12.76e9, 101)
+    result = plugin.run(
+        inputs={
+            "s_params": {"f_hz": grid, "s": np.zeros((grid.size, 2, 2), dtype=complex)},
+            "topology_id": passport["topology"]["id"],
+            "source": "cst",
+        },
+        config={"method": "jax_m2"},
+        passport=passport,
+    )
+    conditions = result["checks"][0]
+    assert conditions["status"] == "fail"
+    assert conditions["details"]["reason"] == "Частотная сетка не покрывает полосу паспорта"
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "incompatible_model"

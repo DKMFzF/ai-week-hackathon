@@ -8,6 +8,11 @@ import numpy as np
 from apps.service.inference import InferenceService
 from docs.case02_reference import POSITIONS, matrix_group_errors
 
+# Границы сетки сравниваются с полосой паспорта с точностью до герца: методы
+# интерполируют вход на свою сетку обучения, поэтому такая же поправка стоит
+# в проверке покрытия обучающей сетки (apps/service/test/case02.py).
+FREQUENCY_TOLERANCE_HZ = 1.0
+
 
 def _check(kind, status='unknown', value=None, threshold=None, reason='', **details):
     return {'kind': kind, 'status': status, 'value': value, 'threshold': threshold,
@@ -47,10 +52,11 @@ def run(inputs: dict, config: dict, passport: dict) -> dict:
             reasons.append('Топология не поддерживается')
         if source not in passport['input_sources']:
             reasons.append('Источник не поддерживается')
-        if f[0] < band[0] or f[-1] > band[1]:
-            reasons.append('Частотная сетка выходит за полосу паспорта')
+        if (f[0] > band[0] + FREQUENCY_TOLERANCE_HZ
+                or f[-1] < band[1] - FREQUENCY_TOLERANCE_HZ):
+            reasons.append('Частотная сетка не покрывает полосу паспорта')
         checks[0] = _check('conditions', 'fail' if reasons else 'pass',
-                           reason='; '.join(reasons) if reasons else 'Топология, источник и полоса соответствуют паспорту')
+                           reason='; '.join(reasons) if reasons else 'Топология, источник и покрытие полосы соответствуют паспорту')
         if reasons:
             result['trust'] = {'status': 'red', 'reason': checks[0]['details']['reason']}
             result['error'] = {'code': 'incompatible_model', 'message': checks[0]['details']['reason']}
