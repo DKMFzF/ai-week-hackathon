@@ -263,7 +263,7 @@ DECISION = Table(
         Column("action", "Utf8"),
         Column("params", "Json"),
         Column("explanation", "Utf8"),
-        Column("based_on", "Utf8"),
+        Column("based_on", "Json"),
         Column("outcome", "Utf8"),
         Column("decided_by", "Utf8"),
         Column("decided_at", "Timestamp"),

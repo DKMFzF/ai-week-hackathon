@@ -86,7 +86,9 @@ def test_approved_recommendation_reruns_module_and_records_parent(client, monkey
         return [{"id": "cnn_trf", "title": "CNN + TRF", "available": True, "reason": None}]
 
     monkeypatch.setattr(agent_context, "methods", available)
+    monkeypatch.setattr(agent_context, "ml_passport_applicable", lambda *_: True)
     monkeypatch.setattr(route, "methods", available)
+    monkeypatch.setattr(route, "ml_passport_applicable", lambda *_: True)
     monkeypatch.setattr(route, "parse_s2p", lambda content: content)
 
     async def fake_run(store, settings, record, version, parsed, method, **kwargs):
@@ -220,3 +222,35 @@ def test_real_static_run_produces_persisted_recommendation_and_reports(client, m
         time.sleep(0.01)
     assert state["customer_report"]["audience"] == "customer"
     assert state["decisions"][0]["outcome"] == "accepted"
+
+
+def test_catalog_does_not_offer_incompatible_ml_methods(client, monkeypatch):
+    import app.analysis.agent_context as agent_context
+
+    monkeypatch.setattr(
+        agent_context,
+        "methods",
+        lambda _: [{"id": "cnn_trf", "available": True, "title": "CNN + TRF", "reason": None}],
+    )
+    store = client.app.state.store
+    obj = store.create_object(
+        name="wrong topology", n_resonators=10, f0_hz=1e9, bw_hz=1e6, topology=[]
+    )
+    ver = store.create_version(obj["id"], source="cst", s2p_content=b"data")
+    store.create_run(
+        ver["id"],
+        status="done",
+        model="static-m12-v1",
+        trust="red",
+        analysis={
+            "checks": [
+                {"kind": "conditions", "status": "pass"},
+                {"kind": "reconstruction", "status": "fail"},
+            ]
+        },
+    )
+    from app.core.config import get_settings
+
+    ctx = agent_context.build_context(store, ver, {"steps": 0}, get_settings())
+    assert ctx["limits"]["algorithms"] == []
+    assert "tune_config" not in ctx["limits"]["allowed"]

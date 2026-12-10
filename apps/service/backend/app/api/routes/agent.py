@@ -17,7 +17,7 @@ from app.agent.llm_client import build_train_recipe, decide_next_step, generate_
 from app.analysis.agent_context import build_context
 from app.analysis.agent_demo import run_scenario, scenarios
 from app.analysis.agent_policy import MAX_STEPS
-from app.analysis.ml import methods
+from app.analysis.ml import methods, ml_passport_applicable
 from app.analysis.s2p import parse_s2p
 from app.api.routes.objects import StoreDep
 from app.api.routes.versions import _run_analysis
@@ -86,6 +86,8 @@ async def _work(app, version_id: str, action: str) -> None:
             path = store.root / version["s2p_path"]
             parsed = await run_in_threadpool(parse_s2p, path.read_bytes())
             record = store.get_object(version["object_id"])
+            if not record or not ml_passport_applicable(record, version.get("source")):
+                raise ValueError("Метод не подходит по паспорту изделия")
             runs = store.list_runs(version_id)
             before = next((r for r in runs if r["id"] == decision["run_id"]), None)
             attempt_key = json.dumps(
@@ -115,6 +117,8 @@ async def _work(app, version_id: str, action: str) -> None:
                     attempt_key=attempt_key,
                 )
                 after = store.latest_run(version_id)
+            if after:
+                session["last_run_id"] = after["id"]
             # Если ожидаемая проверка не улучшилась, больше не предлагаем этот метод.
             if before and after and decision["params"]["expect"] == "reconstruction":
 
@@ -131,6 +135,13 @@ async def _work(app, version_id: str, action: str) -> None:
 
                 old, new = value(before), value(after)
                 if new is None or old is None or new >= old:
+                    session["closed"].append(method)
+            elif before and after and decision["params"]["expect"] == "ranges":
+                analysis = store.read_analysis(after) or {}
+                check = next(
+                    (c for c in analysis.get("checks", []) if c.get("kind") == "ranges"), {}
+                )
+                if check.get("status") != "pass":
                     session["closed"].append(method)
             action = "recommend"
         if action == "recommend":
@@ -163,9 +174,22 @@ async def _work(app, version_id: str, action: str) -> None:
                 session["steps"] += 1
                 store.save_agent_session(version_id, session)
                 selected = await run_in_threadpool(decide_next_step, context, settings)
-                selected.update(id=f"proposal-{uuid4().hex}", run_id=run["id"])
-                pending_decision = {**selected, "outcome": "pending"}
-                session.update(status="pending", proposal=selected, message=None)
+                repeated = any(
+                    item.get("outcome") == "rejected"
+                    and item.get("action") == selected["action"]
+                    and item.get("params") == selected["params"]
+                    for item in session["decisions"]
+                )
+                if repeated:
+                    session.update(
+                        status="complete",
+                        proposal=None,
+                        message="Доступные варианты исчерпаны; требуется решение инженера.",
+                    )
+                else:
+                    selected.update(id=f"proposal-{uuid4().hex}", run_id=run["id"])
+                    pending_decision = {**selected, "outcome": "pending"}
+                    session.update(status="pending", proposal=selected, message=None)
         elif action in ("report_engineer", "report_customer"):
             context = build_context(store, version, session, settings)
             if session["decisions"]:

@@ -18,6 +18,7 @@ type AgentState = {
   version_id: string;
   status: "idle" | "processing" | "pending" | "complete" | "unavailable" | "error";
   steps: number;
+  last_run_id?: string;
   message?: string | null;
   proposal: Proposal | null;
   decisions: (Proposal & { outcome: "accepted" | "rejected" })[];
@@ -74,7 +75,7 @@ export function AgentRecommendation({ versionId, onRunChange }: { versionId: str
         const message = JSON.parse(event.data) as { type: string; state?: AgentState };
         if (message.type !== "agent.state" || !message.state) return;
         const next = message.state;
-        const runId = next.proposal?.run_id;
+        const runId = next.last_run_id ?? next.proposal?.run_id;
         if (runId && lastRun.current && lastRun.current !== runId) onRunChangeRef.current?.();
         if (runId) lastRun.current = runId;
         setState(next);

@@ -171,7 +171,7 @@ class Decision(BaseModel):
     action: str | None = None
     params: Any | None = None
     explanation: str | None = None
-    based_on: str | None = None
+    based_on: Any | None = None
     outcome: DecisionOutcome | None = None
     decided_by: str | None = None
     decided_at: datetime | None = None

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.analysis.agent_policy import CHECKS, MAX_STEPS, MAX_TUNES
-from app.analysis.ml import methods
+from app.analysis.ml import methods, ml_passport_applicable
 from app.core.config import Settings
 from app.storage import PlatformStore
 
@@ -69,9 +69,20 @@ def build_context(
     available = [item for item in methods(settings) if item["available"]]
     # Проверенные варианты: CNN + TRF использует те же исходные данные и серверные границы;
     # TRF — независимый расчёт на той же сетке. Параметры задаёт сервер.
-    candidates = [m for m in ("cnn_trf", "trf") if any(item["id"] == m for item in available)]
+    candidates = (
+        [m for m in ("cnn_trf", "trf") if any(item["id"] == m for item in available)]
+        if obj and ml_passport_applicable(obj, version.get("source"))
+        else []
+    )
     tried = [run["model"] for run in runs]
     decisions = session.get("decisions", [])
+    tried.extend(
+        d.get("params", {}).get("algorithm")
+        for d in decisions
+        if d.get("outcome") == "accepted"
+        and d.get("action") == "tune_config"
+        and d.get("params", {}).get("algorithm")
+    )
     tunes = sum(
         d.get("outcome") == "accepted" and d.get("action") == "tune_config" for d in decisions
     )

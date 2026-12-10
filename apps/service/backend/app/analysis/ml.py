@@ -102,13 +102,19 @@ def methods(settings: Settings) -> list[dict[str, Any]]:
             and _file(settings.ml_jax_checkpoint) is None
         ):
             reason = "Не заданы доступные веса JAX CNN на сервере"
-        if (reason is None and method in (JAX_CNN_METHODS | {"jax_m0h", "jax_m0hs"})
-                and importlib.util.find_spec("optax") is None):
+        if (
+            reason is None
+            and method in (JAX_CNN_METHODS | {"jax_m0h", "jax_m0hs"})
+            and importlib.util.find_spec("optax") is None
+        ):
             reason = "Нет зависимости optax"
         if reason is None and method in ({"jax_m3"} | QUANTUM_HEAD_METHODS):
             weights = _file(settings.ml_jax_checkpoint).parent
-            names = (["cnn_seed1.npz", "cnn_seed2.npz", "sigma_z.json", "sigma_s.json"]
-                     if method == "jax_m3" else ["q_heads.npz"])
+            names = (
+                ["cnn_seed1.npz", "cnn_seed2.npz", "sigma_z.json", "sigma_s.json"]
+                if method == "jax_m3"
+                else ["q_heads.npz"]
+            )
             missing_files = [name for name in names if not (weights / name).is_file()]
             if missing_files:
                 reason = "Нет файлов весов: " + ", ".join(missing_files)
@@ -128,6 +134,28 @@ def _bounds(settings: Settings) -> Any:
     return bounds.tolist()
 
 
+def compatible_with_passport(record: dict[str, Any], passport: dict[str, Any]) -> bool:
+    """Проверить характеристики объекта, от которых зависит применимость ML."""
+    expected_edges = {(i, i + 1) for i in range(1, 12)} | {(2, 11), (3, 10), (4, 9), (5, 8)}
+    edges = {tuple(sorted(pair)) for pair in record.get("topology", [])}
+    return bool(
+        record["n_resonators"] == 12
+        and edges == expected_edges
+        and np.isclose(record["f0_hz"], passport["f0_hz"], rtol=0, atol=1)
+        and np.isclose(record["bw_hz"], passport["bw_hz"], rtol=0, atol=1)
+    )
+
+
+def ml_passport_applicable(record: dict[str, Any], source: str | None) -> bool:
+    """Не предлагать ML-метод, если его паспорт недоступен или не подходит."""
+    try:
+        passport_path = ROOT / "modules" / "extract_mq" / "passport.json"
+        passport = json.loads(passport_path.read_text(encoding="utf-8"))
+        return source in passport["input_sources"] and compatible_with_passport(record, passport)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def analyze_ml(
     data: S2PData, record: dict[str, Any], source: str, method: str, settings: Settings
 ) -> StaticResult:
@@ -136,14 +164,7 @@ def analyze_ml(
     from modules.extract_mq.module import load_passport, run
 
     passport = load_passport()
-    expected_edges = {(i, i + 1) for i in range(1, 12)} | {(2, 11), (3, 10), (4, 9), (5, 8)}
-    edges = {tuple(sorted(pair)) for pair in record.get("topology", [])}
-    if (
-        record["n_resonators"] != 12
-        or edges != expected_edges
-        or not np.isclose(record["f0_hz"], passport["f0_hz"], rtol=0, atol=1)
-        or not np.isclose(record["bw_hz"], passport["bw_hz"], rtol=0, atol=1)
-    ):
+    if not compatible_with_passport(record, passport):
         raise IncompatibleModel(
             "Топология, центральная частота или полоса не соответствуют паспорту ML"
         )
