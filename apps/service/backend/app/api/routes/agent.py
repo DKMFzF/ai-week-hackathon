@@ -13,10 +13,10 @@ from fastapi import APIRouter, Request, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
+from app.agent.llm_client import build_train_recipe, decide_next_step, generate_report
 from app.analysis.agent_context import build_context
 from app.analysis.agent_demo import run_scenario, scenarios
-from app.analysis.agent_llm import explain
-from app.analysis.agent_policy import MAX_STEPS, recommendation
+from app.analysis.agent_policy import MAX_STEPS
 from app.analysis.ml import methods
 from app.analysis.s2p import parse_s2p
 from app.api.routes.objects import StoreDep
@@ -86,23 +86,35 @@ async def _work(app, version_id: str, action: str) -> None:
             path = store.root / version["s2p_path"]
             parsed = await run_in_threadpool(parse_s2p, path.read_bytes())
             record = store.get_object(version["object_id"])
-            before = store.latest_run(version_id)
-            await _run_analysis(
-                store,
-                settings,
-                record,
-                version,
-                parsed,
-                method,
-                parent_run_id=before["id"] if before else None,
-                expect=decision["params"]["expect"],
-                attempt_key=json.dumps(
-                    {"method": method, "config": decision["params"].get("config", {})},
-                    sort_keys=True,
-                    separators=(",", ":"),
-                ),
+            runs = store.list_runs(version_id)
+            before = next((r for r in runs if r["id"] == decision["run_id"]), None)
+            attempt_key = json.dumps(
+                {"method": method, "config": decision["params"].get("config", {})},
+                sort_keys=True,
+                separators=(",", ":"),
             )
-            after = store.latest_run(version_id)
+            after = next(
+                (
+                    r
+                    for r in runs
+                    if r.get("parent_run_id") == decision["run_id"]
+                    and r.get("attempt_key") == attempt_key
+                ),
+                None,
+            )
+            if after is None:
+                await _run_analysis(
+                    store,
+                    settings,
+                    record,
+                    version,
+                    parsed,
+                    method,
+                    parent_run_id=decision["run_id"],
+                    expect=decision["params"]["expect"],
+                    attempt_key=attempt_key,
+                )
+                after = store.latest_run(version_id)
             # Если ожидаемая проверка не улучшилась, больше не предлагаем этот метод.
             if before and after and decision["params"]["expect"] == "reconstruction":
 
@@ -130,6 +142,16 @@ async def _work(app, version_id: str, action: str) -> None:
                     proposal=None,
                 )
             elif session["steps"] >= MAX_STEPS:
+                context = build_context(store, version, session, settings)
+                context["final_decision"] = {
+                    "action": "escalate",
+                    "params": {},
+                    "outcome": "pending",
+                    "fallback": True,
+                }
+                session["engineer_report"] = await run_in_threadpool(
+                    generate_report, context, "engineer", settings
+                )
                 session.update(
                     status="complete",
                     proposal=None,
@@ -137,12 +159,26 @@ async def _work(app, version_id: str, action: str) -> None:
                 )
             else:
                 context = build_context(store, version, session, settings)
-                selected = recommendation(context)
-                selected = await run_in_threadpool(explain, context, selected, settings)
+                # Резервируем вызов до обращения к LLM, чтобы рестарт не обошёл лимит.
                 session["steps"] += 1
+                store.save_agent_session(version_id, session)
+                selected = await run_in_threadpool(decide_next_step, context, settings)
                 selected.update(id=f"proposal-{uuid4().hex}", run_id=run["id"])
                 pending_decision = {**selected, "outcome": "pending"}
                 session.update(status="pending", proposal=selected, message=None)
+        elif action in ("report_engineer", "report_customer"):
+            context = build_context(store, version, session, settings)
+            if session["decisions"]:
+                context["final_decision"] = session["decisions"][-1]
+            audience = "engineer" if action == "report_engineer" else "customer"
+            if (
+                audience == "engineer"
+                and context.get("final_decision", {}).get("action") == "train_request"
+            ):
+                session["draft"] = build_train_recipe(context, settings)
+            report = await run_in_threadpool(generate_report, context, audience, settings)
+            session[f"{audience}_report"] = report
+            session.update(status="complete", message="Решение инженера сохранено")
         store.save_agent_session(version_id, session, decision=pending_decision)
     except Exception:
         logger.exception("Ошибка обработки рекомендации для версии %s", version_id)
@@ -180,10 +216,17 @@ async def start_agent(version_id: str, store: StoreDep, request: Request) -> dic
         return session
     if session["status"] == "processing" and version_id in _jobs(request.app):
         return session
-    if session["steps"] >= MAX_STEPS:
+    if session["steps"] >= MAX_STEPS and session["status"] != "processing":
         raise ServiceError(409, "agent_limit", "Лимит обращений агента исчерпан")
-    _start_job(request.app, version_id, "recommend")
+    operation = session.get("operation") if session["status"] == "processing" else None
+    operation = (
+        operation
+        if operation in ("recommend", "calculate", "report_engineer", "report_customer")
+        else "recommend"
+    )
+    _start_job(request.app, version_id, operation)
     session.update(status="processing", message="Подготовка рекомендации")
+    session["operation"] = operation
     store.save_agent_session(version_id, session)
     return session
 
@@ -213,26 +256,34 @@ async def decide(
     elif proposal["action"] == "tune_config":
         next_action = "calculate"
     else:
-        next_action = None
-        if proposal["action"] == "train_request":
-            session["draft"] = {
-                "mode": "finetune",
-                "status": "draft",
-                "version_id": version_id,
-                "reason": proposal["params"].get("reason"),
-                "based_on": proposal["based_on"],
-            }
+        next_action = "report_engineer"
     if next_action:
         _start_job(request.app, version_id, next_action)
+        session["operation"] = next_action
         session.update(
             status="processing",
             message="Выполняется расчёт"
             if next_action == "calculate"
+            else "Подготовка отчёта"
+            if next_action == "report_engineer"
             else "Подготовка рекомендации",
         )
     else:
         session.update(status="complete", message="Решение инженера сохранено")
     store.save_agent_session(version_id, session, decision=decision)
+    return session
+
+
+@router.post("/versions/{version_id}/report")
+async def customer_report(version_id: str, store: StoreDep, request: Request) -> dict:
+    _version(store, version_id)
+    session = _session(store, version_id)
+    if session["status"] != "complete" or not session["decisions"]:
+        raise ServiceError(409, "decision_required", "Сначала сохраните решение инженера")
+    _start_job(request.app, version_id, "report_customer")
+    session["operation"] = "report_customer"
+    session.update(status="processing", message="Подготовка отчёта для заказчика")
+    store.save_agent_session(version_id, session)
     return session
 
 
@@ -247,6 +298,14 @@ async def agent_ws(websocket: WebSocket, version_id: str) -> None:
     if store.get_version(version_id) is None:
         await websocket.close(code=1008)
         return
+    saved = _session(store, version_id)
+    operation = saved.get("operation")
+    if (
+        saved["status"] == "processing"
+        and version_id not in _jobs(websocket.app)
+        and operation in ("recommend", "calculate", "report_engineer", "report_customer")
+    ):
+        _start_job(websocket.app, version_id, operation)
     await websocket.accept()
     previous = None
     try:

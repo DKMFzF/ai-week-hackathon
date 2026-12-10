@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env", ".env.local"), env_prefix="CASE02_", extra="ignore"
+        env_file=(".env", ".env.local"), env_prefix="CASE02_", extra="ignore", populate_by_name=True
     )
 
     app_name: str = "Case 02 API"

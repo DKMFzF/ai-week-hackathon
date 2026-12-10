@@ -22,6 +22,17 @@ type AgentState = {
   proposal: Proposal | null;
   decisions: (Proposal & { outcome: "accepted" | "rejected" })[];
   draft?: { mode: string; reason?: string } | null;
+  engineer_report?: AgentReport | null;
+  customer_report?: AgentReport | null;
+};
+
+type AgentReport = {
+  title: string;
+  what_computed: string;
+  trust_summary: string;
+  unreliable_and_caveats: string;
+  decision_and_next_step: string;
+  fallback: boolean;
 };
 
 const ACTIONS: Record<string, string> = {
@@ -108,6 +119,18 @@ export function AgentRecommendation({ versionId, onRunChange }: { versionId: str
     } finally { setBusy(false); }
   }
 
+  async function createCustomerReport() {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/v1/versions/${encodeURIComponent(versionId)}/report`, { method: "POST" });
+      if (!response.ok) throw new Error("Не удалось подготовить отчёт");
+      setState(await response.json() as AgentState);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Не удалось подготовить отчёт");
+    } finally { setBusy(false); }
+  }
+
   const proposal = state?.proposal;
   return (
     <Flex direction="column" gap="spacing-3">
@@ -130,8 +153,22 @@ export function AgentRecommendation({ versionId, onRunChange }: { versionId: str
       </>}
       {state?.message && state.status !== "processing" && <Text>{state.message}</Text>}
       {state?.draft && <Alert theme="info" title="Черновик запроса на дообучение" message={state.draft.reason ?? "Сохранён для ML-специалиста"} />}
+      {state?.engineer_report && <Report report={state.engineer_report} />}
+      {state?.status === "complete" && state.engineer_report && <Button disabled={busy} onClick={() => void createCustomerReport()}>Подготовить отчёт для заказчика</Button>}
+      {state?.customer_report && <Report report={state.customer_report} />}
       {!!state?.decisions.length && <Text variant="caption-1" color="secondary">Решений в истории: {state.decisions.length} · обращений агента: {state.steps} из 3</Text>}
       {error && <Alert theme="danger" title="Ошибка" message={error} />}
     </Flex>
   );
+}
+
+function Report({ report }: { report: AgentReport }) {
+  return <Flex direction="column" gap="spacing-2">
+    <Text variant="subheader-1">{report.title}</Text>
+    <Text>{report.what_computed}</Text>
+    <Text>{report.trust_summary}</Text>
+    <Text>{report.unreliable_and_caveats}</Text>
+    <Text>{report.decision_and_next_step}</Text>
+    {report.fallback && <Text variant="caption-1" color="secondary">Отчёт по резервному шаблону</Text>}
+  </Flex>;
 }
