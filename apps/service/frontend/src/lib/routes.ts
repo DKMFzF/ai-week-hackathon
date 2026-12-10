@@ -18,8 +18,10 @@ export function objectHref(objectId: string): string {
 }
 
 /** Форма создания версии: `/objects/version/new/?object=<objectId>`. */
-export function newVersionHref(objectId: string): string {
-  return `${NEW_VERSION_ROUTE}?object=${encodeURIComponent(objectId)}`;
+export function newVersionHref(objectId: string, method?: string): string {
+  const query = new URLSearchParams({ object: objectId });
+  if (method) query.set("method", method);
+  return `${NEW_VERSION_ROUTE}?${query.toString()}`;
 }
 
 /** Страница анализа версии: `/objects/version/?id=<versionId>`. */

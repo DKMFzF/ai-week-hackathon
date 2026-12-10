@@ -136,6 +136,7 @@ def build_context(
         "decisions": decisions,
         "prev_versions": previous[-3:],
         "limits": {
+            "intent": session.get("intent", "recommend"),
             "steps_left": max(0, MAX_STEPS - session.get("steps", 0)),
             "allowed": allowed,
             "algorithms": candidates,

@@ -1,9 +1,11 @@
 "use client";
 
 import { Alert, Button, Flex, Label, Spin, Text } from "@gravity-ui/uikit";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { API_BASE_URL } from "@/lib/api";
+import { newVersionHref } from "@/lib/routes";
 
 type Proposal = {
   id: string;
@@ -45,7 +47,7 @@ const ACTIONS: Record<string, string> = {
   escalate: "Передать инженеру",
 };
 
-export function AgentRecommendation({ versionId, onRunChange }: { versionId: string; onRunChange?: () => void }) {
+export function AgentRecommendation({ versionId, objectId, onRunChange, autoStart = true }: { versionId: string; objectId?: string; onRunChange?: () => void; autoStart?: boolean }) {
   const [state, setState] = useState<AgentState | null>(null);
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,7 +81,7 @@ export function AgentRecommendation({ versionId, onRunChange }: { versionId: str
         if (runId && lastRun.current && lastRun.current !== runId) onRunChangeRef.current?.();
         if (runId) lastRun.current = runId;
         setState(next);
-        if (next.status === "idle") {
+        if (next.status === "idle" && autoStart) {
           void fetch(`${API_BASE_URL}${path}/start`, { method: "POST" }).catch(() => {
             if (!stopped) setError("Не удалось запустить рекомендации");
           });
@@ -102,7 +104,22 @@ export function AgentRecommendation({ versionId, onRunChange }: { versionId: str
       if (ping) clearInterval(ping);
       socket?.close();
     };
-  }, [versionId]);
+  }, [versionId, autoStart]);
+
+  async function requestImprovement() {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/v1/versions/${encodeURIComponent(versionId)}/agent/suggest?intent=improve`, { method: "POST" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: { message?: string } } | null;
+        throw new Error(body?.error?.message ?? "Не удалось запросить рекомендацию");
+      }
+      setState(await response.json() as AgentState);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Не удалось запросить рекомендацию");
+    } finally { setBusy(false); }
+  }
 
   async function decide(outcome: "accepted" | "rejected") {
     if (!state?.proposal) return;
@@ -137,6 +154,11 @@ export function AgentRecommendation({ versionId, onRunChange }: { versionId: str
     <Flex direction="column" gap="spacing-3">
       <Text variant="caption-2" color="secondary" className="eyebrow">ИИ-агент · следующий шаг</Text>
       {!connected && <Text variant="body-1" color="secondary">Подключаемся к рекомендациям…</Text>}
+      {!autoStart && state && ["idle", "complete", "error", "unavailable"].includes(state.status) && state.steps < 3 && (
+        <Button view="action" disabled={!connected || busy} onClick={() => void requestImprovement()}>
+          Подобрать метод с ИИ
+        </Button>
+      )}
       {state?.status === "processing" && <Flex alignItems="center" gap="spacing-2"><Spin size="s" /><Text>{state.message}</Text></Flex>}
       {proposal && <>
         <Flex alignItems="center" gap="spacing-2" wrap>
@@ -148,7 +170,14 @@ export function AgentRecommendation({ versionId, onRunChange }: { versionId: str
         {Array.isArray(proposal.params.caveats) && proposal.params.caveats.length > 0 && <Text>Оговорки: {proposal.params.caveats.join(", ")}</Text>}
         <Text variant="caption-1" color="secondary">Основание: {proposal.based_on.join(", ")}</Text>
         <Flex gap="spacing-2" wrap>
-          <Button view="action" disabled={busy} onClick={() => void decide("accepted")}>Принять</Button>
+          {proposal.action === "tune_config" && typeof proposal.params.algorithm === "string" && objectId && (
+            <Button component={Link} href={newVersionHref(objectId, proposal.params.algorithm)} view="action" disabled={busy}>
+              Создать новую версию с этим методом
+            </Button>
+          )}
+          <Button view={proposal.action === "tune_config" && objectId ? "normal" : "action"} disabled={busy} onClick={() => void decide("accepted")}>
+            {proposal.action === "tune_config" && objectId ? "Повторить текущую версию" : "Принять"}
+          </Button>
           <Button disabled={busy} onClick={() => void decide("rejected")}>Отклонить</Button>
         </Flex>
       </>}

@@ -71,11 +71,19 @@ def recommendation(context: dict[str, Any]) -> dict[str, Any]:
     action, params = "escalate", {"reason": "Недостаточно данных для безопасного выбора"}
     explanation = "Требуется рассмотрение инженером."
     if not unknown and not failed:
-        action, params = "accept_result", {"caveats": []}
-        explanation = "Все четыре проверки пройдены; результат можно принять."
-        if "предварительные критерии" in (run.get("trust_reason") or ""):
-            params = {"caveats": ["Пороги предварительные и не откалиброваны инженером"]}
-            explanation = "Все четыре проверки пройдены по предварительным критериям; требуется инженерная оценка."
+        candidate = next(iter(eligible_methods(context)), None)
+        if (limits.get("intent") == "improve" and "tune_config" in limits["allowed"]
+                and candidate and checks["reconstruction"].get("value") is not None):
+            action = "tune_config"
+            params = {"algorithm": candidate, "config": {}, "expect": "reconstruction"}
+            explanation = (f"Все проверки пройдены. Для сравнения предлагается повторить расчёт "
+                           f"({METHOD_LABELS.get(candidate, candidate)}); улучшение не гарантировано.")
+        else:
+            action, params = "accept_result", {"caveats": []}
+            explanation = "Все четыре проверки пройдены; результат можно принять."
+            if "предварительные критерии" in (run.get("trust_reason") or ""):
+                params = {"caveats": ["Пороги предварительные и не откалиброваны инженером"]}
+                explanation = "Все четыре проверки пройдены по предварительным критериям; требуется инженерная оценка."
     elif not unknown and failed == ["stability"] and checks["stability"].get("weak_params"):
         action = "accept_result"
         params = {"caveats": checks["stability"]["weak_params"]}

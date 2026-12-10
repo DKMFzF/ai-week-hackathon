@@ -54,7 +54,7 @@ function hasCase02Passport(object: FilterObject): boolean {
  * изменений и загрузка .s2p. Файл проверяется бэкендом, после чего сразу
  * выполняется статичный расчёт M и Q.
  */
-export function NewVersion({ object }: { object: FilterObject }) {
+export function NewVersion({ object, suggestedMethod }: { object: FilterObject; suggestedMethod?: string | null }) {
   const router = useRouter();
   const isFirstVersion = object.versions.length === 0;
   const [fields, setFields] = useState<VersionCreateFields>({
@@ -69,7 +69,9 @@ export function NewVersion({ object }: { object: FilterObject }) {
   const [submitting, setSubmitting] = useState(false);
   const [methods, setMethods] = useState<MlMethod[] | null>(null);
   const [methodsError, setMethodsError] = useState<string | null>(null);
-  const [selectedMethod, setSelectedMethod] = useState("");
+  const [selectedMethod, setSelectedMethod] = useState(() =>
+    TOP_METHODS.some((method) => method.id === suggestedMethod) ? suggestedMethod ?? "" : "",
+  );
   const [methodsAttempt, setMethodsAttempt] = useState(0);
 
   useEffect(() => {
@@ -143,6 +145,13 @@ export function NewVersion({ object }: { object: FilterObject }) {
 
       <div className="jv__grid">
         <div className="surface surface_white jv__form">
+          {suggestedMethod && selectedMethod && !file && (
+            <Alert
+              theme="info"
+              title="Метод перенесён из рекомендации"
+              message={`Предложен ${TOP_METHODS.find((item) => item.id === selectedMethod)?.label ?? selectedMethod}. Загрузите файл и выберите источник, чтобы продолжить.`}
+            />
+          )}
           {file && (
             <div className="jv__field">
               <Text variant="caption-2" color="secondary" className="eyebrow">
@@ -305,11 +314,9 @@ export function NewVersion({ object }: { object: FilterObject }) {
             onUpdateAccepted={(items) => {
               setFile(items[0] ?? null);
               setFileError(null);
-              setSelectedMethod("");
             }}
             onUpdateRejected={() => {
               setFile(null);
-              setSelectedMethod("");
               setFileError("Выберите один файл с расширением .s2p.");
             }}
           >

@@ -133,12 +133,15 @@ def validate_agent_output(
             method = params["algorithm"]
             expect_label = CHECK_LABELS.get(params["expect"], params["expect"])
             method_label = METHOD_LABELS.get(method, method)
+            passed = check_statuses(context["history"][-1]["checks"])[params["expect"]] == "pass"
             expected = {
                 **expected,
                 "params": {**expected["params"], "algorithm": method},
                 "explanation": (
-                    f"Проверка {expect_label} не пройдена; "
-                    f"предлагается повторить расчёт ({method_label})."
+                    f"Все проверки пройдены. Для сравнения предлагается повторить расчёт "
+                    f"({method_label}); улучшение не гарантировано."
+                    if passed else
+                    f"Проверка {expect_label} не пройдена; предлагается повторить расчёт ({method_label})."
                 ),
             }
         elif parsed["params"] != expected["params"]:

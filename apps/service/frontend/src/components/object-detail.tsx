@@ -1,20 +1,23 @@
 "use client";
 
-import { Button, Card, Col, Flex, Label, Row, Spin, Text } from "@gravity-ui/uikit";
+import { Alert, Button, Card, Col, Flex, Label, Row, Spin, Text } from "@gravity-ui/uikit";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { AgentRecommendation } from "@/components/agent-recommendation";
 import { VersionTimeline } from "@/components/version-timeline";
+import { API_BASE_URL, getVersion } from "@/lib/api";
 import {
   ASSEMBLY_LABELS,
   SOURCE_LABELS,
   STATUS_META,
   TRUST_META,
+  CHECK_STATUS_LABELS,
   formatDate,
 } from "@/lib/format";
 import { newVersionHref, versionHref } from "@/lib/routes";
-import type { FilterObject, VersionSummary } from "@/lib/types";
+import type { FilterObject, VersionDetail, VersionSummary } from "@/lib/types";
 
 function versionDescription(version: VersionSummary): string {
   const parts = [
@@ -37,6 +40,60 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
   const latest = object.versions[object.versions.length - 1];
   const [selectedId, setSelectedId] = useState(latest?.id ?? "");
   const selected = object.versions.find((version) => version.id === selectedId) ?? latest;
+  const [detail, setDetail] = useState<VersionDetail | null>(null);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selected?.id) return;
+    const controller = new AbortController();
+    getVersion(selected.id, controller.signal)
+      .then(setDetail)
+      .catch(() => { if (!controller.signal.aborted) setDetail(null); });
+    return () => controller.abort();
+  }, [selected?.id]);
+
+  async function downloadReport(versionId: string) {
+    setReportBusy(true);
+    setReportError(null);
+    try {
+      const version = await getVersion(versionId);
+      const response = await fetch(`${API_BASE_URL}/api/v1/versions/${encodeURIComponent(versionId)}/agent`);
+      if (!response.ok) throw new Error("Не удалось получить состояние агента");
+      const agent = await response.json() as {
+        proposal?: { explanation?: string; action?: string; params?: { algorithm?: string }; fallback?: boolean } | null;
+        engineer_report?: { title: string; what_computed: string; trust_summary: string; unreliable_and_caveats: string; decision_and_next_step: string } | null;
+      };
+      const analysis = version.analysis;
+      const lines = [
+        "ОТЧЁТ ПО РАСЧЁТУ", `Объект: ${version.object.name}`, `Версия: ${version.label} (${version.id})`,
+        `Файл: ${version.s2p_filename ?? "не указан"}`, `Метод: ${analysis?.model_title ?? version.run?.model ?? "не указан"}`,
+        `Статус запуска: ${version.run?.status ?? "нет расчёта"}`,
+        `Доверие: ${analysis ? TRUST_META[analysis.trust].label : version.run?.trust_reason ?? "нет данных"}`,
+        ...(analysis ? [analysis.trust_reason, `Q: ${analysis.metrics.q ?? "нет данных"}`,
+          `Потери, дБ: ${analysis.metrics.insertion_loss_db ?? "нет данных"}`,
+          `Отражение, дБ: ${analysis.metrics.return_loss_db ?? "нет данных"}`,
+          `f0 по S21, Гц: ${analysis.metrics.measured_f0_hz ?? "нет данных"}`,
+          `Полоса по S21, Гц: ${analysis.metrics.measured_bw_hz ?? "нет данных"}`,
+          "", "ПРОВЕРКИ", ...analysis.checks.map((check) => `${check.title}: ${CHECK_STATUS_LABELS[check.status]} · ${check.reason || "нет пояснения"}`)]
+          : [version.run?.error_text ?? "Результат расчёта отсутствует."]),
+        ...(agent.proposal ? ["", "РЕКОМЕНДАЦИЯ АГЕНТА", agent.proposal.explanation ?? "Нет пояснения",
+          ...(agent.proposal.params?.algorithm ? [`Предложенный метод: ${agent.proposal.params.algorithm}`] : []),
+          ...(agent.proposal.fallback ? ["Источник: резервное правило"] : [])] : []),
+        ...(agent.engineer_report ? ["", agent.engineer_report.title, agent.engineer_report.what_computed,
+          agent.engineer_report.trust_summary, agent.engineer_report.unreliable_and_caveats,
+          agent.engineer_report.decision_and_next_step] : []),
+      ];
+      const url = URL.createObjectURL(new Blob(["\ufeff", lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `report-${version.id}.txt`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (caught) {
+      setReportError(caught instanceof Error ? caught.message : "Не удалось скачать отчёт");
+    } finally { setReportBusy(false); }
+  }
 
   useEffect(() => {
     if (object.versions.length === 0) {
@@ -71,6 +128,12 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
         </Text>
       </Flex>
 
+      <Flex justifyContent="flex-end">
+        <Button size="l" loading={reportBusy} disabled={reportBusy} onClick={() => void downloadReport(selected.id)}>
+          Скачать отчёт · {selected.label}
+        </Button>
+      </Flex>
+      {reportError && <Alert theme="danger" title="Не удалось скачать отчёт" message={reportError} />}
       <VersionTimeline
         versions={object.versions}
         activeId={selected.id}
@@ -160,16 +223,14 @@ export function ObjectDetail({ object }: { object: FilterObject }) {
         <Col size={[12, { m: 6 }]}>
           <Card view="outlined" padding="spacing-5" height="100%">
             <Flex direction="column" gap="spacing-3" height="100%">
-              <Flex direction="column" gap="spacing-1">
-                <Text variant="caption-2" color="secondary" className="eyebrow">
-                  ИИ-агент · следующий шаг
-                </Text>
-                <Text variant="subheader-2">Не подключён</Text>
+              {detail?.id === selected.id && (
                 <Text variant="body-1" color="secondary">
-                  Сейчас работают создание версий, проверка .s2p и статичный расчёт M и Q.
-                  Рекомендации LLM появятся в следующем этапе.
+                  Последний метод: {detail.analysis?.model_title ?? detail.run?.model ?? "расчёт не выполнен"}
                 </Text>
-              </Flex>
+              )}
+              <AgentRecommendation key={selected.id} versionId={selected.id} objectId={object.id} autoStart={false} onRunChange={() => {
+                void getVersion(selected.id).then(setDetail).catch(() => setDetail(null));
+              }} />
             </Flex>
           </Card>
         </Col>

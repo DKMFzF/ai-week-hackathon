@@ -46,6 +46,7 @@ export function VersionPage({ versionId }: { versionId: string }) {
       <div className="surface surface_white">
         <AgentRecommendation
           versionId={versionId}
+          objectId={current.version.object_id}
           onRunChange={() => {
             void getVersion(versionId).then((version) => setState({ id: versionId, version }));
           }}

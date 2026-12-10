@@ -233,10 +233,13 @@ def agent_state(version_id: str, store: StoreDep) -> dict:
 
 @router.post("/versions/{version_id}/agent/start")
 @router.post("/versions/{version_id}/agent/suggest")
-async def start_agent(version_id: str, store: StoreDep, request: Request) -> dict:
+async def start_agent(
+    version_id: str, store: StoreDep, request: Request,
+    intent: Literal["recommend", "improve"] = "recommend",
+) -> dict:
     _version(store, version_id)
     session = _session(store, version_id)
-    if session["status"] in ("pending", "complete"):
+    if session["status"] == "pending" or (session["status"] == "complete" and intent != "improve"):
         return session
     if session["status"] == "processing" and version_id in _jobs(request.app):
         return session
@@ -248,6 +251,8 @@ async def start_agent(version_id: str, store: StoreDep, request: Request) -> dic
         if operation in ("recommend", "calculate", "report_engineer", "report_customer")
         else "recommend"
     )
+    if session["status"] != "processing":
+        session["intent"] = intent
     _start_job(request.app, version_id, operation)
     session.update(status="processing", message="Подготовка рекомендации")
     session["operation"] = operation
