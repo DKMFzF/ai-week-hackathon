@@ -21,6 +21,8 @@ type AgentState = {
   status: "idle" | "processing" | "pending" | "complete" | "unavailable" | "error";
   steps: number;
   last_run_id?: string;
+  /** Последняя запущенная операция: report_engineer/report_customer — финальный этап. */
+  operation?: string | null;
   message?: string | null;
   proposal: Proposal | null;
   decisions: (Proposal & { outcome: "accepted" | "rejected" })[];
@@ -150,11 +152,22 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
   }
 
   const proposal = state?.proposal;
+  // Одинаковые возможности на всех страницах: блок зависит только от сохранённого
+  // состояния версии, а не от того, открыт он в анализе версии или в карточке объекта.
+  const finished = state !== null && ["complete", "error", "unavailable"].includes(state.status);
+  const idleWithoutAutostart = state !== null && state.status === "idle" && !autoStart;
+  const canRequestImprovement =
+    state !== null && state.steps < 3 && (finished || idleWithoutAutostart);
+  // Финал: отчёт для инженера или заказчика уже сформирован по сохранённым решениям.
+  const stageDone =
+    state?.status === "complete" &&
+    (state.operation === "report_engineer" || state.operation === "report_customer");
   return (
     <Flex direction="column" gap="spacing-3">
       <Text variant="caption-2" color="secondary" className="eyebrow">ИИ-агент · следующий шаг</Text>
       {!connected && <Text variant="body-1" color="secondary">Подключаемся к рекомендациям…</Text>}
-      {!autoStart && state && ["idle", "complete", "error", "unavailable"].includes(state.status) && state.steps < 3 && (
+      {state?.draft && <Alert theme="info" title="Черновик запроса на дообучение" message={state.draft.reason ?? "Сохранён для ML-специалиста"} />}
+      {canRequestImprovement && (
         <Button view="action" disabled={!connected || busy} onClick={() => void requestImprovement()}>
           Подобрать метод с ИИ
         </Button>
@@ -179,10 +192,28 @@ export function AgentRecommendation({ versionId, objectId, onRunChange, autoStar
           </Button>
         </Flex>
       </>}
-      {state?.message && state.status !== "processing" && <Text>{state.message}</Text>}
-      {state?.draft && <Alert theme="info" title="Черновик запроса на дообучение" message={state.draft.reason ?? "Сохранён для ML-специалиста"} />}
+      {/* Статус этапа: финал (решения сохранены) или остановка с передачей инженеру. */}
+      {state?.status === "complete" ? (
+        stageDone ? (
+          <Alert
+            theme="success"
+            title="Решения сохранены"
+            message="Все рекомендации ИИ-агента выполнены, решения инженера сохранены в истории версии."
+          />
+        ) : (
+          <Alert
+            theme="info"
+            title="Нужно решение инженера"
+            message={state.message ?? "Агент остановился и передал разбор инженеру."}
+          />
+        )
+      ) : (
+        state?.message && state.status !== "processing" && <Text>{state.message}</Text>
+      )}
       {/* {state?.engineer_report && <Report report={state.engineer_report} />} */}
-      {state?.status === "complete" && state.engineer_report && <Button disabled={busy} onClick={() => void createCustomerReport()}>Подготовить отчёт для заказчика</Button>}
+      {state?.status === "complete" && state.engineer_report && !state.customer_report && (
+        <Button disabled={busy} onClick={() => void createCustomerReport()}>Подготовить отчёт для заказчика</Button>
+      )}
       {/* {state?.customer_report && <Report report={state.customer_report} />} */}
       {error && <Alert theme="danger" title="Ошибка" message={error} />}
     </Flex>

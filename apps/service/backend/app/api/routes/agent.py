@@ -309,6 +309,10 @@ async def customer_report(version_id: str, store: StoreDep, request: Request) ->
     session = _session(store, version_id)
     if session["status"] != "complete" or not session["decisions"]:
         raise ServiceError(409, "decision_required", "Сначала сохраните решение инженера")
+    # Этап сохраняется в хранилище: готовый отчёт для заказчика не пересобирается
+    # повторным вызовом, иначе перезагрузка страницы меняла бы состояние сессии.
+    if session.get("customer_report"):
+        return session
     _start_job(request.app, version_id, "report_customer")
     session["operation"] = "report_customer"
     session.update(status="processing", message="Подготовка отчёта для заказчика")

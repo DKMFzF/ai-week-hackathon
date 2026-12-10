@@ -237,6 +237,13 @@ def test_real_static_run_produces_persisted_recommendation_and_reports(client, m
     assert state["customer_report"]["audience"] == "customer"
     assert state["decisions"][0]["outcome"] == "accepted"
 
+    # Готовый отчёт для заказчика — финальный этап: повторный вызов его не перезапускает.
+    repeated = client.post(base + "/report")
+    assert repeated.status_code == 200
+    assert repeated.json()["status"] == "complete"
+    assert repeated.json()["customer_report"] == state["customer_report"]
+    assert client.get(base + "/agent").json() == state
+
 
 def test_catalog_does_not_offer_incompatible_ml_methods(client, monkeypatch):
     import app.analysis.agent_context as agent_context

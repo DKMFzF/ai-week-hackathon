@@ -231,10 +231,6 @@ export function NewVersion({ object, suggestedMethod }: { object: FilterObject; 
                   disabled={submitting}
                 />
               )}
-              <Text variant="caption-2" color="secondary">
-                Первые пять методов — рекомендуемые для кейса 02; статический расчёт доступен
-                всегда, ML-методы требуют паспорт объекта и источник «Синтетика» или «Расчёт CST».
-              </Text>
               {!sourceSupportsML && (
                 <Alert
                   theme="info"
