@@ -128,7 +128,11 @@ def create_ydb_connection(settings: Settings) -> YdbConnection | None:
         root_certificates=ydb.load_ydb_root_certificate(),
     )
     driver = ydb.Driver(driver_config)
-    driver.wait(timeout=settings.ydb_connect_timeout_seconds)
+    try:
+        driver.wait(timeout=settings.ydb_connect_timeout_seconds)
+    except Exception:
+        driver.stop()
+        raise
 
     return YdbConnection(driver=driver, pool=ydb.SessionPool(driver))
 
