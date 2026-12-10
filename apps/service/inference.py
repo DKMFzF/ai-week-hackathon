@@ -49,7 +49,8 @@ class InferenceService:
         self.methods = {'cnn': self._cnn, 'trf': self._trf, 'cnn_trf': self._cnn_trf,
                         'de': self._de, 'de_nominal': self._de_nominal,
                         'de_trf': self._de_trf, 'de_trf_nominal': self._de_trf_nominal,
-                        'cnn_local': self._cnn_local}
+                        'cnn_local': self._cnn_local,
+                        'jax_m0': self._jax_m0, 'jax_m1': self._jax_m1, 'jax_m2': self._jax_m2}
         if methods:
             if self.methods.keys() & methods.keys():
                 raise ValueError('Нельзя заменить встроенный метод пользовательским')
@@ -84,6 +85,19 @@ class InferenceService:
     def _cnn(self, f, s):
         result = self._extractor().extract(f, s)
         return result['M'], result['Q'], {}
+
+    def _jax_extract(self, f, s, method):
+        from modules.extract_mq.jax_case02.adapter import extract
+        return extract(f, s, method=method, checkpoint=self.checkpoint)
+
+    def _jax_m0(self, f, s):
+        return self._jax_extract(f, s, 'jax_m0')
+
+    def _jax_m1(self, f, s):
+        return self._jax_extract(f, s, 'jax_m1')
+
+    def _jax_m2(self, f, s):
+        return self._jax_extract(f, s, 'jax_m2')
 
     def _trf(self, f, s):
         lower, upper = self._bounds()
@@ -186,7 +200,7 @@ class InferenceService:
             return envelope
         envelope['validation']['input'] = 'pass'
         try:
-            uses_model = method in ('cnn', 'cnn_trf', 'cnn_local')
+            uses_model = method in ('cnn', 'cnn_trf', 'cnn_local', 'jax_m1', 'jax_m2')
             model_hash = _digest(self.checkpoint) if uses_model and self.checkpoint is not None else None
             envelope['method']['version'] = f'sha256:{model_hash}' if model_hash else '1.0'
             bounds_hash = None
