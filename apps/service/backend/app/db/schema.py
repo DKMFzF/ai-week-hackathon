@@ -90,6 +90,7 @@ OBJECT = Table(
         Column("target_m", "Json"),
         Column("parent_assembly_id", "Utf8"),
         Column("channel_no", "Uint32"),
+        Column("created_at", "Timestamp"),
     ),
     primary_key=("id",),
 )
@@ -125,6 +126,9 @@ VERSION = Table(
         Column("assembly_state", "Utf8"),
         Column("change_note", "Utf8"),
         Column("s2p_path", "Utf8"),
+        Column("label", "Utf8"),
+        Column("note", "Utf8"),
+        Column("s2p_filename", "Utf8"),
         Column("created_at", "Timestamp"),
     ),
     primary_key=("id",),
@@ -204,6 +208,8 @@ RUN = Table(
         Column("trust_reason", "Utf8"),
         Column("duration_ms", "Uint64"),
         Column("error_text", "Utf8"),
+        Column("analysis_path", "Utf8"),
+        Column("created_at", "Timestamp"),
     ),
     primary_key=("id",),
     indexes=(
@@ -265,6 +271,27 @@ DECISION = Table(
     indexes=(Index("idx_decision_version_id", ("version_id",)),),
 )
 
+JOURNAL = Table(
+    name="journal",
+    comment="Журнал платформы: события объектов, версий, расчётов и решений.",
+    columns=(
+        Column("id", "Utf8", not_null=True),
+        Column("created_at", "Timestamp"),
+        Column("kind", "Utf8"),
+        Column("title", "Utf8"),
+        Column("description", "Utf8"),
+        Column("object_id", "Utf8"),
+        Column("object_name", "Utf8"),
+        Column("version_id", "Utf8"),
+        Column("version_label", "Utf8"),
+        Column("run_id", "Utf8"),
+        Column("trust", "Utf8"),
+        Column("actor", "Utf8"),
+    ),
+    primary_key=("id",),
+    indexes=(Index("idx_journal_object_id", ("object_id",)),),
+)
+
 
 TABLES: tuple[Table, ...] = (
     OBJECT,
@@ -278,6 +305,7 @@ TABLES: tuple[Table, ...] = (
     RESULT,
     CHECK,
     DECISION,
+    JOURNAL,
 )
 
 

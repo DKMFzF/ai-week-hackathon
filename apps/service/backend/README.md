@@ -73,7 +73,16 @@ uv run python -m scripts.generate_sample_s2p
 Скрипт пишет `apps/service/frontend/public/samples/ku-12-channel-3.s2p` и копию в
 `tests/fixtures/`. Файл построен для объекта «12 резонаторов · f0 12,73 ГГц · полоса 36 МГц».
 
-## Локальное хранилище
+## Хранилище
+
+Способ хранения выбирается `CASE02_STORAGE_BACKEND`:
+
+| Режим | Объекты, версии, журнал | Файлы `.s2p` и JSON расчёта |
+| --- | --- | --- |
+| `local` (по умолчанию) | `storage/platform.json` | `storage/s2p/`, `storage/results/` |
+| `ydb` | таблицы YDB из `app/db/schema.py` | Yandex Object Storage (S3) |
+
+Локальный режим не требует облака и используется в разработке и тестах:
 
 ```
 storage/
@@ -82,9 +91,16 @@ storage/
   results/<run>.json результаты статичного расчёта
 ```
 
-Каталог задаётся `CASE02_STORAGE_DIR` и не попадает в git. Схема YDB из
-`app/db/schema.py` сохранена для облачного контура; HTTP API MVP работает с локальным
-хранилищем и не требует внешней БД.
+В режиме `ydb` API читает и пишет строки в таблицы `object`, `version`, `run`,
+`decision` и `journal`, а файлы кладёт в бакет (`s2p/<object>/<version>.s2p`,
+`results/<run>.json`). Настройки: `CASE02_S3_BUCKET`, `CASE02_S3_ACCESS_KEY`,
+`CASE02_S3_SECRET_KEY`, `CASE02_S3_ENDPOINT` (по умолчанию
+`https://storage.yandexcloud.net`), `CASE02_S3_REGION` и необязательный
+`CASE02_S3_PREFIX`.
+
+Схема проверяется при старте: ``ensure_schema`` создаёт недостающие таблицы и
+добавляет новые колонки через ``ALTER TABLE`` (данные сохраняются), поэтому
+`task db-init` нужен только для явной миграции из консоли.
 
 ## Журнал и решения
 
@@ -112,11 +128,21 @@ curl -X POST http://localhost:8000/api/v1/versions/<version_id>/decisions \
 | `CASE02_VALKEY_CA_CERT_FILE` | Путь к корневому сертификату Yandex Cloud |
 | `CASE02_VALKEY_SSL_CHECK_HOSTNAME` | Проверять соответствие hostname сертификату (по умолчанию `true`) |
 | `CASE02_YDB_ENDPOINT`, `CASE02_YDB_DATABASE` | grpcs-эндпоинт и путь базы YDB |
-| `CASE02_YDB_TOKEN` | IAM-токен для YDB (живёт около 12 часов) |
+| `CASE02_YDB_TOKEN` | Статический IAM-токен для YDB (живёт около 12 часов) |
+| `CASE02_YDB_TOKEN_COMMAND` | Команда выпуска токена с автообновлением (локально `yc iam create-token`) |
+| `YDB_METADATA_CREDENTIALS` | `1` в Serverless Container: токен берётся из метаданных и обновляется автоматически |
 
-`task token` перевыпускает IAM-токен, кладёт его в `~/my_token` и обновляет
-`apps/service/backend/.env`. Если `CASE02_YDB_TOKEN` пуст, используется
-`ydb.credentials_from_env_variables()` — ключ сервисного аккаунта или метаданные ВМ.
+Способ аутентификации выбирается по приоритету:
+
+1. `CASE02_YDB_TOKEN` — статический токен. `task token` перевыпускает его, кладёт
+   в `~/my_token` и обновляет `apps/service/backend/.env`; нужен, только если
+   процесс не может сам выпускать токен.
+2. `CASE02_YDB_TOKEN_COMMAND` — локальный режим по умолчанию: бэкенд сам запускает
+   `yc iam create-token`, кэширует токен и перевыпускает его до истечения срока
+   (`CommandTokenCredentials` в `app/clients/ydb.py`). `task token` не нужен.
+3. Оба параметра пусты — `ydb.credentials_from_env_variables()`: в контейнере
+   `YDB_METADATA_CREDENTIALS=1` берёт токен из метаданных сервисного аккаунта и
+   обновляет его сам, ключ сервисного аккаунта — из `YDB_SERVICE_ACCOUNT_KEY_FILE_CREDENTIALS`.
 
 Состояние подключений отдаёт `GET /api/v1/health/dependencies`:
 
@@ -156,6 +182,48 @@ task valkey-down   # остановить контейнер
 ```
 
 Чтобы вернуться к облачному кластеру, удалите `.env.local`.
+
+## Деплой в Serverless Containers
+
+Образ собирается из `Dockerfile` (linux/amd64, порт 8080) и публикуется в Container
+Registry, затем выкладывается новой ревизией контейнера `case02-backend`:
+
+```bash
+cd apps/service/backend
+yc container registry configure-docker   # один раз: доступ к cr.yandex
+
+docker buildx build --platform linux/amd64 \
+  -t cr.yandex/crpo68lbtofbbmbd3oj9/case02-backend:v4 --push .
+
+yc serverless container revision deploy \
+  --container-id bba4otu7c1er3gbegnot \
+  --image cr.yandex/crpo68lbtofbbmbd3oj9/case02-backend:v4 \
+  --service-account-id ajef7cd8hk1r480m5nvi \
+  --memory 1GB --cores 1 --core-fraction 100 \
+  --execution-timeout 120s --concurrency 4 \
+  --environment CASE02_ENVIRONMENT=production \
+  --environment CASE02_STORAGE_BACKEND=ydb \
+  --environment CASE02_S3_BUCKET=<bucket> \
+  --environment CASE02_S3_ACCESS_KEY=<key-id> \
+  --environment CASE02_S3_SECRET_KEY=<secret> \
+  --environment CASE02_STORAGE_DIR=/tmp/storage \
+  --environment "CASE02_CORS_ORIGINS=<origin сайта S3>,http://localhost:3000" \
+  --environment CASE02_YDB_ENDPOINT=grpcs://ydb.serverless.yandexcloud.net:2135 \
+  --environment CASE02_YDB_DATABASE=/ru-central1/b1guofe6af1i1q06kfbu/etnv4gua7hcclamidnpa \
+  --environment YDB_METADATA_CREDENTIALS=1 \
+  # плюс CASE02_VALKEY_* из apps/service/backend/.env
+```
+
+После деплоя проверка:
+
+```bash
+curl https://bba4otu7c1er3gbegnot.containers.yandexcloud.net/api/v1/health/dependencies
+# {"status":"ok","valkey":{"status":"ok",...},"ydb":{"status":"ok",...}}
+```
+
+Важно: `YDB_METADATA_CREDENTIALS=1` требует пакета `requests` (он в зависимостях) и
+сервисного аккаунта с доступом к YDB — тогда IAM-токен обновляется автоматически и
+`CASE02_YDB_TOKEN` в контейнере не нужен.
 
 ## Схема данных в YDB
 

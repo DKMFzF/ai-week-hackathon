@@ -5,8 +5,9 @@
 
 ## Стек
 
-- Next.js 16 (App Router, TypeScript), серверная сборка: динамические маршруты
-  объектов и версий создаются во время выполнения;
+- Next.js 16 (App Router, TypeScript), статический экспорт (`output: "export"`)
+  в каталог `out/` для публикации в S3; идентификаторы объектов и версий
+  передаются query-параметрами, поэтому динамических сегментов в маршрутах нет;
 - [Gravity UI](https://gravity-ui.com): `@gravity-ui/uikit` 8 и `@gravity-ui/icons`;
 - Tailwind CSS 4 для служебных стилей оболочки;
 - график S11/S21 — собственный SVG-компонент без внешних библиотек.
@@ -16,37 +17,90 @@
 ```bash
 cd apps/service/frontend
 npm install
-cp .env.example .env.local   # опционально, значение по умолчанию совпадает
 npm run dev
 ```
 
-Приложение: <http://localhost:3000>. Бэкенд ожидается на <http://localhost:8000>
-(`CASE02_CORS_ORIGINS` в бэкенде разрешает этот источник).
+Приложение: <http://localhost:3000>. Адрес бэкенда берётся из `.env.development`
+(`NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`), а сам бэкенд (`CASE02_CORS_ORIGINS`)
+разрешает этот источник.
 
-## Сборка и запуск production
+## Окружение
+
+| Файл | Когда применяется | `NEXT_PUBLIC_API_BASE_URL` |
+| --- | --- | --- |
+| `.env` | production-сборка (`next build`) | `https://bba4otu7c1er3gbegnot.containers.yandexcloud.net` |
+| `.env.development` | `next dev` | `http://localhost:8000` |
+| `.env.example` | шаблон для новых копий репозитория | `http://localhost:8000` |
+
+Next.js читает `.env.local` в любом режиме и он перекрывает остальные файлы, поэтому
+отдельного `.env.local` в проекте нет — иначе локальный адрес попал бы в production-сборку.
+`NEXT_PUBLIC_API_BASE_URL` вшивается в бандл на этапе сборки, поэтому после смены адреса
+API фронтенд нужно пересобрать.
+
+## Сборка и предпросмотр
 
 ```bash
-npm run build     # next build
-npm run start     # next start на порту 3000
+npm run build     # next build → статический экспорт в out/
+npm run preview   # локальная раздача out/ на порту 3000 (python3 http.server)
 ```
 
-`NEXT_PUBLIC_API_BASE_URL` вшивается в бандл на этапе сборки, поэтому для другого
-адреса API приложение нужно пересобрать.
+`npm run build` кладёт готовую статику в `out/`: `index.html` для каждого маршрута,
+ассеты в `_next/static/` и RSC-полезные нагрузки `index.txt`/`__next.*.txt` рядом. Сервер
+для запуска экспорта не нужен — `next start` в этом режиме не поддерживается.
+
+## Деплой в Yandex Object Storage
+
+1. Включите в бакете статический веб-сайт (Static website hosting): Index document —
+   `index.html`, Error document — `404.html`. Тогда запросы с завершающим слэшем
+   (`/objects/detail/`) и query-параметрами (`?id=...`) отдаются из `index.html`
+   соответствующей папки, а несуществующие пути — из `404.html`.
+2. Загрузите содержимое `out/` в бакет с публичным доступом на чтение:
+
+   ```bash
+   cd apps/service/frontend
+   npm run build
+   yc storage s3 cp --recursive ./out s3://<bucket>/ \
+     --exclude '.DS_Store' --cache-control 'public, max-age=31536000' --no-progress
+   ```
+
+   Для ассетов с хешем в имени (`_next/static/*`) длинный `max-age` безопасен; для
+   `index.html` пересборка заменяет файл целиком, поэтому после обновления дополнительно
+   выложите HTML с коротким кэшем:
+
+   ```bash
+   yc storage s3 cp ./out/index.html s3://<bucket>/index.html \
+     --cache-control 'public, max-age=60' --content-type 'text/html; charset=utf-8'
+   ```
+
+3. Пропишите адрес сайта бакета в `CASE02_CORS_ORIGINS` бэкенда, иначе браузер
+   заблокирует запросы к API, например:
+
+   ```
+   CASE02_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,https://<bucket>.website.yandexcloud.net
+   ```
+
+   После изменения переменной контейнер нужно перезапустить/перевыложить.
+   Публичный адрес API остаётся тем же: `deploy/api-gateway.yaml` проксирует
+   Serverless Container `bba4otu7c1er3gbegnot`.
 
 ## Маршруты
 
 | Путь | Назначение |
 | --- | --- |
 | `/` | список объектов; создание объекта — модальное окно |
-| `/objects/[id]` | таймлайн версий, данные выбранной версии; создание версии — только узел «+» |
-| `/objects/[id]/versions/new` | форма версии и загрузка `.s2p` |
-| `/objects/[id]/versions/[versionId]` | график S11/S21, доверие и схема резонаторов |
-| `/objects/[id]/compare/[from]/[to]` | реальное сравнение двух версий и решение |
+| `/objects/detail/?id=<objectId>` | таймлайн версий, данные выбранной версии; создание версии — только узел «+» |
+| `/objects/version/new/?object=<objectId>` | форма версии и загрузка `.s2p` |
+| `/objects/version/?id=<versionId>` | график S11/S21, доверие и схема резонаторов |
+| `/objects/compare/?from=<id>&to=<id>` | реальное сравнение двух версий и решение |
 | `/journals` | полная история действий с фильтром по объекту |
 
+Идентификаторы передаются query-параметрами: при `output: "export"` Next.js требует,
+чтобы все параметры динамических сегментов были известны на этапе сборки, а объекты и
+версии создаются в рантайме. Хелперы для ссылок лежат в `src/lib/routes.ts`.
+
 У объекта без версий карточка сразу переводит на создание первой версии. Старый
-маршрут `/objects/new` перенаправляет на список: создание объекта теперь в модальном
-окне.
+маршрут `/objects/new` перенаправляет на список на клиенте: создание объекта теперь
+в модальном окне, а серверных редиректов в статическом экспорте нет.
 
 Экран сравнения использует метрики и расстройки из обоих расчётов, строит наложение
 измеренных S11/S21 и показывает изменения модели. «Допустить к сборке» записывает
@@ -71,9 +125,10 @@ npm run build
 
 ```
 src/
-  app/            маршруты App Router, layout, провайдер Gravity UI и стили
+  app/            статические маршруты App Router, layout, провайдер Gravity UI и стили
   components/     формы, карточка объекта, анализ версии, SVG-график
   lib/api.ts      клиент API и разбор контракта ошибок
+  lib/routes.ts   сборка и разбор ссылок на объекты/версии (query-параметры)
   lib/types.ts    типы ответов бэкенда
   lib/format.ts   подписи источников, статусов и форматирование чисел
 ```

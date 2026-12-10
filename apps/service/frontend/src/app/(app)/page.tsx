@@ -10,6 +10,7 @@ import { NewObjectDialog } from "@/components/new-object-dialog";
 import { PageLoading } from "@/components/page-state";
 import { listObjects } from "@/lib/api";
 import { STATUS_META, TRUST_META } from "@/lib/format";
+import { newVersionHref, objectHref } from "@/lib/routes";
 import type { FilterObject } from "@/lib/types";
 
 function versionsLabel(count: number): string {
@@ -85,7 +86,7 @@ export default function ObjectsPage() {
             const status = STATUS_META[object.status];
             const trust = object.last_trust ? TRUST_META[object.last_trust] : null;
             return (
-              <Link key={object.id} href={`/objects/${object.id}`} className="objects-grid__item">
+              <Link key={object.id} href={objectHref(object.id)} className="objects-grid__item">
                 <Card view="outlined" padding="spacing-5" height="100%" className="object-card">
                   <Flex direction="column" gap="spacing-3" height="100%">
                     <Flex alignItems="flex-start" justifyContent="space-between" gap="spacing-2">
@@ -143,7 +144,7 @@ export default function ObjectsPage() {
       <NewObjectDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
-        onCreated={(object) => router.push(`/objects/${object.id}/versions/new`)}
+        onCreated={(object) => router.push(newVersionHref(object.id))}
       />
     </div>
   );

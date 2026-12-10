@@ -9,17 +9,17 @@ from fastapi import APIRouter, Depends, Request
 from app.api.views import format_summary, object_view
 from app.core.errors import ServiceError
 from app.schemas.objects import ObjectCreate, ObjectView
-from app.storage import LocalStore
+from app.storage import PlatformStore
 
 router = APIRouter(tags=["objects"])
 
 
-def get_store(request: Request) -> LocalStore:
+def get_store(request: Request) -> PlatformStore:
     """Хранилище, созданное в lifespan приложения."""
     return request.app.state.store
 
 
-StoreDep = Annotated[LocalStore, Depends(get_store)]
+StoreDep = Annotated[PlatformStore, Depends(get_store)]
 
 
 @router.get("/objects", response_model=list[ObjectView], summary="Список объектов")

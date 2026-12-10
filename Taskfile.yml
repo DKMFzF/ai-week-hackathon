@@ -36,24 +36,24 @@ tasks:
       - cd apps/service/frontend && npm run lint && npm run typecheck
 
   build:
-    desc: Собрать фронтенд (next build)
+    desc: Собрать статический экспорт фронтенда (next build → out/)
     dir: apps/service/frontend
     cmds:
       - npm run build
 
   preview:
-    desc: Запустить собранный фронтенд на порту 3000
+    desc: Раздать собранный статический фронтенд на порту 3000
     dir: apps/service/frontend
     cmds:
       - npm run start
 
   token:
-    desc: Перевыпустить IAM-токен Yandex Cloud и обновить .env бэкенда
+    desc: Перевыпустить IAM-токен вручную (статический режим; локально не нужен)
     cmds:
       - ./scripts/refresh-yc-token.sh
 
   db-init:
-    desc: Создать таблицы платформы СВЧ в YDB (идемпотентно)
+    desc: Создать и мигрировать таблицы платформы СВЧ в YDB (идемпотентно)
     dir: apps/service/backend
     cmds:
       - uv run python -m app.db.init_tables

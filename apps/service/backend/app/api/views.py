@@ -12,7 +12,7 @@ from app.schemas.objects import (
     VersionSummary,
     VersionView,
 )
-from app.storage import LocalStore
+from app.storage import PlatformStore
 
 
 def format_summary(n_resonators: int, f0_hz: float, bw_hz: float) -> str:
@@ -38,7 +38,9 @@ def _run_view(run: dict[str, Any] | None) -> RunView | None:
     )
 
 
-def version_status(store: LocalStore, version: dict[str, Any]) -> tuple[ObjectStatus, str | None]:
+def version_status(
+    store: PlatformStore, version: dict[str, Any]
+) -> tuple[ObjectStatus, str | None]:
     """Статус версии по последнему запуску и его уровень доверия."""
     run = store.latest_run(version["id"])
     if run is None:
@@ -50,7 +52,7 @@ def version_status(store: LocalStore, version: dict[str, Any]) -> tuple[ObjectSt
     return "ready", run.get("trust")
 
 
-def version_summary(store: LocalStore, version: dict[str, Any]) -> VersionSummary:
+def version_summary(store: PlatformStore, version: dict[str, Any]) -> VersionSummary:
     status, trust = version_status(store, version)
     return VersionSummary(
         id=version["id"],
@@ -67,7 +69,7 @@ def version_summary(store: LocalStore, version: dict[str, Any]) -> VersionSummar
     )
 
 
-def object_view(store: LocalStore, record: dict[str, Any]) -> ObjectView:
+def object_view(store: PlatformStore, record: dict[str, Any]) -> ObjectView:
     """Ответ по объекту: паспорт, версии, статус и последнее доверие."""
     versions = store.list_versions(record["id"])
     summaries = [version_summary(store, version) for version in versions]
@@ -97,7 +99,7 @@ def object_view(store: LocalStore, record: dict[str, Any]) -> ObjectView:
     )
 
 
-def version_view(store: LocalStore, version: dict[str, Any]) -> VersionView | None:
+def version_view(store: PlatformStore, version: dict[str, Any]) -> VersionView | None:
     """Полный ответ по версии: данные версии, запуск и результат расчёта."""
     record = store.get_object(version["object_id"])
     if record is None:

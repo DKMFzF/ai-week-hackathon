@@ -24,5 +24,6 @@ coverage/
 .env
 .env.local
 .env.*.local
+_env.*
 !.env.example
 

@@ -126,3 +126,18 @@ class LocalStore:
                 for row in reversed(self.data["journal"])
                 if object_id is None or row.get("object_id") == object_id
             ][:limit]
+
+
+PlatformStore = LocalStore
+
+
+class StoreError(RuntimeError):
+    """Хранилище не может быть создано с заданными настройками."""
+
+
+def create_store(settings: Any, ydb_connection: Any) -> PlatformStore:
+    if settings.storage_backend == "local":
+        return LocalStore(settings.storage_dir)
+    raise StoreError(
+        "YDB-хранилище недоступно: его реализация отсутствует в текущем main"
+    )

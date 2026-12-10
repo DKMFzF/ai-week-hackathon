@@ -15,6 +15,7 @@ EXPECTED_TABLES = {
     "result",
     "check",
     "decision",
+    "journal",
 }
 
 
@@ -43,6 +44,7 @@ def test_foreign_keys_are_indexed() -> None:
     assert indexed["model"] == {"module_id"}
     assert indexed["dataset"] == {"model_id"}
     assert indexed["decision"] == {"version_id"}
+    assert indexed["journal"] == {"object_id"}
 
 
 def test_reserved_table_name_is_quoted() -> None:

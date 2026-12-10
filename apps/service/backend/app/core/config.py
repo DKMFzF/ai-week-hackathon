@@ -21,11 +21,21 @@ class Settings(BaseSettings):
 
     # Локальное хранилище платформы: индекс объектов, файлы .s2p и результаты.
     storage_dir: str = "storage"
+    # Способ хранения: локальные JSON-файлы или YDB + Object Storage.
+    storage_backend: Literal["local", "ydb"] = "local"
     s2p_max_bytes: int = 5 * 1024 * 1024
     analysis_perturbations: int = 2
     ml_checkpoint: str | None = None
     ml_jax_checkpoint: str | None = None
     ml_bounds_file: str | None = None
+
+    # Yandex Object Storage (S3 API): файлы версий и JSON результатов в режиме ydb.
+    s3_endpoint: str = "https://storage.yandexcloud.net"
+    s3_region: str = "ru-central1"
+    s3_bucket: str | None = None
+    s3_access_key: str | None = None
+    s3_secret_key: str | None = None
+    s3_prefix: str = ""
 
     # Yandex Managed Service for Valkey: подключение без TLS идёт на порт 6379.
     valkey_host: str | None = None
@@ -42,6 +52,10 @@ class Settings(BaseSettings):
     ydb_endpoint: str | None = None
     ydb_database: str | None = None
     ydb_token: str | None = None
+    # Автообновление IAM-токена: команда выпуска (например, `yc iam create-token`).
+    # Используется локально, когда статический CASE02_YDB_TOKEN не задан.
+    ydb_token_command: str | None = None
+    ydb_token_command_timeout_seconds: float = 20.0
     ydb_connect_timeout_seconds: float = 5.0
 
     @field_validator("cors_origins", mode="before")
@@ -60,6 +74,10 @@ class Settings(BaseSettings):
         "ydb_endpoint",
         "ydb_database",
         "ydb_token",
+        "ydb_token_command",
+        "s3_bucket",
+        "s3_access_key",
+        "s3_secret_key",
         mode="before",
     )
     @classmethod
@@ -78,6 +96,11 @@ class Settings(BaseSettings):
     def ydb_configured(self) -> bool:
         """Настроено ли подключение к YDB."""
         return self.ydb_endpoint is not None and self.ydb_database is not None
+
+    @property
+    def s3_configured(self) -> bool:
+        """Настроено ли файловое хранилище в Object Storage."""
+        return bool(self.s3_bucket and self.s3_access_key and self.s3_secret_key)
 
 
 @lru_cache
