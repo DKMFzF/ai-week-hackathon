@@ -1,0 +1,32 @@
+{
+  "catalog": {
+    "base_module": {
+      "name": "extract_mq",
+      "algorithms": ["nn", "nn_refine", "nn_math"],
+      "params": {"refine_iters": {"type": "int", "min": 0, "max": 50}},
+      "immutable_params": ["sens_step"]
+    },
+    "addons": [
+      {"name": "tune_config", "uses_llm": true},
+      {"name": "train_request", "uses_llm": true, "has_train_script": true, "allowed_modes": ["finetune"]},
+      {"name": "report", "uses_llm": true, "agent_selectable": false}
+    ]
+  },
+  "version": {"id": 104, "object": "Ku-12 образец #7", "topology": "12/11/4", "source": "bench", "assembly_state": "standalone"},
+  "history": [
+    {"run_id": 210, "algorithm": "nn", "model": "v1.3", "trust": "red", "checks": {"conditions": {"passed": true}, "ranges": {"passed": true}, "reconstruction": {"value": 0.041, "threshold": 0.010, "passed": false}, "stability": {"weak_params": [], "passed": true}}},
+    {"run_id": 211, "parent_run_id": 210, "algorithm": "nn_refine", "model": "v1.3", "trust": "red", "checks": {"conditions": {"passed": true}, "ranges": {"passed": true}, "reconstruction": {"value": 0.039, "threshold": 0.010, "passed": false}, "stability": {"weak_params": [], "passed": true}}},
+    {"run_id": 212, "parent_run_id": 211, "algorithm": "nn_math", "model": "v1.3", "trust": "red", "checks": {"conditions": {"passed": true}, "ranges": {"passed": true}, "reconstruction": {"value": 0.040, "threshold": 0.010, "passed": false}, "stability": {"weak_params": [], "passed": true}}}
+  ],
+  "decisions": [
+    {"step": 1, "action": "tune_config", "outcome": "accepted"},
+    {"step": 2, "action": "tune_config", "outcome": "accepted"}
+  ],
+  "prev_versions": [{"id": 99, "trust": "green", "failed": []}],
+  "limits": {
+    "steps_left": 1,
+    "allowed": ["remeasure", "request_cst", "escalate"],
+    "tried": ["nn|refine_iters=0", "nn_refine|refine_iters=20", "nn_math|refine_iters=30"],
+    "closed": ["nn_refine", "nn_math"]
+  }
+}

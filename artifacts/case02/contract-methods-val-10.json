@@ -1,0 +1,1363 @@
+{
+  "split": "val",
+  "selection": "первые записи манифеста",
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "summary": {
+    "cnn": {
+      "attempted": 10,
+      "succeeded": 10,
+      "mean_response_rmse": 0.19510454130645613,
+      "mean_seconds_all": 0.017016587511170654,
+      "mean_q_ape_percent": 8.516350236948703,
+      "mean_m_group_mae": {
+        "diagonal": 0.2702489396596016,
+        "near": 0.03532854183153672,
+        "cross": 0.0047667440376244485,
+        "ports": 0.007865589857101441
+      }
+    },
+    "trf": {
+      "attempted": 10,
+      "succeeded": 9,
+      "mean_response_rmse": 0.08294883327384682,
+      "mean_seconds_all": 4.99532122911769,
+      "mean_q_ape_percent": 6.790178397246693,
+      "mean_m_group_mae": {
+        "diagonal": 0.42712015737721215,
+        "near": 0.0554514327335989,
+        "cross": 0.006853190179745174,
+        "ports": 0.006213984152202867
+      }
+    },
+    "cnn_trf": {
+      "attempted": 10,
+      "succeeded": 9,
+      "mean_response_rmse": 0.04500338687962884,
+      "mean_seconds_all": 0.9570715374022256,
+      "mean_q_ape_percent": 4.026794936700122,
+      "mean_m_group_mae": {
+        "diagonal": 0.19202592898945448,
+        "near": 0.036926959987142585,
+        "cross": 0.007818591758556008,
+        "ports": 0.003233666255391232
+      }
+    },
+    "de_trf": {
+      "attempted": 10,
+      "succeeded": 4,
+      "mean_response_rmse": 0.14421456999556723,
+      "mean_seconds_all": 2.1997740541934037,
+      "mean_q_ape_percent": 10.798091773008888,
+      "mean_m_group_mae": {
+        "diagonal": 0.5363574371737873,
+        "near": 0.0692681951447179,
+        "cross": 0.011514458371851902,
+        "ports": 0.013660245005881283
+      }
+    },
+    "cnn_local": {
+      "attempted": 10,
+      "succeeded": 9,
+      "mean_response_rmse": 0.17600418981944432,
+      "mean_seconds_all": 3.08593885829323,
+      "mean_q_ape_percent": 8.897015296782884,
+      "mean_m_group_mae": {
+        "diagonal": 0.23771164833386946,
+        "near": 0.03179568022188514,
+        "cross": 0.004503622094893621,
+        "ports": 0.003197537528143989
+      }
+    }
+  },
+  "samples": {
+    "cnn": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 0.05575629201484844,
+        "error": null,
+        "response_rmse": 0.2885022202760801,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.02991558297071606,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.2917720902090271,
+          "near": 0.02844092520800504,
+          "cross": 0.0038019553758203983,
+          "ports": 0.003474712371826172
+        },
+        "q_ape_percent": 16.29297740792657
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "ok",
+        "seconds": 0.011543208034709096,
+        "error": null,
+        "response_rmse": 0.1592061253365007,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.007012750022113323,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.25518258986994624,
+          "near": 0.03848306970162825,
+          "cross": 0.0040241864044219255,
+          "ports": 0.006366729736328125
+        },
+        "q_ape_percent": 20.114260152480384
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "ok",
+        "seconds": 0.011396708025131375,
+        "error": null,
+        "response_rmse": 0.17168015079651577,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.006877791020087898,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.23280309420078993,
+          "near": 0.022607361728494816,
+          "cross": 0.0055303554981946945,
+          "ports": 0.011965394020080566
+        },
+        "q_ape_percent": 2.23817658574905
+      },
+      {
+        "path": "val/va_000003.s2p",
+        "status": "ok",
+        "seconds": 0.01203016599174589,
+        "error": null,
+        "response_rmse": 0.2141929422598406,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.0075084579875692725,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.2634415279802245,
+          "near": 0.029123452576723965,
+          "cross": 0.004254066152498126,
+          "ports": 0.008900761604309082
+        },
+        "q_ape_percent": 14.690092657353599
+      },
+      {
+        "path": "val/va_000004.s2p",
+        "status": "ok",
+        "seconds": 0.016953042009845376,
+        "error": null,
+        "response_rmse": 0.19326522859355455,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.007095874985679984,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.27999963886880624,
+          "near": 0.044148380106145683,
+          "cross": 0.003718234598636627,
+          "ports": 0.009405672550201416
+        },
+        "q_ape_percent": 7.383027785453947
+      },
+      {
+        "path": "val/va_000005.s2p",
+        "status": "ok",
+        "seconds": 0.011879333993420005,
+        "error": null,
+        "response_rmse": 0.18663347345675574,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.006936000019777566,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.24550967135777077,
+          "near": 0.03128822825171731,
+          "cross": 0.006134159513749182,
+          "ports": 0.0046877264976501465
+        },
+        "q_ape_percent": 5.169249511630723
+      },
+      {
+        "path": "val/va_000006.s2p",
+        "status": "ok",
+        "seconds": 0.014763750019483268,
+        "error": null,
+        "response_rmse": 0.19346324278331123,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.006397875025868416,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.31771207476655644,
+          "near": 0.038273432038047096,
+          "cross": 0.0062036465387791395,
+          "ports": 0.00855255126953125
+        },
+        "q_ape_percent": 3.727772907029056
+      },
+      {
+        "path": "val/va_000007.s2p",
+        "status": "ok",
+        "seconds": 0.011674207984469831,
+        "error": null,
+        "response_rmse": 0.1689046644193759,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.007311916968319565,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.2794456894819935,
+          "near": 0.041115454652092674,
+          "cross": 0.007199920481070876,
+          "ports": 0.004791557788848877
+        },
+        "q_ape_percent": 0.2534950630940615
+      },
+      {
+        "path": "val/va_000008.s2p",
+        "status": "ok",
+        "seconds": 0.01112941699102521,
+        "error": null,
+        "response_rmse": 0.17342809470977472,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.0067710839794017375,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.31175013274575275,
+          "near": 0.045581243254921654,
+          "cross": 0.005014239344745874,
+          "ports": 0.016392767429351807
+        },
+        "q_ape_percent": 12.606796046041648
+      },
+      {
+        "path": "val/va_000009.s2p",
+        "status": "ok",
+        "seconds": 0.013039750047028065,
+        "error": null,
+        "response_rmse": 0.20176927043285223,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.008266791992355138,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.22487288711514944,
+          "near": 0.034223870797590775,
+          "cross": 0.0017866764683276415,
+          "ports": 0.004118025302886963
+        },
+        "q_ape_percent": 2.687654252727995
+      }
+    ],
+    "trf": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 5.250789125042502,
+        "error": null,
+        "response_rmse": 0.18223413465266566,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.247913791041356,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.18223413465266566,
+                "seconds": 1.0117650830070488,
+                "forward_calls": 1242,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.24814766705016755,
+                "seconds": 2.6151624580379575,
+                "forward_calls": 2699,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.2501256757572082,
+                "seconds": 1.619210957956966,
+                "forward_calls": 1986,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.7604369051827001,
+          "near": 0.10699021994566639,
+          "cross": 0.01213785360741894,
+          "ports": 0.01698157813503709
+        },
+        "q_ape_percent": 3.10984036447775
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "ok",
+        "seconds": 5.092010708001908,
+        "error": null,
+        "response_rmse": 3.254699328432571e-05,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.08923079201486,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.02059835946345165,
+                "seconds": 1.5926805000053719,
+                "forward_calls": 1862,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.019562251712900804,
+                "seconds": 1.8216339999926277,
+                "forward_calls": 2265,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 1,
+                "complex_rmse": 3.254699328432571e-05,
+                "seconds": 1.673530915984884,
+                "forward_calls": 1986,
+                "message": "`gtol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 2.4376527891976224e-05,
+          "near": 1.2953714077930515e-05,
+          "cross": 3.2950778570714316e-06,
+          "ports": 1.8148602490830612e-06
+        },
+        "q_ape_percent": 0.0001562691876777859
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "error",
+        "seconds": 7.6402703750063665,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся ни с одной начальной точки"
+        }
+      },
+      {
+        "path": "val/va_000003.s2p",
+        "status": "ok",
+        "seconds": 2.5358289580326527,
+        "error": null,
+        "response_rmse": 4.464726521494169e-05,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 2.5330530839855783,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 1,
+                "complex_rmse": 4.464726521494169e-05,
+                "seconds": 0.7436724169529043,
+                "forward_calls": 903,
+                "message": "`gtol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.029539765198626024,
+                "seconds": 1.148328416980803,
+                "forward_calls": 1397,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.0482534563904087,
+                "seconds": 0.6394606250105426,
+                "forward_calls": 747,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 5.2973522698961224e-05,
+          "near": 4.505560558757595e-05,
+          "cross": 8.578263864578595e-06,
+          "ports": 1.44190165984881e-06
+        },
+        "q_ape_percent": 5.054856893987282e-06
+      },
+      {
+        "path": "val/va_000004.s2p",
+        "status": "ok",
+        "seconds": 6.447046209010296,
+        "error": null,
+        "response_rmse": 0.1938725880150377,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 6.440582250012085,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": false,
+                "status": 0,
+                "complex_rmse": 0.19387259032731938,
+                "seconds": 2.5032874579774216,
+                "forward_calls": 3102,
+                "message": "The maximum number of function evaluations is exceeded."
+              },
+              {
+                "index": 1,
+                "success": false,
+                "status": 0,
+                "complex_rmse": 0.19541933699349948,
+                "seconds": 2.526304916013032,
+                "forward_calls": 3102,
+                "message": "The maximum number of function evaluations is exceeded."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.1938725880150377,
+                "seconds": 1.4094247089815326,
+                "forward_calls": 1738,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 1.009750613888134,
+          "near": 0.13755141741077373,
+          "cross": 0.008166782595799296,
+          "ports": 0.015399968774258532
+        },
+        "q_ape_percent": 14.142273186441079
+      },
+      {
+        "path": "val/va_000005.s2p",
+        "status": "ok",
+        "seconds": 5.0586494160234,
+        "error": null,
+        "response_rmse": 4.3709293522035797e-05,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.055306709022261,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": false,
+                "status": 0,
+                "complex_rmse": 0.25236081764482066,
+                "seconds": 2.530212917015888,
+                "forward_calls": 2982,
+                "message": "The maximum number of function evaluations is exceeded."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.110446195201638,
+                "seconds": 0.9281952920136973,
+                "forward_calls": 1180,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 1,
+                "complex_rmse": 4.3709293522035797e-05,
+                "seconds": 1.5949991670204327,
+                "forward_calls": 1993,
+                "message": "`gtol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.0005078491871131121,
+          "near": 0.0003478026639695845,
+          "cross": 2.5623236190510518e-06,
+          "ports": 2.945086413630449e-06
+        },
+        "q_ape_percent": 0.000799327059749974
+      },
+      {
+        "path": "val/va_000006.s2p",
+        "status": "ok",
+        "seconds": 5.731193208019249,
+        "error": null,
+        "response_rmse": 0.11771693638357565,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.724419125006534,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": false,
+                "status": 0,
+                "complex_rmse": 0.12031005866201577,
+                "seconds": 2.2517245420021936,
+                "forward_calls": 2742,
+                "message": "The maximum number of function evaluations is exceeded."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.11771693638357565,
+                "seconds": 1.2023212499916553,
+                "forward_calls": 1492,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": false,
+                "status": 0,
+                "complex_rmse": 0.12061429406680652,
+                "seconds": 2.2689995000255294,
+                "forward_calls": 2802,
+                "message": "The maximum number of function evaluations is exceeded."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.6274119434891222,
+          "near": 0.09309856044787722,
+          "cross": 0.008321949859541506,
+          "ports": 0.01207199411552784
+        },
+        "q_ape_percent": 19.645309162390816
+      },
+      {
+        "path": "val/va_000007.s2p",
+        "status": "ok",
+        "seconds": 3.1165262500289828,
+        "error": null,
+        "response_rmse": 0.027270297713893155,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.11335408303421,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.02920400544857167,
+                "seconds": 0.9194597089663148,
+                "forward_calls": 1087,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.027270297713893155,
+                "seconds": 0.9014505409868434,
+                "forward_calls": 1025,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.030856365975512938,
+                "seconds": 1.290569124976173,
+                "forward_calls": 1428,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.33075949804489085,
+          "near": 0.035747756860867,
+          "cross": 0.01303258782447285,
+          "ports": 0.0018471577580130294
+        },
+        "q_ape_percent": 5.05437260102438
+      },
+      {
+        "path": "val/va_000008.s2p",
+        "status": "ok",
+        "seconds": 3.712580292019993,
+        "error": null,
+        "response_rmse": 0.06364650488424446,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.70977454201784,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.09570644071966738,
+                "seconds": 1.5273705000290647,
+                "forward_calls": 1893,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.06364650488424446,
+                "seconds": 0.8321481249877252,
+                "forward_calls": 1025,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.08403456202873068,
+                "seconds": 1.3485135000082664,
+                "forward_calls": 1676,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.6144815848081103,
+          "near": 0.0585381579220192,
+          "cross": 0.009927446129822522,
+          "ports": 0.007024419265612147
+        },
+        "q_ape_percent": 5.174622792769637
+      },
+      {
+        "path": "val/va_000009.s2p",
+        "status": "ok",
+        "seconds": 5.368317749991547,
+        "error": null,
+        "response_rmse": 0.16167813426318342,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.365191499993671,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.16167813426318342,
+                "seconds": 1.0678575410274789,
+                "forward_calls": 963,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.17038790941920748,
+                "seconds": 2.1292578339925967,
+                "forward_calls": 1893,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.168307836285286,
+                "seconds": 2.1662929159938358,
+                "forward_calls": 2420,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.5006556717442479,
+          "near": 0.0667309700315514,
+          "cross": 0.010077655935310754,
+          "ports": 0.0025945374730546034
+        },
+        "q_ape_percent": 13.98422681701226
+      }
+    ],
+    "cnn_trf": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 0.9383840829832479,
+        "error": null,
+        "response_rmse": 0.15248240976639327,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.9341287499992177,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 1149
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.4152009255118984,
+          "near": 0.05759917554712364,
+          "cross": 0.009844279914977955,
+          "ports": 0.013479029123013575
+        },
+        "q_ape_percent": 3.10984036447775
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "ok",
+        "seconds": 1.2756935830111615,
+        "error": null,
+        "response_rmse": 0.020598359451076777,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.2715353749808855,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 1552
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.15987470316596886,
+          "near": 0.055661932377980054,
+          "cross": 0.008249197320057869,
+          "ports": 9.199885906985283e-05
+        },
+        "q_ape_percent": 3.2652937133630084
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "ok",
+        "seconds": 1.9959269580431283,
+        "error": null,
+        "response_rmse": 3.56518980118366e-05,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.9909884160151705,
+          "method": {
+            "optimizer_status": 1,
+            "forward_calls": 2451
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 1.9449153976246192e-05,
+          "near": 1.0684719321444023e-05,
+          "cross": 6.299267331149813e-06,
+          "ports": 3.0723724158132626e-06
+        },
+        "q_ape_percent": 0.000447430664244882
+      },
+      {
+        "path": "val/va_000003.s2p",
+        "status": "ok",
+        "seconds": 0.6497035839711316,
+        "error": null,
+        "response_rmse": 4.4647265214951205e-05,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.6449236249900423,
+          "method": {
+            "optimizer_status": 1,
+            "forward_calls": 778
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 5.297350332640673e-05,
+          "near": 4.5055569972847614e-05,
+          "cross": 8.578260275242519e-06,
+          "ports": 1.4419013291133709e-06
+        },
+        "q_ape_percent": 5.054806438249842e-06
+      },
+      {
+        "path": "val/va_000004.s2p",
+        "status": "ok",
+        "seconds": 1.3250487089972012,
+        "error": null,
+        "response_rmse": 3.665518613011126e-05,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.3207998750149272,
+          "method": {
+            "optimizer_status": 1,
+            "forward_calls": 1615
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 6.580032916051377e-05,
+          "near": 2.5202723188803716e-05,
+          "cross": 2.9319586773721932e-05,
+          "ports": 8.39963693488599e-07
+        },
+        "q_ape_percent": 0.00042230321944926406
+      },
+      {
+        "path": "val/va_000005.s2p",
+        "status": "ok",
+        "seconds": 1.166976708045695,
+        "error": null,
+        "response_rmse": 0.07309079934601628,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.1627786249737255,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 1428
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.30256874742021195,
+          "near": 0.06364634308594284,
+          "cross": 0.018100019582197993,
+          "ports": 0.007484290379289216
+        },
+        "q_ape_percent": 12.346714080690173
+      },
+      {
+        "path": "val/va_000006.s2p",
+        "status": "error",
+        "seconds": 0.007934332999866456,
+        "error": {
+          "code": "method_failed",
+          "message": "Начальные параметры вне границ"
+        }
+      },
+      {
+        "path": "val/va_000007.s2p",
+        "status": "ok",
+        "seconds": 0.594746665970888,
+        "error": null,
+        "response_rmse": 0.029204005420324326,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.5901461250032298,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 715
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.32951349540016533,
+          "near": 0.03931019182782685,
+          "cross": 0.013348031011992126,
+          "ports": 0.002249579415080305
+        },
+        "q_ape_percent": 5.1472667387567475
+      },
+      {
+        "path": "val/va_000008.s2p",
+        "status": "ok",
+        "seconds": 0.6452466250048019,
+        "error": null,
+        "response_rmse": 0.058092625584288786,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.6400576669839211,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 684
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.3213114868260042,
+          "near": 0.06140714215200758,
+          "cross": 0.011278556205517733,
+          "ports": 0.0017902349644444149
+        },
+        "q_ape_percent": 5.174622792769637
+      },
+      {
+        "path": "val/va_000009.s2p",
+        "status": "ok",
+        "seconds": 0.9710541249951348,
+        "error": null,
+        "response_rmse": 0.07144532799920322,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.8199909169925377,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 963
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.19962577959437822,
+          "near": 0.054636911880919174,
+          "cross": 0.009503044677880277,
+          "ports": 0.00400250932018531
+        },
+        "q_ape_percent": 7.19654195155364
+      }
+    ],
+    "de_trf": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 1.362555917003192,
+        "error": null,
+        "response_rmse": 0.06284479802569781,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.3587891249917448,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 1577
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.2434732273152275,
+          "near": 0.053315300374976005,
+          "cross": 0.009844279914977955,
+          "ports": 0.002535182239971401
+        },
+        "q_ape_percent": 3.10984036447775
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "error",
+        "seconds": 2.8245510409469716,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "error",
+        "seconds": 2.271178958006203,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "val/va_000003.s2p",
+        "status": "error",
+        "seconds": 2.690507458988577,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "val/va_000004.s2p",
+        "status": "error",
+        "seconds": 2.7276635830057785,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "val/va_000005.s2p",
+        "status": "ok",
+        "seconds": 1.9976530830026604,
+        "error": null,
+        "response_rmse": 0.09026393742916707,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.9947709999978542,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 2447
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.3854768928853091,
+          "near": 0.04328296814088552,
+          "cross": 0.011911772759754585,
+          "ports": 0.008605369567410426
+        },
+        "q_ape_percent": 12.190002281723382
+      },
+      {
+        "path": "val/va_000006.s2p",
+        "status": "error",
+        "seconds": 2.6899066250189207,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "val/va_000007.s2p",
+        "status": "error",
+        "seconds": 2.6613620419520885,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "val/va_000008.s2p",
+        "status": "ok",
+        "seconds": 0.9097915000165813,
+        "error": null,
+        "response_rmse": 0.23108700771018173,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.9046032499754801,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 1019
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.9418810414919191,
+          "near": 0.07997283454369444,
+          "cross": 0.014224124877364368,
+          "ports": 0.03279452025939589
+        },
+        "q_ape_percent": 5.174622792769637
+      },
+      {
+        "path": "val/va_000009.s2p",
+        "status": "ok",
+        "seconds": 1.8625703339930624,
+        "error": null,
+        "response_rmse": 0.19266253681722234,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.8596207920345478,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 1984
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.5745985870026934,
+          "near": 0.10050167751931562,
+          "cross": 0.010077655935310702,
+          "ports": 0.010705907956747418
+        },
+        "q_ape_percent": 22.717901653064786
+      }
+    ],
+    "cnn_local": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 2.8991280830232427,
+        "error": null,
+        "response_rmse": 0.2885022202760801,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 2.894553125021048,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": false,
+                "complex_rmse": 0.2967653932185705
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.2917720902090271,
+          "near": 0.02844092520800504,
+          "cross": 0.0038019553758203983,
+          "ports": 0.003474712371826172
+        },
+        "q_ape_percent": 16.29297740792657
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "ok",
+        "seconds": 4.0273275839863345,
+        "error": null,
+        "response_rmse": 0.10635441375343939,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.657288625021465,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.1258718373133697
+              },
+              {
+                "round": 2,
+                "accepted": true,
+                "complex_rmse": 0.10635441375343939
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.21112816637226692,
+          "near": 0.03375161235982722,
+          "cross": 0.003937083063647151,
+          "ports": 0.0025633573532104492
+        },
+        "q_ape_percent": 19.73215804196887
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "ok",
+        "seconds": 3.6011472910176963,
+        "error": null,
+        "response_rmse": 0.13574549914433684,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.596044374979101,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.14714617589116796
+              },
+              {
+                "round": 2,
+                "accepted": true,
+                "complex_rmse": 0.13574549914433684
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.1862972273180882,
+          "near": 0.02050046758218245,
+          "cross": 0.005411606514826417,
+          "ports": 0.0028831958770751953
+        },
+        "q_ape_percent": 4.249763941229157
+      },
+      {
+        "path": "val/va_000003.s2p",
+        "status": "ok",
+        "seconds": 3.6330640829983167,
+        "error": null,
+        "response_rmse": 0.21208659681785622,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.6191293750307523,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.21208659681785622
+              },
+              {
+                "round": 2,
+                "accepted": false,
+                "complex_rmse": 0.2138658361945651
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.2452101029533272,
+          "near": 0.024531765417619186,
+          "cross": 0.004183695651590824,
+          "ports": 0.003973245620727539
+        },
+        "q_ape_percent": 12.866936527738227
+      },
+      {
+        "path": "val/va_000004.s2p",
+        "status": "ok",
+        "seconds": 3.684613374993205,
+        "error": null,
+        "response_rmse": 0.17056719676947035,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.679946292017121,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.17140457393891917
+              },
+              {
+                "round": 2,
+                "accepted": true,
+                "complex_rmse": 0.17056719676947035
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.25291640280435485,
+          "near": 0.042123239148746834,
+          "cross": 0.0035816559102386236,
+          "ports": 0.004186153411865234
+        },
+        "q_ape_percent": 7.68278524911093
+      },
+      {
+        "path": "val/va_000005.s2p",
+        "status": "ok",
+        "seconds": 3.7609632079838775,
+        "error": null,
+        "response_rmse": 0.18214229590521494,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.7568820420419797,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.18214229590521494
+              },
+              {
+                "round": 2,
+                "accepted": false,
+                "complex_rmse": 0.18625984481318186
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.2147000888362527,
+          "near": 0.028426934372295033,
+          "cross": 0.005752377095632255,
+          "ports": 0.003605782985687256
+        },
+        "q_ape_percent": 4.2945046697487355
+      },
+      {
+        "path": "val/va_000006.s2p",
+        "status": "error",
+        "seconds": 0.007810832990799099,
+        "error": {
+          "code": "method_failed",
+          "message": "Начальные параметры вне границ"
+        }
+      },
+      {
+        "path": "val/va_000007.s2p",
+        "status": "ok",
+        "seconds": 3.572487333964091,
+        "error": null,
+        "response_rmse": 0.1369695275850213,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.5671421659644693,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.13789883792388746
+              },
+              {
+                "round": 2,
+                "accepted": true,
+                "complex_rmse": 0.1369695275850213
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.22533553590377173,
+          "near": 0.037639382210644806,
+          "cross": 0.007205151952803135,
+          "ports": 0.003197610378265381
+        },
+        "q_ape_percent": 1.232054751960608
+      },
+      {
+        "path": "val/va_000008.s2p",
+        "status": "ok",
+        "seconds": 3.852275124983862,
+        "error": null,
+        "response_rmse": 0.14990068769072765,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.847279542009346,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.15583960398481217
+              },
+              {
+                "round": 2,
+                "accepted": true,
+                "complex_rmse": 0.14990068769072765
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.28717233349258703,
+          "near": 0.03652292490005493,
+          "cross": 0.004872396821156144,
+          "ports": 0.000775754451751709
+        },
+        "q_ape_percent": 11.034302828634868
+      },
+      {
+        "path": "val/va_000009.s2p",
+        "status": "ok",
+        "seconds": 1.8205716669908725,
+        "error": null,
+        "response_rmse": 0.20176927043285223,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.8093669589725323,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": false,
+                "reason": "Предсказание вне границ"
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.22487288711514944,
+          "near": 0.034223870797590775,
+          "cross": 0.0017866764683276415,
+          "ports": 0.004118025302886963
+        },
+        "q_ape_percent": 2.687654252727995
+      }
+    ]
+  },
+  "note": "Эмпирические границы с запасом не являются физическими. Бюджеты методов различаются; время включает загрузку модели и сериализацию ответа."
+}

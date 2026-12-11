@@ -1,0 +1,15 @@
+{
+ "method": "Qchs",
+ "split": "em_final5k",
+ "n_ok": 5000,
+ "n_total": 5000,
+ "R2": 0.9998805443461466,
+ "mae_mag": 0.0012444336823233865,
+ "R2_ci_low": 0.9998784776459656,
+ "R2_ci_high": 0.99988272916794,
+ "time_per_example_s": 3.1931388351917263,
+ "variant_of": "min residual_sse(Qc, Qch)",
+ "homotopy_picked_share": 0.2438,
+ "note": "добавлено после финала; вариант выбран только на разработке",
+ "hardware": "сумма времени обеих половин: Kaggle CPU 4 vCPU, JAX float64 + Kaggle CPU 4 vCPU, JAX float64"
+}

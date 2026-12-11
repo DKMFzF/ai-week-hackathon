@@ -1,0 +1,15 @@
+{
+ "method": "Qhs",
+ "split": "em_hold",
+ "n_ok": 1000,
+ "n_total": 1000,
+ "R2": 0.9998783775919936,
+ "mae_mag": 0.0012524077419642189,
+ "R2_ci_low": 0.9998731281967811,
+ "R2_ci_high": 0.9998829513802948,
+ "time_per_example_s": 3.1098499052524575,
+ "variant_of": "min residual_sse(Q, Qh)",
+ "homotopy_picked_share": 0.26,
+ "note": "добавлено после финала; вариант выбран только на разработке",
+ "hardware": "сумма времени обеих половин: Kaggle CPU 4 vCPU, JAX float64 + Kaggle CPU 4 vCPU, JAX float64"
+}

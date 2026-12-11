@@ -1,0 +1,58 @@
+{
+  "checkpoint": {
+    "path": "artifacts/case02/cnn-20k.pt",
+    "sha256": "09461402b083cd480f1632c1b3731a790dea5945f152035b6d855f13ec92470e",
+    "dataset_fingerprint": "47048f0ae2cb75f4090567a5889f84992a040a10e73eef69537c8e33512fa898",
+    "seed": 42,
+    "train_count": 20000,
+    "val_count": 1000,
+    "epoch": 10,
+    "training_config": {
+      "batch_size": 64,
+      "workers": 0,
+      "max_epochs": 10,
+      "learning_rate": 0.001
+    },
+    "training_environment": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0-arm64-arm-64bit",
+      "device": "cpu",
+      "torch": "2.15.0",
+      "numpy": "2.5.5"
+    }
+  },
+  "dataset_info": {
+    "path": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/dataset_info.json",
+    "sha256": "6027c46df3947ce903c84f5ac2f47e41bce5aae35a323827584365304f0c9669",
+    "fingerprint": "47048f0ae2cb75f4090567a5889f84992a040a10e73eef69537c8e33512fa898"
+  },
+  "manifests": [
+    {
+      "path": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/manifest_train.csv",
+      "sha256": "8b1b375f1c4dd7616e78096be1f8ff93d6d7e067dd4633d5e0a0631b1b4890e7"
+    },
+    {
+      "path": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/manifest_val.csv",
+      "sha256": "43668518c6b830650c153fbfd6a30bdf92452b50950e025fb77f5c1d0e944156"
+    },
+    {
+      "path": "artifacts/case02/em-splits/dev.json",
+      "sha256": "08531cd410f447a5916ae03aca2d77cca3aa67f283854a1128c4c23f6adf1b74"
+    }
+  ],
+  "current_code": {
+    "commit": "b198dffbc4237569c318834c548730fdb1741d28",
+    "working_tree_dirty": false
+  },
+  "current_environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "packages": {
+      "torch": "2.15.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-rf": "2.3.0"
+    }
+  },
+  "note": "Текущий коммит и окружение не обязательно совпадают с использованными при обучении; хеши манифестов не подтверждают содержимое отдельных файлов."
+}

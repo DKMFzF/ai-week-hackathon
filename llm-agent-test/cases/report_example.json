@@ -1,0 +1,31 @@
+{
+  "version": {
+    "id": 102,
+    "object": "Ku-12 канал 2",
+    "topology": "12/11/4",
+    "source": "cst",
+    "assembly_state": "in_assembly"
+  },
+  "history": [
+    {
+      "run_id": 202,
+      "module": "extract_mq",
+      "algorithm": "nn",
+      "model": "v1.3",
+      "config": {"refine_iters": 0, "sens_step": 0.01},
+      "trust": "yellow",
+      "checks": {
+        "conditions": {"passed": true},
+        "ranges": {"passed": true},
+        "reconstruction": {"value": 0.007, "threshold": 0.010, "passed": true},
+        "stability": {"weak_params": ["M2_11", "M3_10"], "passed": false}
+      }
+    }
+  ],
+  "final_decision": {
+    "action": "accept_result",
+    "params": {"caveats": ["M2_11", "M3_10"]},
+    "outcome": "accepted",
+    "fallback": false
+  }
+}

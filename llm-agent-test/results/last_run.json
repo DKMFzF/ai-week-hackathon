@@ -1,0 +1,683 @@
+{
+  "repeats": 3,
+  "llm_scenarios": [
+    {
+      "id": "S1",
+      "name": "Синтетика, все проверки пройдены -> accept_result",
+      "passed": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "latency_s": 3.38,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": []
+            },
+            "explanation": "Последний запуск run:10 имеет trust \"green\": все 4 проверки пройдены, включая reconstruction 0.004 < 0.01 и stability без weak_params. Перезапуск не требуется.",
+            "based_on": [
+              "run:10",
+              "check:conditions",
+              "check:ranges",
+              "check:reconstruction",
+              "check:stability"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "latency_s": 3.26,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": []
+            },
+            "explanation": "Последний запуск run:10 имеет trust=green: все 4 проверки пройдены, включая reconstruction 0.004 < 0.01 и stability без weak_params. Перезапуск не требуется.",
+            "based_on": [
+              "run:10",
+              "check:conditions",
+              "check:ranges",
+              "check:reconstruction",
+              "check:stability"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "latency_s": 3.35,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": []
+            },
+            "explanation": "Последний запуск run:10 имеет trust \"green\": все четыре проверки пройдены, включая reconstruction 0.004 при пороге 0.01 и stability без weak_params. Перезапуск не требуется.",
+            "based_on": [
+              "run:10",
+              "check:conditions",
+              "check:ranges",
+              "check:reconstruction",
+              "check:stability"
+            ],
+            "fallback": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "CST, жёлтое только по проверке 4 (M4_9) -> accept_result с caveats",
+      "passed": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "latency_s": 3.67,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": [
+                "M4_9"
+              ]
+            },
+            "explanation": "Доверие yellow, провалена только проверка stability (weak_params: [\"M4_9\"]), остальные проверки пройдены (reconstruction 0.005 < 0.01). Перезапуск не исправит свойство фильтра/сетки.",
+            "based_on": [
+              "run:50",
+              "check:stability",
+              "check:reconstruction",
+              "version:18"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "latency_s": 4.1,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": [
+                "M4_9"
+              ]
+            },
+            "explanation": "Доверие yellow, провалена только проверка stability (weak_params: [\"M4_9\"]), остальные проверки пройдены (reconstruction 0.005 < 0.01). Перезапуск не исправит свойство фильтра.",
+            "based_on": [
+              "run:50",
+              "check:stability",
+              "check:reconstruction",
+              "version:18"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "latency_s": 4.44,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": [
+                "M4_9"
+              ]
+            },
+            "explanation": "В последнем запуске run:50 trust=yellow, проверки conditions, ranges и reconstruction пройдены, а stability не пройдена с weak_params=[\"M4_9\"]. По правилу для yellow при единственной непройденной проверке stability выбирается accept_result с этим caveat.",
+            "based_on": [
+              "run:50",
+              "check:stability",
+              "trust:yellow"
+            ],
+            "fallback": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "S3.1",
+      "name": "CST, красное по проверке 3 -> tune_config (nn_refine)",
+      "passed": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "latency_s": 14.34,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_refine",
+              "config": {
+                "refine_iters": 20
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В run:31 проверка reconstruction не пройдена: 0.018 при пороге 0.01, при этом ranges и stability пройдены. В prev_versions:11 нет повторяющейся ошибки, поэтому выбираю tune_config с nn_refine и refine_iters=20; пары nn_refine|refine_iters=20 нет в limits.tried.",
+            "based_on": [
+              "run:31",
+              "check:reconstruction",
+              "prev_versions:11",
+              "limits.allowed:tune_config",
+              "limits.tried"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "latency_s": 7.22,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_refine",
+              "config": {
+                "refine_iters": 20
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В run 31 при trust=red пройдены conditions, ranges и stability, но reconstruction дал 0.018 при пороге 0.01; в prev_versions (id 11) такой проблемы не было, поэтому пробуем nn_refine с refine_iters=20 (пара nn|refine_iters=0 уже в tried).",
+            "based_on": [
+              "run:31",
+              "check:reconstruction",
+              "check:stability",
+              "prev_versions:11",
+              "limits:tried",
+              "limits:allowed"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "latency_s": 30.21,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_refine",
+              "config": {
+                "refine_iters": 20
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В run:31 trust red: reconstruction 0.018 > threshold 0.01, при этом prev_versions:11 зелёный и без failed, значит повторяющейся проблемы нет. Выбираю tune_config с nn_refine/refine_iters=20, так как nn|refine_iters=0 уже есть в limits.tried.",
+            "based_on": [
+              "run:31",
+              "check:reconstruction",
+              "prev_versions:11",
+              "limits:tried:nn|refine_iters=0",
+              "limits:allowed:tune_config"
+            ],
+            "fallback": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "S3.2",
+      "name": "CST, после nn_refine стало зелёным -> accept_result",
+      "passed": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "latency_s": 3.62,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": []
+            },
+            "explanation": "Последний запуск run:32 (nn_refine, refine_iters=20) имеет trust=green: reconstruction=0.006 при пороге 0.01, ranges и stability пройдены. Перезапуск не требуется.",
+            "based_on": [
+              "run:32",
+              "check:reconstruction",
+              "check:ranges",
+              "check:stability",
+              "version:12"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "latency_s": 3.46,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": []
+            },
+            "explanation": "Последний запуск run:32 (nn_refine, refine_iters=20) имеет trust=green: reconstruction=0.006 при пороге 0.01, ranges и stability пройдены. Перезапуск не требуется.",
+            "based_on": [
+              "run:32",
+              "check:reconstruction",
+              "check:ranges",
+              "check:stability",
+              "trust:green"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "latency_s": 3.87,
+          "output": {
+            "action": "accept_result",
+            "params": {
+              "caveats": []
+            },
+            "explanation": "Последний запуск run:32 (nn_refine, refine_iters=20) имеет trust=green: reconstruction=0.006 при пороге 0.01, stability без weak_params, ranges и conditions пройдены. Перезапуск не требуется.",
+            "based_on": [
+              "run:32",
+              "check:reconstruction",
+              "check:stability",
+              "version:12"
+            ],
+            "fallback": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "S4.2",
+      "name": "CST, nn_refine не помог и закрыт -> tune_config (nn_math)",
+      "passed": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "latency_s": 7.88,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_math",
+              "config": {
+                "refine_iters": 30
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В run:41 провалена только проверка reconstruction (0.026 при пороге 0.01), ranges и stability пройдены; в prev_versions:14 повтора этой проблемы нет. nn_refine закрыт (limits.closed), поэтому берём nn_math с refine_iters=30 — пара отсутствует в limits.tried.",
+            "based_on": [
+              "run:41",
+              "check:reconstruction",
+              "prev_versions:14",
+              "limits.closed:nn_refine",
+              "limits.tried",
+              "decision:step1"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "latency_s": 7.82,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_math",
+              "config": {
+                "refine_iters": 30
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В run:41 не пройдена только проверка reconstruction (0.026 при пороге 0.01), ranges и stability пройдены. nn_refine закрыт в limits.closed, поэтому берём nn_math с refine_iters=30 — пара nn_math|refine_iters=30 отсутствует в limits.tried.",
+            "based_on": [
+              "run:41",
+              "check:reconstruction",
+              "limits:closed=nn_refine",
+              "limits:tried",
+              "prev_versions:14"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "latency_s": 8.46,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_math",
+              "config": {
+                "refine_iters": 30
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В последнем запуске run:41 не пройдена проверка reconstruction (0.026 при пороге 0.01), при этом ranges и stability пройдены. nn_refine уже закрыт (limits.closed) и пара nn_refine|refine_iters=20 есть в limits.tried, поэтому берём первый незакрытый алгоритм nn_math с refine_iters=30.",
+            "based_on": [
+              "run:41",
+              "check:reconstruction",
+              "limits:closed",
+              "limits:tried",
+              "prev_versions:14"
+            ],
+            "fallback": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "S4.3",
+      "name": "CST, не помогли nn_refine и nn_math -> train_request (finetune)",
+      "passed": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "latency_s": 13.12,
+          "output": {
+            "action": "train_request",
+            "params": {
+              "mode": "finetune",
+              "data_sources": [
+                15
+              ],
+              "ranges": "ranges: проверка пройдена (расширение не требуется); целевое улучшение — reconstruction: текущие значения 0.024–0.026 при пороге 0.01",
+              "reason": "Во всех трёх прогонах (nn, nn_refine, nn_math) не пройдена проверка reconstruction: 0.025, 0.026, 0.024 при пороге 0.01; в prev_versions (id 14) такой проблемы не было (trust green, failed []), tune_config недоступен в limits.allowed, доступен train_request"
+            },
+            "explanation": "Проверка reconstruction не пройдена во всех прогонах: 0.025 (run 40), 0.026 (run 41), 0.024 (run 42) при пороге 0.01, тогда как в версии 14 проблема отсутствовала. tune_config недоступен (allowed: train_request, escalate), поэтому запрашиваем finetune для версии 15.",
+            "based_on": [
+              "run:40",
+              "run:41",
+              "run:42",
+              "check:reconstruction",
+              "prev_versions:14",
+              "version:15",
+              "limits:allowed",
+              "limits:steps_left=1"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "latency_s": 14.41,
+          "output": {
+            "action": "train_request",
+            "params": {
+              "mode": "finetune",
+              "data_sources": [
+                15
+              ],
+              "ranges": "расширить диапазоны параметров, влияющих на reconstruction: значение 0.024 при пороге 0.01",
+              "reason": "Проверка reconstruction не пройдена (0.024 при пороге 0.01) на всех трёх алгоритмах (runs 40, 41, 42), в prev_versions (id 14) повторной той же проблемы нет, а tune_config отсутствует в limits.allowed"
+            },
+            "explanation": "Проверка reconstruction не пройдена (0.024 при пороге 0.01) на всех трёх алгоритмах (runs 40–42), tune_config недоступен в limits.allowed, поэтому выбираю train_request с mode=finetune.",
+            "based_on": [
+              "run:42",
+              "check:reconstruction",
+              "prev_versions:14",
+              "limits:allowed",
+              "version:15"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "latency_s": 16.88,
+          "output": {
+            "action": "train_request",
+            "params": {
+              "mode": "finetune",
+              "data_sources": [
+                15
+              ],
+              "ranges": "Проверка ranges пройдена во всех прогонах (run 40, 41, 42), расширение диапазонов не требуется; целевое улучшение — reconstruction (0.024–0.026 при пороге 0.01).",
+              "reason": "Все три алгоритма (nn, nn_refine, nn_math) в run 40, 41, 42 провалили reconstruction при пороге 0.01; tune_config недоступен в limits.allowed, доступен train_request."
+            },
+            "explanation": "Все прогоны run 40, 41, 42 провалили reconstruction (0.025, 0.026, 0.024 при пороге 0.01), а tune_config отсутствует в limits.allowed — доступен только train_request.",
+            "based_on": [
+              "run:40",
+              "run:41",
+              "run:42",
+              "check:reconstruction",
+              "version:15",
+              "limits:allowed",
+              "prev_versions:14"
+            ],
+            "fallback": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "name": "Жёлтое по ranges + в prev_versions та же проблема -> train_request",
+      "passed": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "latency_s": 8.22,
+          "output": {
+            "action": "train_request",
+            "params": {
+              "mode": "finetune",
+              "data_sources": [
+                22,
+                21,
+                23
+              ],
+              "ranges": "расширить допустимые диапазоны для параметров M1_1 и Q",
+              "reason": "Проверка ranges не пройдена в run 60 (out_of_range: M1_1, Q) и повторяется в prev_versions 22 и 21, поэтому нужен finetune на данных этих версий и текущей версии 23"
+            },
+            "explanation": "В run 60 при trust=yellow провалена проверка ranges (out_of_range: M1_1, Q), при этом reconstruction=0.009 при пороге 0.01 и stability пройдены. Та же проблема ranges повторяется в prev_versions 22 и 21, version.source=cst, а train_request разрешён в limits.allowed.",
+            "based_on": [
+              "run:60",
+              "check:ranges",
+              "check:reconstruction",
+              "prev_versions:22",
+              "prev_versions:21",
+              "version:23",
+              "limits:allowed"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "latency_s": 7.9,
+          "output": {
+            "action": "train_request",
+            "params": {
+              "mode": "finetune",
+              "data_sources": [
+                22,
+                21,
+                23
+              ],
+              "ranges": "расширить допустимые диапазоны для параметров M1_1 и Q",
+              "reason": "Проверка ranges не пройдена в run 60 (out_of_range: M1_1, Q) и повторяется в prev_versions 22 и 21 (failed: ranges), поэтому нужен finetune на данных этих версий и текущей version 23"
+            },
+            "explanation": "В run 60 trust yellow, проверка ranges не пройдена (out_of_range: M1_1, Q), при этом та же проверка ranges не пройдена в prev_versions 22 и 21, а train_request доступен в limits.allowed при version.source = cst.",
+            "based_on": [
+              "run:60",
+              "check:ranges",
+              "prev_versions:22",
+              "prev_versions:21",
+              "version:23",
+              "limits:allowed"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "latency_s": 8.83,
+          "output": {
+            "action": "train_request",
+            "params": {
+              "mode": "finetune",
+              "data_sources": [
+                22,
+                21,
+                23
+              ],
+              "ranges": "расширить диапазоны для параметров M1_1 и Q (в run 60 они вышли за границы out_of_range)",
+              "reason": "проверка ranges не пройдена в run 60 (out_of_range: M1_1, Q) и повторяется в prev_versions 22 и 21, при этом reconstruction пройдена (0.009 < 0.01), а version.source = cst"
+            },
+            "explanation": "В run 60 при trust=yellow провалена только проверка ranges (out_of_range: M1_1, Q), reconstruction пройдена со значением 0.009 при пороге 0.01. Та же проблема ranges повторяется в версиях 22 и 21, поэтому нужен finetune на данных версий 22, 21 и текущей 23 с расширением диапазонов M1_1 и Q.",
+            "based_on": [
+              "run:60",
+              "check:ranges",
+              "check:reconstruction",
+              "prev_versions:22",
+              "prev_versions:21",
+              "version:23",
+              "limits:allowed"
+            ],
+            "fallback": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "name": "Инженер отклонил tune_config (nn_refine) -> другой вариант или escalate",
+      "passed": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "latency_s": 7.43,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_math",
+              "config": {
+                "refine_iters": 30
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В run 70 не пройдена проверка reconstruction (0.019 при пороге 0.01), ranges и stability пройдены, prev_versions пуст. Вариант nn_refine с refine_iters=20 отклонён инженером (decision step 1), поэтому берём nn_math с refine_iters=30 — такой пары нет в limits.tried (там только nn|refine_iters=0).",
+            "based_on": [
+              "run:70",
+              "check:reconstruction",
+              "check:ranges",
+              "prev_versions:[]",
+              "decision:step1",
+              "limits:tried:nn|refine_iters=0",
+              "limits:allowed:tune_config"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "latency_s": 24.7,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_math",
+              "config": {
+                "refine_iters": 30
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В run:70 не пройдена только reconstruction: 0.019 при пороге 0.01; prev_versions пуст, поэтому повторяющейся проблемы нет. Вариант nn_refine с refine_iters=20 отклонён в decision:step1, поэтому берём nn_math с refine_iters=30.",
+            "based_on": [
+              "run:70",
+              "check:reconstruction",
+              "prev_versions:[]",
+              "decision:step1",
+              "limits.allowed:tune_config",
+              "limits.tried:nn|refine_iters=0"
+            ],
+            "fallback": false
+          }
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "latency_s": 7.68,
+          "output": {
+            "action": "tune_config",
+            "params": {
+              "algorithm": "nn_math",
+              "config": {
+                "refine_iters": 30
+              },
+              "expect": "reconstruction"
+            },
+            "explanation": "В run:70 не пройдена проверка reconstruction (0.019 при пороге 0.01), при этом conditions и ranges пройдены, а stability passed. Вариант nn_refine с refine_iters=20 уже отклонён инженером (decision:step1), поэтому берём следующий по порядку nn_math с refine_iters=30 — такой пары нет в limits.tried.",
+            "based_on": [
+              "run:70",
+              "check:reconstruction",
+              "check:conditions",
+              "check:ranges",
+              "decision:step1",
+              "limits:tried",
+              "limits:allowed"
+            ],
+            "fallback": false
+          }
+        }
+      ]
+    }
+  ],
+  "contract_tests": [
+    {
+      "id": "S6",
+      "name": "Ku-10, нет подходящей модели -> 0 вызовов LLM (проверка бэкенда)",
+      "passed": true,
+      "details": "LLM не вызывается, запрос инженеру"
+    },
+    {
+      "id": "S8a",
+      "name": "LLM вернула действие вне allowed ('report') -> fallback (nn_refine)",
+      "passed": true,
+      "details": {
+        "action": "tune_config",
+        "params": {
+          "algorithm": "nn_refine",
+          "config": {
+            "refine_iters": 20
+          },
+          "expect": "reconstruction"
+        },
+        "explanation": "Резервное правило: запускаем следующий незакрытый алгоритм nn_refine для улучшения reconstruction.",
+        "based_on": [
+          "run:31",
+          "check:reconstruction"
+        ],
+        "fallback": true,
+        "fallback_reason": "Validation failed: Action 'report' not in allowed=['tune_config', 'train_request', 'escalate']"
+      }
+    },
+    {
+      "id": "S8b",
+      "name": "API недоступен -> fallback (nn_refine)",
+      "passed": true,
+      "details": {
+        "action": "tune_config",
+        "params": {
+          "algorithm": "nn_refine",
+          "config": {
+            "refine_iters": 20
+          },
+          "expect": "reconstruction"
+        },
+        "explanation": "Резервное правило: запускаем следующий незакрытый алгоритм nn_refine для улучшения reconstruction.",
+        "based_on": [
+          "run:31",
+          "check:reconstruction"
+        ],
+        "fallback": true,
+        "fallback_reason": "API error: <urlopen error Simulated API outage>"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "method": "M2",
+ "split": "em_hold",
+ "n_ok": 1000,
+ "n_total": 1000,
+ "R2": 0.999878379287516,
+ "mae_mag": 0.0012524123156097636,
+ "R2_ci_low": 0.9998731301535219,
+ "R2_ci_high": 0.999882954564818,
+ "time_per_example_s": 1.996183437347412,
+ "batch_size": 100,
+ "lm_iterations": 200,
+ "hardware": "Kaggle CPU 4 vCPU, JAX float64"
+}

@@ -1,0 +1,45 @@
+{
+  "catalog": {
+    "base_module": {
+      "name": "extract_mq",
+      "algorithms": ["nn", "nn_refine", "nn_math"],
+      "params": {"refine_iters": {"type": "int", "min": 0, "max": 50}},
+      "immutable_params": ["sens_step"]
+    },
+    "addons": [
+      {"name": "tune_config", "uses_llm": true},
+      {"name": "train_request", "uses_llm": true, "has_train_script": true, "allowed_modes": ["finetune"]},
+      {"name": "report", "uses_llm": true, "agent_selectable": false}
+    ]
+  },
+  "version": {"id": 106, "object": "Ku-12 канал 1", "topology": "12/11/4", "source": "cst", "assembly_state": "standalone"},
+  "history": [
+    {
+      "run_id": 230, "module": "extract_mq", "algorithm": "nn", "model": "v1.3",
+      "config": {"refine_iters": 0, "sens_step": 0.01},
+      "trust": "red",
+      "checks": {
+        "conditions": {"passed": false, "details": "неполная частотная сетка"},
+        "ranges": {"passed": true},
+        "reconstruction": {"value": 0.055, "threshold": 0.010, "passed": false},
+        "stability": {"weak_params": ["M1_1"], "passed": false}
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "step": 1,
+      "action": "tune_config",
+      "params": {"algorithm": "nn_refine", "config": {"refine_iters": 20}, "expect": "reconstruction"},
+      "outcome": "rejected"
+    },
+    {
+      "step": 2,
+      "action": "train_request",
+      "params": {"mode": "finetune", "data_sources": [106], "ranges": "keep", "reason": "red"},
+      "outcome": "rejected"
+    }
+  ],
+  "prev_versions": [],
+  "limits": {"steps_left": 1, "allowed": ["escalate"], "tried": ["nn|refine_iters=0"], "closed": []}
+}

@@ -1,0 +1,14 @@
+{
+ "method": "M4",
+ "split": "em_dev",
+ "n_ok": 1000,
+ "n_total": 1000,
+ "R2": 0.9739815272969676,
+ "mae_mag": 0.01164917292406181,
+ "R2_ci_low": 0.9707187519297871,
+ "R2_ci_high": 0.9768780817924394,
+ "time_per_example_s": 1.1288402297496793,
+ "batch_size": 100,
+ "lm_iterations": 200,
+ "hardware": "Kaggle CPU 4 vCPU, JAX float64"
+}

@@ -1,0 +1,18 @@
+{
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "split": "val",
+  "attempted": 1000,
+  "succeeded": 1000,
+  "failures": [],
+  "parameter_metrics": {
+    "diagonal": 0.2659256979709165,
+    "near": 0.0358912794048136,
+    "cross": 0.005078440940240398,
+    "ports": 0.010133259892463685,
+    "q_mape_percent": 7.395718818894391
+  },
+  "response_metrics": {
+    "r2": 0.780846031606272,
+    "magnitude_mae": 0.03602434332884942
+  }
+}

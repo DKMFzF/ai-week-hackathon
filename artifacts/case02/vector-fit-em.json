@@ -1,0 +1,12 @@
+{
+  "file": "data/ds_filter_12order/asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+  "real_poles": 0,
+  "complex_pole_pairs": 12,
+  "seconds": 0.3083371249958873,
+  "complex_rmse": 0.0003291244680401307,
+  "magnitude_mae": 0.00013391775830040467,
+  "warnings": [
+    "The fitted network is passive, but the vector fit is not passive. Consider running `passivity_enforce()` to enforce passivity before using this model."
+  ],
+  "note": "Аппроксимация S на исходных частотах, не извлечение M/Q; сходимость, пассивность и заданная топология отдельно не подтверждены."
+}

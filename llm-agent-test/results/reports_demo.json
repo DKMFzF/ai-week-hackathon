@@ -1,0 +1,80 @@
+[
+  {
+    "id": "R_S1_eng",
+    "title": "Сценарий 1 (зелёный, синтетика) — инженер",
+    "audience": "engineer",
+    "latency_s": 19.73,
+    "report": {
+      "title": "Отчёт по расчёту: Ku-12 канал 1 (v1) — принято",
+      "what_computed": "Объект Ku-12 канал 1, версия id 1, топология 12/11/4, источник synthetic, assembly_state standalone. Выполнен один запуск run_id 10 (module extract_mq, algorithm nn, model v1.3, refine_iters 0, sens_step 0.01); динамика между запусками отсутствует.",
+      "trust_summary": "Статус доверия: green. Проверки: conditions passed=true; ranges passed=true; reconstruction value=0.004 при threshold=0.01, passed=true; stability weak_params=[], passed=true.",
+      "unreliable_and_caveats": "Замечаний нет: weak_params пуст, caveats пуст.",
+      "decision_and_next_step": "Решение: action=accept_result, outcome=accepted, fallback=false. Результат принят; дополнительных шагов по данным JSON не требуется."
+    }
+  },
+  {
+    "id": "R_S2_eng",
+    "title": "Сценарий 2 (жёлтый, M4_9) — инженер",
+    "audience": "engineer",
+    "latency_s": 18.92,
+    "report": {
+      "title": "Отчёт по версии 18: Ku-12 канал 1",
+      "what_computed": "Посчитан объект Ku-12 канал 1, версия 18, топология 12/11/4, источник cst, состояние сборки standalone. История содержит один запуск run_id 50: алгоритм nn, модель v1.3, refine_iters=0, sens_step=0.01; динамика между запусками отсутствует.",
+      "trust_summary": "Статус доверия: yellow. Проверки: conditions passed=true; ranges passed=true; reconstruction value=0.005 при threshold=0.01, passed=true; stability passed=false, weak_params=[M4_9].",
+      "unreliable_and_caveats": "Проверка stability не пройдена: слабый параметр M4_9. В final_decision зафиксирована оговорка caveats=[M4_9]. Остальные проверки пройдены.",
+      "decision_and_next_step": "Решение: action=accept_result, outcome=accepted, fallback=false. Результат принят с оговоркой по M4_9; дальнейшие шаги во входных данных не заданы."
+    }
+  },
+  {
+    "id": "R_S2_cust",
+    "title": "Сценарий 2 (жёлтый, M4_9) — ЗАКАЗЧИК",
+    "audience": "customer",
+    "latency_s": 26.44,
+    "report": {
+      "title": "Отчёт по расчёту Ku-12 канал 1 (версия 18)",
+      "what_computed": "Объект: Ku-12 канал 1; версия 18; топология 12/11/4; источник данных: cst. Выполнен один расчёт, динамики между несколькими запусками нет.",
+      "trust_summary": "Статус доверия: жёлтый (повышенное внимание). Условия выполнены; диапазоны в норме; ошибка восстановления 0.005 при пороге 0.01 — в пределах допуска; проверка устойчивости не пройдена, слабый параметр: M4_9.",
+      "unreliable_and_caveats": "Пониженная устойчивость по параметру M4_9; в итоговом решении по нему есть оговорка. Остальные проверки замечаний не дали.",
+      "decision_and_next_step": "Результат принят. Решение принято по основному правилу, резервное правило не применялось. Дальше: использовать результат с оговоркой по параметру M4_9."
+    }
+  },
+  {
+    "id": "R_S3_eng",
+    "title": "Сценарий 3 (было 0.018 -> стало 0.006 после nn_refine) — инженер",
+    "audience": "engineer",
+    "latency_s": 12.7,
+    "report": {
+      "title": "Ku-12 канал 1 (версия 12): результат принят",
+      "what_computed": "Объект «Ku-12 канал 1», версия 12, топология 12/11/4, источник cst, состояние standalone. Выполнено два запуска extract_mq на модели v1.3 с sens_step 0.01: run_id 31 (алгоритм nn, refine_iters 0) и дочерний run_id 32 (алгоритм nn_refine, refine_iters 20, parent_run_id 31). Динамика ошибки восстановления: 0.018 (run_id 31) -> 0.006 (run_id 32).",
+      "trust_summary": "Итоговый статус доверия: green (run_id 32). Проверки run_id 32: conditions passed=true, ranges passed=true, reconstruction value=0.006 при threshold=0.01 passed=true, stability passed=true, weak_params=[]. Для сравнения, run_id 31 имел trust=red: reconstruction value=0.018 при threshold=0.01 passed=false, при этом conditions, ranges и stability passed=true, weak_params=[].",
+      "unreliable_and_caveats": "Замечаний нет: в final_decision params.caveats=[], в run_id 32 weak_params=[]. Недостаточная точность run_id 31 (reconstruction 0.018 > 0.01) устранена в run_id 32 после nn_refine с refine_iters 20.",
+      "decision_and_next_step": "Решение: accept_result, outcome=accepted, fallback=false. Результат run_id 32 принимается; дополнительные запуски не требуются."
+    }
+  },
+  {
+    "id": "R_S4_eng",
+    "title": "Сценарий 4 (уточнения не помогли -> train_request) — инженер",
+    "audience": "engineer",
+    "latency_s": 16.85,
+    "report": {
+      "title": "Версия 15 (Ku-12 канал 2): доверие red, запрос на дообучение модели",
+      "what_computed": "Объект «Ku-12 канал 2», топология 12/11/4, источник cst, assembly_state standalone, версия 15. Выполнена цепочка из трёх запусков модели v1.3: run_id 40 (nn) -> run_id 41 (nn_refine, parent_run_id 40) -> run_id 42 (nn_math, parent_run_id 41). Динамика ошибки восстановления: 0.025 -> 0.026 -> 0.024 при пороге 0.01.",
+      "trust_summary": "Итоговый статус доверия: red на всех трёх запусках (40, 41, 42). Проверка conditions — passed=true, проверка ranges — passed=true, проверка stability — passed=true, weak_params пуст. Проверка reconstruction не пройдена ни на одном алгоритме: run_id 40 (nn) — value 0.025 при threshold 0.01, passed=false; run_id 41 (nn_refine) — value 0.026 при threshold 0.01, passed=false; run_id 42 (nn_math) — value 0.024 при threshold 0.01, passed=false.",
+      "unreliable_and_caveats": "Ошибка восстановления превышает порог 0.01 на всех трёх алгоритмах (0.025 / 0.026 / 0.024), достоверность восстановления модели не подтверждена. По стабильности, диапазонам и условиям замечаний нет: weak_params пуст, соответствующие проверки passed=true.",
+      "decision_and_next_step": "Принято решение train_request (outcome accepted, fallback=false): mode finetune, data_sources [15], ranges keep_current. Причина: «Ошибка восстановления 0.025/0.026/0.024 выше порога 0.010 на всех алгоритмах.» Дальнейший шаг — дообучение модели на указанном источнике данных с сохранением текущих диапазонов, после чего требуется повторный прогон цепочки и перепроверка reconstruction."
+    }
+  },
+  {
+    "id": "R_S8_fallback_eng",
+    "title": "Сценарий 8 (сбой API, fallback=true -> escalate) — инженер",
+    "audience": "engineer",
+    "latency_s": 17.99,
+    "report": {
+      "title": "Ku-12 канал 1, версия 12 — отчёт по запуску 31",
+      "what_computed": "Объект: Ku-12 канал 1; версия: 12; топология: 12/11/4; источник: cst; assembly_state: standalone. Выполнен один запуск: run_id 31, модуль extract_mq, алгоритм nn, модель v1.3, refine_iters=0, sens_step=0.01. Динамики между запусками нет.",
+      "trust_summary": "Статус доверия: red. Проверки: conditions passed=true; ranges passed=true; stability passed=true, weak_params=[]; reconstruction value=0.018 при threshold=0.01, passed=false.",
+      "unreliable_and_caveats": "Ненадёжность обусловлена проверкой reconstruction: значение 0.018 превышает порог 0.01. weak_params пуст. Оговорок по conditions, ranges и stability нет.",
+      "decision_and_next_step": "Решение: action=escalate, outcome=accepted. Указано fallback=true: решение принято по резервному правилу, без LLM; причина — API LLM недоступен. Далее выполняется эскалация."
+    }
+  }
+]

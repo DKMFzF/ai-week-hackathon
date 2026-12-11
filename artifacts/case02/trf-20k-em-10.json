@@ -1,0 +1,124 @@
+{
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "max_nfev": 100,
+  "split": "em",
+  "manifest": "artifacts/case02/em-splits/dev.json",
+  "attempted": 10,
+  "completed": 10,
+  "failures": [],
+  "samples": [
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+      "cnn_rmse": 0.19910033509440986,
+      "refined_rmse": 0.06631067444912249,
+      "cnn_seconds": 0.030412583000725135,
+      "refinement_seconds": 9.793028958985815,
+      "forward_calls": 1428,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+      "cnn_rmse": 0.1304847385148257,
+      "refined_rmse": 0.0021402159909694597,
+      "cnn_seconds": 0.01000637499964796,
+      "refinement_seconds": 3.637918417021865,
+      "forward_calls": 467,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+      "cnn_rmse": 0.21899698371636864,
+      "refined_rmse": 0.07643330991790603,
+      "cnn_seconds": 0.00783679200685583,
+      "refinement_seconds": 13.049635166011285,
+      "forward_calls": 1862,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000005_WIN-5TDSQ03HJNO_2feec7.s2p",
+      "cnn_rmse": 0.1259492504139082,
+      "refined_rmse": 0.0030222688761965973,
+      "cnn_seconds": 0.009357583010569215,
+      "refinement_seconds": 3.2710466670105234,
+      "forward_calls": 467,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000006_WIN-5TDSQ03HJNO_06bdad.s2p",
+      "cnn_rmse": 0.12267507862275762,
+      "refined_rmse": 0.0038273350389867134,
+      "cnn_seconds": 0.009596165997209027,
+      "refinement_seconds": 2.098279375000857,
+      "forward_calls": 312,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000007_WIN-5TDSQ03HJNO_6b5101.s2p",
+      "cnn_rmse": 0.1220680608645237,
+      "refined_rmse": 0.0037419038786267473,
+      "cnn_seconds": 0.010025541996583343,
+      "refinement_seconds": 2.8898969999863766,
+      "forward_calls": 405,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000008_WIN-5TDSQ03HJNO_424238.s2p",
+      "cnn_rmse": 0.22335064455426126,
+      "refined_rmse": 0.0021909469394552853,
+      "cnn_seconds": 0.009015582996653393,
+      "refinement_seconds": 3.462732916988898,
+      "forward_calls": 498,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000009_WIN-5TDSQ03HJNO_04214c.s2p",
+      "cnn_rmse": 0.07793701024759281,
+      "refined_rmse": 0.00540151402679042,
+      "cnn_seconds": 0.009885250008665025,
+      "refinement_seconds": 1.5530752499762457,
+      "forward_calls": 219,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000012_WIN-5TDSQ03HJNO_aff1ff.s2p",
+      "cnn_rmse": 0.154813533191029,
+      "refined_rmse": 0.00506627126611914,
+      "cnn_seconds": 0.008785584010183811,
+      "refinement_seconds": 3.9371044589788653,
+      "forward_calls": 591,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000013_WIN-5TDSQ03HJNO_5a2e76.s2p",
+      "cnn_rmse": 0.21421996764518064,
+      "refined_rmse": 0.004623715126620835,
+      "cnn_seconds": 0.007245292013976723,
+      "refinement_seconds": 1.9324288339994382,
+      "forward_calls": 281,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied."
+    }
+  ],
+  "note": "Экспериментальные границы по train; success=false означает отсутствие сходимости."
+}

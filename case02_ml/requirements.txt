@@ -1,0 +1,10 @@
+# Проверено на Python 3.14, CPU. Для GPU: jax[cuda12] той же версии.
+jax==0.12.1
+jaxlib==0.12.1
+numpy==2.5.5
+pandas==3.1.2
+flax==0.12.12
+optax==0.2.9
+matplotlib==3.11.2
+# только для сверки квантового симулятора (quantum.check_against_pennylane):
+# pennylane==0.45.1

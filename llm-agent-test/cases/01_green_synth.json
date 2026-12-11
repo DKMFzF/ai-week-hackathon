@@ -1,0 +1,32 @@
+{
+  "catalog": {
+    "base_module": {
+      "name": "extract_mq",
+      "algorithms": ["nn", "nn_refine", "nn_math"],
+      "params": {"refine_iters": {"type": "int", "min": 0, "max": 50}},
+      "immutable_params": ["sens_step"]
+    },
+    "addons": [
+      {"name": "tune_config", "uses_llm": true},
+      {"name": "train_request", "uses_llm": true, "has_train_script": true, "allowed_modes": ["finetune"]},
+      {"name": "report", "uses_llm": true, "agent_selectable": false}
+    ]
+  },
+  "version": {"id": 101, "object": "Ku-12 канал 4", "topology": "12/11/4", "source": "synthetic", "assembly_state": "standalone"},
+  "history": [
+    {
+      "run_id": 201, "module": "extract_mq", "algorithm": "nn", "model": "v1.3",
+      "config": {"refine_iters": 0, "sens_step": 0.01},
+      "trust": "green",
+      "checks": {
+        "conditions": {"passed": true},
+        "ranges": {"passed": true},
+        "reconstruction": {"value": 0.003, "threshold": 0.010, "passed": true},
+        "stability": {"weak_params": [], "passed": true}
+      }
+    }
+  ],
+  "decisions": [],
+  "prev_versions": [],
+  "limits": {"steps_left": 3, "allowed": ["accept_result"], "tried": ["nn|refine_iters=0"], "closed": []}
+}

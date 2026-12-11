@@ -1,0 +1,18 @@
+{
+  "checkpoint": "artifacts/case02/cnn-compact.pt",
+  "split": "val",
+  "attempted": 1000,
+  "succeeded": 1000,
+  "failures": [],
+  "parameter_metrics": {
+    "diagonal": 0.2346312004171905,
+    "near": 0.03504225333712317,
+    "cross": 0.004954865774372592,
+    "ports": 0.008912790834903718,
+    "q_mape_percent": 6.136132041250613
+  },
+  "response_metrics": {
+    "r2": 0.8185142506668637,
+    "magnitude_mae": 0.03198777231147224
+  }
+}

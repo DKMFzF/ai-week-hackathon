@@ -1,0 +1,39 @@
+{
+  "attempts": [
+    {
+      "index": 0,
+      "success": true,
+      "status": 2,
+      "complex_rmse": 0.18223413465266566,
+      "seconds": 1.1211383329937235,
+      "forward_calls": 1242,
+      "message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "index": 1,
+      "success": true,
+      "status": 2,
+      "complex_rmse": 0.24814766705016755,
+      "seconds": 2.29044079198502,
+      "forward_calls": 2699,
+      "message": "`ftol` termination condition is satisfied."
+    },
+    {
+      "index": 2,
+      "success": true,
+      "status": 2,
+      "complex_rmse": 0.2501256757572082,
+      "seconds": 1.6745377499901224,
+      "forward_calls": 1986,
+      "message": "`ftol` termination condition is satisfied."
+    }
+  ],
+  "seconds": 5.086541916010901,
+  "best_m_errors": {
+    "diagonal": 0.7604369051827001,
+    "near": 0.10699021994566639,
+    "cross": 0.01213785360741894,
+    "ports": 0.01698157813503709
+  },
+  "best_q_ape": 0.0310984036447775
+}

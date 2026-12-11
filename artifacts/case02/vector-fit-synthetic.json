@@ -1,0 +1,13 @@
+{
+  "file": "data/ds_synth_12order/bp12_assembly_synth_dataset_1000k_s2p/val/va_000000.s2p",
+  "real_poles": 0,
+  "complex_pole_pairs": 12,
+  "seconds": 0.22531766700558364,
+  "complex_rmse": 0.008960365165126239,
+  "magnitude_mae": 0.00555562202678945,
+  "warnings": [
+    "Vector Fitting: The pole relocation process stopped after reaching the maximum number of iterations (N_max = 100). The results did not converge properly.\nHint: the linear system was ill-conditioned (max. condition number was 51877662319624.59).",
+    "The fitted network is passive, but the vector fit is not passive. Consider running `passivity_enforce()` to enforce passivity before using this model."
+  ],
+  "note": "Аппроксимация S на исходных частотах, не извлечение M/Q; сходимость, пассивность и заданная топология отдельно не подтверждены."
+}

@@ -1,0 +1,161 @@
+{
+  "split": "em",
+  "selection": "первые записи манифеста",
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "summary": {
+    "cnn": {
+      "attempted": 1,
+      "succeeded": 1,
+      "mean_response_rmse": 0.19910033509440986,
+      "mean_seconds_all": 0.5069014580221847
+    },
+    "trf": {
+      "attempted": 1,
+      "succeeded": 1,
+      "mean_response_rmse": 0.15138457934135716,
+      "mean_seconds_all": 44.45924212504178
+    },
+    "cnn_trf": {
+      "attempted": 1,
+      "succeeded": 1,
+      "mean_response_rmse": 0.06631067444912249,
+      "mean_seconds_all": 9.369586209009867
+    },
+    "de_trf": {
+      "attempted": 1,
+      "succeeded": 1,
+      "mean_response_rmse": 0.15138457953342582,
+      "mean_seconds_all": 13.139395000005607
+    },
+    "cnn_local": {
+      "attempted": 1,
+      "succeeded": 1,
+      "mean_response_rmse": 0.19527823559299953,
+      "mean_seconds_all": 4.443442458985373
+    }
+  },
+  "samples": {
+    "cnn": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 0.5069014580221847,
+        "error": null,
+        "response_rmse": 0.19910033509440986,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.3037435840233229,
+          "method": {}
+        }
+      }
+    ],
+    "trf": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 44.45924212504178,
+        "error": null,
+        "response_rmse": 0.15138457934135716,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 44.432284750044346,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.2119997671537307,
+                "seconds": 17.972505750018172,
+                "forward_calls": 2552,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.16368072516713825,
+                "seconds": 9.423234415997285,
+                "forward_calls": 1397,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.15138457934135716,
+                "seconds": 17.02727604197571,
+                "forward_calls": 2606,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "cnn_trf": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 9.369586209009867,
+        "error": null,
+        "response_rmse": 0.06631067444912249,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 9.3447969169938,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 1428
+          }
+        }
+      }
+    ],
+    "de_trf": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 13.139395000005607,
+        "error": null,
+        "response_rmse": 0.15138457953342582,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 13.111601000011433,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 1918
+          }
+        }
+      }
+    ],
+    "cnn_local": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 4.443442458985373,
+        "error": null,
+        "response_rmse": 0.19527823559299953,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 4.42522795801051,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.19527823559299953
+              },
+              {
+                "round": 2,
+                "accepted": false,
+                "complex_rmse": 0.20053936670848974
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "note": "Эмпирические границы с запасом не являются физическими. Бюджеты методов различаются; время включает загрузку модели и сериализацию ответа."
+}

@@ -1,0 +1,283 @@
+<mxfile host="app.diagrams.net" modified="2026-12-10T11:20:00.000Z" agent="Antigravity" version="24.7.0" type="device">
+  <diagram id="llm-agent-mvp" name="LLM-агент в MVP (Полная схема)">
+    <mxGraphModel dx="1800" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TITLE -->
+        <mxCell id="title" value="ПОЛНАЯ АРХИТЕКТУРА И ЛОГИКА LLM-АГЕНТА В MVP (КЕЙС 2: СВЧ-ФИЛЬТР)&#xa;Бэкенд (Кирилл) контролирует границы и запускает код • LLM (Саша) выбирает 1 действие из allowed • ML (Ваня/Дима/Аня) считает • Инженер утверждает" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a237e;strokeColor=#0d1440;fontColor=#ffffff;fontStyle=1;fontSize=15;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="2100" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- LEGEND -->
+        <mxCell id="legend" value="ЦВЕТА ЗОН:   ■ Синий — Бэкенд (Кирилл)   |   ■ Фиолетовый — LLM-слой (Саша: llm_client.py + prompts)   |   ■ Зелёный — ML-модули (Ваня/Дима/Аня)   |   ■ Оранжевый — Инженер / UI   |   ■ Красный — Остановка / Fallback / Запреты" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#bdbdbd;fontColor=#333333;fontSize=12;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="2100" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== MAIN FLOW (LEFT & CENTER, x=40..1500) ==================== -->
+
+        <!-- 1. START: UPLOAD S2P -->
+        <mxCell id="n_start" value="1. НОВАЯ ВЕРСИЯ: загрузка .s2p&#xa;(таблицы object, version, requirement)&#xa;source: synthetic | cst | bench&#xa;assembly_state: standalone | in_assembly" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontColor=#000000;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="460" y="150" width="340" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- 2. CHECK MODEL COMPATIBILITY -->
+        <mxCell id="n_model_check" value="2. (БЭК) check_model_compatibility(version)&#xa;Есть accepted-модель под version.topology?&#xa;(напр. Ku-12 '12/11/4' — да; Ku-10 '10/9/2' — нет)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;fontColor=#000000;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="440" y="260" width="380" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- 2b. STOP NO MODEL (S6) -->
+        <mxCell id="n_stop_nomodel" value="СТОП: нет подходящей модели (Сценарий 6)&#xa;• 0 вызовов LLM (агент НЕ вызывается)&#xa;• Бэкенд показывает причину инженеру&#xa;• Сохраняет запрос на отдельный ML-эксперимент (retrain)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#c62828;fontColor=#b71c1c;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="920" y="270" width="380" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- 3. BASE MODULE RUN -->
+        <mxCell id="n_extract_mq" value="3. (ML) run_extract_mq(version, algorithm, config)&#xa;Базовый модуль extract_mq (первый запуск: algorithm='nn', refine_iters=0)&#xa;• Считает: матрицу M (29 эл.) + добротность Q + восстановленные S&#xa;• Считает 4 проверки:&#xa;  1) conditions (топология, частотная сетка)&#xa;  2) ranges (попадание в диапазоны, out_of_range)&#xa;  3) reconstruction (ошибка S: value vs threshold)&#xa;  4) stability (надёжность M/Q, weak_params; sens_step фиксирован!)&#xa;• Присваивает trust: green | yellow | red → запись в run, result, check" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;fontColor=#000000;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="380" y="395" width="500" height="145" as="geometry" />
+        </mxCell>
+
+        <!-- 4. CHECK STEPS LEFT -->
+        <mxCell id="n_steps_check" value="4. (БЭК) compute_limits(version_id)&#xa;steps_left = 3 - count(agent_calls) &gt; 0 ?&#xa;(отклонённые инженером вызовы тоже считаются)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;fontColor=#000000;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="440" y="575" width="380" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- 4b. AUTO ESCALATE -->
+        <mxCell id="n_auto_esc" value="ЛИМИТ ИСЧЕРПАН (Правило 1)&#xa;steps_left == 0 → авто-escalate&#xa;• proposed_by = 'rule' (без LLM)&#xa;• Переход к отчёту" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#c62828;fontColor=#b71c1c;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="920" y="585" width="310" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- 5. BUILD CONTEXT -->
+        <mxCell id="n_build_ctx" value="5. (БЭК) build_agent_context(version_id)&#xa;Собирает единый входной JSON из 4 блоков:&#xa;• catalog (manifest.json: algorithms, refine_iters 0..50, sens_step immutable, addons)&#xa;• version (id, object, topology, source, assembly_state, requirements)&#xa;• history (все запуски + 4 проверки + trust) + decisions (accepted/rejected) + prev_versions (3 прошлых)&#xa;• limits: steps_left, allowed (предварительно отфильтрованы!), tried, closed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;fontColor=#000000;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="705" width="580" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- 6. LLM DECIDE NEXT STEP -->
+        <mxCell id="n_llm_decide" value="6. (LLM — Саша) decide_next_step(context)&#xa;Промпт: prompts/agent_system.txt | Модель: deepseek-v4.1-flash (temp=0, max_tokens=2048)&#xa;─────────────────────────────────────────────────────────────────────────&#xa;ПОРЯДОК РАССУЖДЕНИЯ (сверху вниз):&#xa;1) trust == 'green' → accept_result (caveats: [])&#xa;2) trust == 'yellow' И провалена ТОЛЬКО stability → accept_result (caveats: weak_params)&#xa;3) Провалена ranges/reconstruction И повтор в prev_versions И source != 'bench' → train_request (finetune)&#xa;4) Провалена ranges/reconstruction (новая) И tune_config ∈ allowed → tune_config (nn_refine → nn_math, вне tried/closed/rejected)&#xa;5) source == 'bench' И алгоритмы не помогли → remeasure или request_cst&#xa;6) Подбор не помог / tune_config недоступен → train_request (mode='finetune')&#xa;7) Мало фактов / всё отклонено → escalate&#xa;─────────────────────────────────────────────────────────────────────────&#xa;Выход строго JSON: {action, params, explanation (1–2 предл., числа ТОЛЬКО из JSON), based_on}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#6a1b9a;fontColor=#000000;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="250" y="845" width="760" height="205" as="geometry" />
+        </mxCell>
+
+        <!-- 7. VALIDATOR -->
+        <mxCell id="n_validate" value="7. (БЭК/LLM) validate_agent_output(raw, context)&#xa;• Валидный JSON и все поля?&#xa;• action ∈ limits.allowed?&#xa;• Не нарушены Правила 2–6 (tried, closed,&#xa;  sens_step, mode='finetune', rejected, green)?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;fontColor=#000000;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="1085" width="440" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- 7b. FALLBACK (S8) -->
+        <mxCell id="n_fallback" value="7б. (БЭК) fallback_decision(context) — Сценарий 8&#xa;Сбой API / таймаут / невалидный JSON / action ∉ allowed&#xa;• green или yellow только по stability → accept_result&#xa;• red/yellow по ranges/reconstruction и tune_config ∈ allowed:&#xa;  первый незакрытый из [nn → nn_refine → nn_math] вне tried/rejected&#xa;• иначе → escalate&#xa;• Флаг: fallback = true (в UI пометка «резервное правило»)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#c62828;fontColor=#000000;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="940" y="1080" width="460" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- 8. ENGINEER APPROVAL -->
+        <mxCell id="n_engineer" value="8. ИНЖЕНЕР (UI): Принять шаг?&#xa;Видит: action, params, explanation, based_on&#xa;(+ пометку «резервное правило», если fallback=true)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontColor=#000000;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="440" y="1235" width="380" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- 8b. REJECTED (S7) -->
+        <mxCell id="n_rejected" value="ОТКЛОНЕНО (Сценарий 7)&#xa;(БЭК) apply_engineer_decision(approved=False)&#xa;• Запись в таблицу decision (outcome='rejected')&#xa;• Отклонённые (action, params) больше не предлагаются&#xa;• Тратит 1 вызов (steps_left -= 1) → возврат в шаг 4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f57f17;fontColor=#000000;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="940" y="1245" width="410" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 5 ACTION BRANCHES (y=1395) ==================== -->
+
+        <!-- ACT 1: TUNE_CONFIG -->
+        <mxCell id="n_act_tune" value="A1. tune_config (надстройка)&#xa;params: {algorithm, config:{refine_iters}, expect}&#xa;• Макс. 2 раза на версию (Правило 3)&#xa;• Перезапуск extract_mq с parent_run_id&#xa;• check_expect(): если expect не улучшился&#xa;  → algorithm добавляется в limits.closed&#xa;• НЕ завершает версию → возврат в шаг 3/4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;fontColor=#000000;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1395" width="300" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ACT 2: TRAIN_REQUEST -->
+        <mxCell id="n_act_train" value="A2. train_request (надстройка)&#xa;params: {mode:'finetune', data_sources, ranges, reason}&#xa;• Макс. 1 раз; mode ВСЕГДА 'finetune'&#xa;• build_train_recipe() → рецепт в хранилище&#xa;• ML-скрипт обучает модель → статус 'draft'&#xa;• Приёмка в 'accepted' ТОЛЬКО кодом по holdout&#xa;• Версия: пометка «требует пересчёта» (is_stale)&#xa;• Завершает версию" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#6a1b9a;fontColor=#000000;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="1395" width="320" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ACT 3: ACCEPT_RESULT -->
+        <mxCell id="n_act_accept" value="A3. accept_result&#xa;params: {caveats: [...]}&#xa;• Только при green или yellow&#xa;  исключительно по stability (Правило 5)&#xa;• Результат принят&#xa;• Завершает версию" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;fontColor=#000000;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="700" y="1395" width="250" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ACT 4: REMEASURE / REQUEST_CST -->
+        <mxCell id="n_act_bench" value="A4. remeasure / request_cst&#xa;params: {reason}&#xa;• Только при source == 'bench' (стенд)&#xa;  и расхождении на всех алгоритмах&#xa;• Запись решения (в MVP без автозапуска CST)&#xa;• Ждём новую версию&#xa;• Завершает версию" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;fontColor=#000000;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="970" y="1395" width="270" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ACT 5: ESCALATE -->
+        <mxCell id="n_act_esc" value="A5. escalate&#xa;params: {reason}&#xa;• Ничего не подходит / мало фактов&#xa;  / всё отклонено инженером&#xa;• Запись решения (передано инженеру)&#xa;• Завершает версию" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#c62828;fontColor=#000000;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="1395" width="240" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- 9. REPORT ADDON -->
+        <mxCell id="n_report" value="9. (БЭК + LLM) Надстройка «Отчёт» — generate_report(report_context, audience)&#xa;• Агент НЕ выбирает отчёт — бэкенд запускает его САМ после любого завершающего действия (A2, A3, A4, A5) или авто-escalate&#xa;• Автоматически: audience='engineer' (технические детали: run_id, пороги, слабые параметры, fallback-пометка)&#xa;• По кнопке инженера в UI: audience='customer' (деловой язык без внутреннего жаргона)&#xa;• Промпт: prompts/report_system.txt (числа ТОЛЬКО из JSON) → LLM пишет текст (4 секции), Бэкенд подставляет графики S и таблицы M, Q" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#6a1b9a;fontColor=#000000;fontStyle=1;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="360" y="1590" width="1140" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== RIGHT SIDEBAR: REFERENCE CARDS (x=1540..2140) ==================== -->
+
+        <!-- CARD 1: 7 ANTI-LOOP RULES -->
+        <mxCell id="card_rules" value="7 ПРАВИЛ ЗАЩИТЫ ОТ ЗАЦИКЛИВАНИЯ (Раздел 6 ТЗ)&#xa;─────────────────────────────────────────────────────────&#xa;1. Макс. 3 вызова агента на версию (отклонённые тоже считаются).&#xa;   Если steps_left == 0 → бэкенд делает escalate без LLM.&#xa;2. Одна пара «algorithm|refine_iters=X» не запускается дважды (tried).&#xa;3. tune_config — макс. 2 раза на версию; train_request — макс. 1 раз.&#xa;4. У каждого tune_config есть expect. Если указанная проверка не&#xa;   улучшилась относительно parent_run → алгоритм попадает в closed.&#xa;5. Зелёное доверие → только accept_result. Принять можно ТОЛЬКО&#xa;   при green или yellow исключительно по проверке 4 (stability).&#xa;6. Отклонённое инженером (action, params) повторно не предлагается.&#xa;7. Ответ вне allowed, невалидный JSON или сбой API →&#xa;   fallback_decision() + пометка «резервное правило» в UI." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#fbc02d;fontColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="150" width="600" height="235" as="geometry" />
+        </mxCell>
+
+        <!-- CARD 2: CONDITIONS FOR LIMITS.ALLOWED -->
+        <mxCell id="card_allowed" value="УСЛОВИЯ БЭКЕНДА ДЛЯ СПИСКА limits.allowed&#xa;─────────────────────────────────────────────────────────&#xa;• accept_result:&#xa;    trust == 'green' OR (trust == 'yellow' AND failed == ['stability'])&#xa;    * Если trust == 'green', то allowed = ['accept_result'] (строго одно!)&#xa;• tune_config:&#xa;    trust in ('red','yellow') AND ('ranges' in failed OR 'reconstruction' in failed)&#xa;    AND accepted_tunes &lt; 2 AND есть алгоритм ∉ closed&#xa;• train_request:&#xa;    trust != 'green' AND NOT(yellow по stability) AND accepted_trains &lt; 1&#xa;• remeasure / request_cst:&#xa;    source == 'bench' AND trust == 'red' AND 'reconstruction' in failed&#xa;    AND 'tune_config' not in allowed&#xa;• escalate:&#xa;    всегда разрешено, КРОМЕ trust == 'green'&#xa;• run_module и report: НИКОГДА не включаются в allowed!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;fontColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="405" width="600" height="245" as="geometry" />
+        </mxCell>
+
+        <!-- CARD 3: 4 CHECKS & TRUST -->
+        <mxCell id="card_checks" value="4 ПРОВЕРКИ БАЗОВОГО МОДУЛЯ extract_mq&#xa;─────────────────────────────────────────────────────────&#xa;1. conditions — топология, диапазон частот, валидность входа&#xa;2. ranges — попадание M и Q в рабочие диапазоны (out_of_range)&#xa;3. reconstruction — ошибка восстановления S (value vs threshold)&#xa;4. stability (в PDF: sensitivity) — слабовлияющие параметры (weak_params)&#xa;   * sens_step задают ML/Ваня — агент НЕ меняет!&#xa;   * Провал только проверки 4 — НЕ повод для перезапуска (уходит в caveats)&#xa;&#xa;ДАННЫЕ В БД (models.py):&#xa;• Source: 'synthetic' | 'cst' | 'bench'&#xa;• AssemblyState: 'standalone' | 'in_assembly'&#xa;• TrustLevel: 'green' | 'yellow' | 'red'&#xa;• ProposedBy: 'agent' | 'rule' | 'engineer'&#xa;• DecisionOutcome: 'accepted' | 'rejected' | 'pending'&#xa;• Нужно добавить в Run: expect, attempt_key (tried/closed)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;fontColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="670" width="600" height="250" as="geometry" />
+        </mxCell>
+
+        <!-- CARD 4: LLM FUNCTIONS (llm_client.py) -->
+        <mxCell id="card_funcs" value="ФУНКЦИИ LLM-СЛОЯ (llm_client.py — Саша)&#xa;─────────────────────────────────────────────────────────&#xa;1. decide_next_step(context) → dict&#xa;   Вызов deepseek-v4.1-flash с agent_system.txt → валидация → fallback при сбое&#xa;2. validate_agent_output(raw, context) → (ok, parsed, reason)&#xa;   Жёсткая проверка JSON, allowed, manifest, tried, closed, rejected, finetune&#xa;3. fallback_decision(context) → dict&#xa;   Детерминированное правило без LLM (fallback=True)&#xa;4. build_train_recipe(context) → dict&#xa;   Рецепт дообучения (mode='finetune', target_status='draft')&#xa;5. generate_report(report_context, audience) → dict&#xa;   Текст отчёта в 4 секциях ('engineer' / 'customer'), числа строго из JSON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#6a1b9a;fontColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="940" width="600" height="215" as="geometry" />
+        </mxCell>
+
+        <!-- CARD 5: 8 TEST SCENARIOS (PASS 3/3) -->
+        <mxCell id="card_scenarios" value="8 ТЕСТОВЫХ СЦЕНАРИЕВ ИЗ РАЗДЕЛА 7 ТЗ (ПРОЙДЕНЫ 3/3)&#xa;─────────────────────────────────────────────────────────&#xa;S1 (P1): Синтетика, все проверки ок → accept_result (caveats: [])&#xa;S2 (P2): CST, yellow только по stability (M4_9) → accept_result (caveats: [M4_9])&#xa;S3 (P1): CST, red по reconstruction → tune_config(nn_refine) → green → accept_result&#xa;S4 (P1): CST, red; nn_refine и nn_math не помогли → train_request(finetune)&#xa;S5 (P3): yellow по ranges + повтор в prev_versions → train_request(finetune)&#xa;S6 (P2): Ku-10, нет модели → 0 вызовов LLM (проверка бэкенда)&#xa;S7 (P3): Инженер отклонил tune_config(nn_refine) → tune_config(nn_math) / escalate&#xa;S8 (P3): Ответ вне allowed или сбой API → fallback_decision (nn_refine, fallback=true)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#616161;fontColor=#000000;fontSize=11;align=left;verticalAlign=top;spacingTop=8;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="1175" width="600" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== EDGES ==================== -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="n_start" target="n_model_check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e2" value="нет" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c62828;fontColor=#c62828;fontStyle=1;" edge="1" parent="1" source="n_model_check" target="n_stop_nomodel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e3" value="да" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2e7d32;fontColor=#2e7d32;fontStyle=1;" edge="1" parent="1" source="n_model_check" target="n_extract_mq">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="n_extract_mq" target="n_steps_check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e5" value="нет (steps_left == 0)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c62828;fontColor=#c62828;fontStyle=1;" edge="1" parent="1" source="n_steps_check" target="n_auto_esc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e6" value="да" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#1565c0;fontColor=#1565c0;fontStyle=1;" edge="1" parent="1" source="n_steps_check" target="n_build_ctx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#6a1b9a;" edge="1" parent="1" source="n_build_ctx" target="n_llm_decide">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="n_llm_decide" target="n_validate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e9" value="ошибка / сбой API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c62828;fontColor=#c62828;fontStyle=1;" edge="1" parent="1" source="n_validate" target="n_fallback">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e10" value="валидно" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2e7d32;fontColor=#2e7d32;fontStyle=1;" edge="1" parent="1" source="n_validate" target="n_engineer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e11" value="fallback-предложение" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c62828;dashed=1;fontColor=#c62828;" edge="1" parent="1" source="n_fallback" target="n_engineer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="890" y="1142" />
+              <mxPoint x="890" y="1265" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e12" value="Отклонить" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#f57f17;fontColor=#e65100;fontStyle=1;" edge="1" parent="1" source="n_engineer" target="n_rejected">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- REJECTED LOOP BACK TO STEP 4 -->
+        <mxCell id="e13" value="новый шаг цикла" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#f57f17;dashed=1;fontColor=#e65100;fontStyle=1;" edge="1" parent="1" source="n_rejected" target="n_steps_check">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1450" y="1287" />
+              <mxPoint x="1450" y="690" />
+              <mxPoint x="630" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ENGINEER ACCEPTED TO 5 BRANCHES -->
+        <mxCell id="e14" value="Принять" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2e7d32;fontColor=#2e7d32;fontStyle=1;" edge="1" parent="1" source="n_engineer" target="n_act_tune">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="1360" />
+              <mxPoint x="190" y="1360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#6a1b9a;" edge="1" parent="1" source="n_engineer" target="n_act_train">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="1360" />
+              <mxPoint x="520" y="1360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2e7d32;" edge="1" parent="1" source="n_engineer" target="n_act_accept">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="1360" />
+              <mxPoint x="825" y="1360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#1565c0;" edge="1" parent="1" source="n_engineer" target="n_act_bench">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="1360" />
+              <mxPoint x="1105" y="1360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c62828;" edge="1" parent="1" source="n_engineer" target="n_act_esc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="1360" />
+              <mxPoint x="1380" y="1360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- TUNE_CONFIG LOOP BACK TO EXTRACT_MQ -->
+        <mxCell id="e19" value="перезапуск (макс. 2 раза)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2e7d32;dashed=1;fontColor=#2e7d32;fontStyle=1;" edge="1" parent="1" source="n_act_tune" target="n_extract_mq">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="20" y="1460" />
+              <mxPoint x="20" y="468" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- TERMINAL ACTIONS TO REPORT -->
+        <mxCell id="e20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#6a1b9a;" edge="1" parent="1" source="n_act_train" target="n_report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2e7d32;" edge="1" parent="1" source="n_act_accept" target="n_report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#1565c0;" edge="1" parent="1" source="n_act_bench" target="n_report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c62828;" edge="1" parent="1" source="n_act_esc" target="n_report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- AUTO ESCALATE TO REPORT -->
+        <mxCell id="e24" value="авто-отчёт" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c62828;dashed=1;fontColor=#c62828;" edge="1" parent="1" source="n_auto_esc" target="n_report">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1515" y="622" />
+              <mxPoint x="1515" y="1640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

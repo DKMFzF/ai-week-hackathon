@@ -1,0 +1,12 @@
+{
+  "checkpoint": "artifacts/case02/cnn-compact.pt",
+  "directory": "data/ds_filter_12order",
+  "manifest": "artifacts/case02/em-splits/dev.json",
+  "attempted": 10,
+  "succeeded": 10,
+  "failures": [],
+  "response_metrics": {
+    "r2": 0.780870836018424,
+    "magnitude_mae": 0.0297823305692776
+  }
+}

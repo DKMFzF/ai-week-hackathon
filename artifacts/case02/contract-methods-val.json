@@ -1,0 +1,448 @@
+{
+  "split": "val",
+  "selection": "первые записи манифеста",
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "summary": {
+    "cnn": {
+      "attempted": 3,
+      "succeeded": 3,
+      "mean_response_rmse": 0.20646283213636552,
+      "mean_seconds_all": 0.16535106931890672,
+      "mean_q_ape_percent": 12.881804715385336,
+      "mean_m_group_mae": {
+        "diagonal": 0.2599192580932544,
+        "near": 0.0298437855460427,
+        "cross": 0.004452165759479006,
+        "ports": 0.007268945376078288
+      }
+    },
+    "trf": {
+      "attempted": 3,
+      "succeeded": 2,
+      "mean_response_rmse": 0.091133340822975,
+      "mean_seconds_all": 5.924644055659883,
+      "mean_q_ape_percent": 1.554998316832714,
+      "mean_m_group_mae": {
+        "diagonal": 0.38023064085529606,
+        "near": 0.05350158682987216,
+        "cross": 0.006070574342638006,
+        "ports": 0.008491696497643086
+      }
+    },
+    "cnn_trf": {
+      "attempted": 3,
+      "succeeded": 3,
+      "mean_response_rmse": 0.057705473705160625,
+      "mean_seconds_all": 1.5341713473123189,
+      "mean_q_ape_percent": 2.1251938361683345,
+      "mean_m_group_mae": {
+        "diagonal": 0.19169835927728118,
+        "near": 0.03775726421480838,
+        "cross": 0.006033258834122324,
+        "ports": 0.004524700118166414
+      }
+    },
+    "de_trf": {
+      "attempted": 3,
+      "succeeded": 1,
+      "mean_response_rmse": 0.06284479802569781,
+      "mean_seconds_all": 2.1131571250152774,
+      "mean_q_ape_percent": 3.10984036447775,
+      "mean_m_group_mae": {
+        "diagonal": 0.2434732273152275,
+        "near": 0.053315300374976005,
+        "cross": 0.009844279914977955,
+        "ports": 0.002535182239971401
+      }
+    },
+    "cnn_local": {
+      "attempted": 3,
+      "succeeded": 3,
+      "mean_response_rmse": 0.17686737772461877,
+      "mean_seconds_all": 3.377774402673822,
+      "mean_q_ape_percent": 13.4249664637082,
+      "mean_m_group_mae": {
+        "diagonal": 0.2297324946331274,
+        "near": 0.027564335050004902,
+        "cross": 0.004383548318097989,
+        "ports": 0.002973755200703939
+      }
+    }
+  },
+  "samples": {
+    "cnn": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 0.47314391599502414,
+        "error": null,
+        "response_rmse": 0.2885022202760801,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.2972159589990042,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.2917720902090271,
+          "near": 0.02844092520800504,
+          "cross": 0.0038019553758203983,
+          "ports": 0.003474712371826172
+        },
+        "q_ape_percent": 16.29297740792657
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "ok",
+        "seconds": 0.011688124970532954,
+        "error": null,
+        "response_rmse": 0.1592061253365007,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.006902666995301843,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.25518258986994624,
+          "near": 0.03848306970162825,
+          "cross": 0.0040241864044219255,
+          "ports": 0.006366729736328125
+        },
+        "q_ape_percent": 20.114260152480384
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "ok",
+        "seconds": 0.011221166991163045,
+        "error": null,
+        "response_rmse": 0.17168015079651577,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.006951916962862015,
+          "method": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.23280309420078993,
+          "near": 0.022607361728494816,
+          "cross": 0.0055303554981946945,
+          "ports": 0.011965394020080566
+        },
+        "q_ape_percent": 2.23817658574905
+      }
+    ],
+    "trf": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 5.08753533300478,
+        "error": null,
+        "response_rmse": 0.18223413465266566,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.080258207977749,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.18223413465266566,
+                "seconds": 0.9873712920234539,
+                "forward_calls": 1242,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.24814766705016755,
+                "seconds": 2.2607455829856917,
+                "forward_calls": 2699,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.2501256757572082,
+                "seconds": 1.818754917010665,
+                "forward_calls": 1986,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.7604369051827001,
+          "near": 0.10699021994566639,
+          "cross": 0.01213785360741894,
+          "ports": 0.01698157813503709
+        },
+        "q_ape_percent": 3.10984036447775
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "ok",
+        "seconds": 5.017358709010296,
+        "error": null,
+        "response_rmse": 3.254699328432571e-05,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.014410540985409,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.02059835946345165,
+                "seconds": 1.505527000001166,
+                "forward_calls": 1862,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.019562251712900804,
+                "seconds": 1.8523888749768957,
+                "forward_calls": 2265,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 1,
+                "complex_rmse": 3.254699328432571e-05,
+                "seconds": 1.6545857500168495,
+                "forward_calls": 1986,
+                "message": "`gtol` termination condition is satisfied."
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 2.4376527891976224e-05,
+          "near": 1.2953714077930515e-05,
+          "cross": 3.2950778570714316e-06,
+          "ports": 1.8148602490830612e-06
+        },
+        "q_ape_percent": 0.0001562691876777859
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "error",
+        "seconds": 7.6690381249645725,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся ни с одной начальной точки"
+        }
+      }
+    ],
+    "cnn_trf": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 1.3779322920017876,
+        "error": null,
+        "response_rmse": 0.15248240976639327,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.3641727500362322,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 1149
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.4152009255118984,
+          "near": 0.05759917554712364,
+          "cross": 0.009844279914977955,
+          "ports": 0.013479029123013575
+        },
+        "q_ape_percent": 3.10984036447775
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "ok",
+        "seconds": 1.2837751249899156,
+        "error": null,
+        "response_rmse": 0.020598359451076777,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.2792385829961859,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 1552
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.15987470316596886,
+          "near": 0.055661932377980054,
+          "cross": 0.008249197320057869,
+          "ports": 9.199885906985283e-05
+        },
+        "q_ape_percent": 3.2652937133630084
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "ok",
+        "seconds": 1.9408066249452531,
+        "error": null,
+        "response_rmse": 3.56518980118366e-05,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.9361158749670722,
+          "method": {
+            "optimizer_status": 1,
+            "forward_calls": 2451
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 1.9449153976246192e-05,
+          "near": 1.0684719321444023e-05,
+          "cross": 6.299267331149813e-06,
+          "ports": 3.0723724158132626e-06
+        },
+        "q_ape_percent": 0.000447430664244882
+      }
+    ],
+    "de_trf": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 1.3376828340115026,
+        "error": null,
+        "response_rmse": 0.06284479802569781,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 1.334507291961927,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 1577
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.2434732273152275,
+          "near": 0.053315300374976005,
+          "cross": 0.009844279914977955,
+          "ports": 0.002535182239971401
+        },
+        "q_ape_percent": 3.10984036447775
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "error",
+        "seconds": 2.794963625026867,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "error",
+        "seconds": 2.206824916007463,
+        "error": {
+          "code": "method_failed",
+          "message": "TRF не сошёлся: The maximum number of function evaluations is exceeded."
+        }
+      }
+    ],
+    "cnn_local": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 2.839855208003428,
+        "error": null,
+        "response_rmse": 0.2885022202760801,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 2.835709750012029,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": false,
+                "complex_rmse": 0.2967653932185705
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.2917720902090271,
+          "near": 0.02844092520800504,
+          "cross": 0.0038019553758203983,
+          "ports": 0.003474712371826172
+        },
+        "q_ape_percent": 16.29297740792657
+      },
+      {
+        "path": "val/va_000001.s2p",
+        "status": "ok",
+        "seconds": 3.618175333016552,
+        "error": null,
+        "response_rmse": 0.10635441375343939,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.613635500019882,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.1258718373133697
+              },
+              {
+                "round": 2,
+                "accepted": true,
+                "complex_rmse": 0.10635441375343939
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.21112816637226692,
+          "near": 0.03375161235982722,
+          "cross": 0.003937083063647151,
+          "ports": 0.0025633573532104492
+        },
+        "q_ape_percent": 19.73215804196887
+      },
+      {
+        "path": "val/va_000002.s2p",
+        "status": "ok",
+        "seconds": 3.675292667001486,
+        "error": null,
+        "response_rmse": 0.13574549914433684,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.6707780410069972,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.14714617589116796
+              },
+              {
+                "round": 2,
+                "accepted": true,
+                "complex_rmse": 0.13574549914433684
+              }
+            ]
+          }
+        },
+        "m_group_mae": {
+          "diagonal": 0.1862972273180882,
+          "near": 0.02050046758218245,
+          "cross": 0.005411606514826417,
+          "ports": 0.0028831958770751953
+        },
+        "q_ape_percent": 4.249763941229157
+      }
+    ]
+  },
+  "note": "Эмпирические границы с запасом не являются физическими. Бюджеты методов различаются; время включает загрузку модели и сериализацию ответа."
+}

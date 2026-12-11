@@ -1,0 +1,14 @@
+{
+ "method": "M1",
+ "split": "em_dev",
+ "n_ok": 1000,
+ "n_total": 1000,
+ "R2": 0.9934572861295112,
+ "mae_mag": 0.005999761853658843,
+ "R2_ci_low": 0.9931520541148822,
+ "R2_ci_high": 0.993718423828746,
+ "time_per_example_s": 0.0008184399604797363,
+ "batch_size": 100,
+ "lm_iterations": 200,
+ "hardware": "CPU 8 cores (local), JAX float64"
+}

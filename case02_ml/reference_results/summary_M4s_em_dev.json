@@ -1,0 +1,15 @@
+{
+ "method": "M4s",
+ "split": "em_dev",
+ "n_ok": 1000,
+ "n_total": 1000,
+ "R2": 0.9998814301295408,
+ "mae_mag": 0.001247204673021135,
+ "R2_ci_low": 0.9998766335665475,
+ "R2_ci_high": 0.9998860334136711,
+ "time_per_example_s": 2.3175632963180552,
+ "variant_of": "min residual_sse(M2, M4)",
+ "homotopy_picked_share": 0.254,
+ "note": "добавлено после финала; вариант выбран только на разработке",
+ "hardware": "сумма времени обеих половин: CPU 8 cores (local), JAX float64 + Kaggle CPU 4 vCPU, JAX float64"
+}

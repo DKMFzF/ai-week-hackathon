@@ -1,0 +1,195 @@
+{
+  "checkpoint": "artifacts/case02/cnn.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "split": "em",
+  "manifest": "artifacts/case02/em-splits/dev.json",
+  "selection": "первые записи манифеста",
+  "seed": 42,
+  "attempted": 10,
+  "completed": 10,
+  "failures": [],
+  "samples": [
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+      "cnn_rmse": 0.2513407865729023,
+      "adapted_rmse": 0.21321062215771608,
+      "cnn_seconds": 0.021684750012354925,
+      "adaptation_seconds": 4.691198290995089,
+      "history": [
+        {
+          "round": 1,
+          "accepted": true,
+          "complex_rmse": 0.21718116031384924
+        },
+        {
+          "round": 2,
+          "accepted": true,
+          "complex_rmse": 0.21321062215771608
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+      "cnn_rmse": 0.1478799822614144,
+      "adapted_rmse": 0.08900696093459237,
+      "cnn_seconds": 0.007847959001082927,
+      "adaptation_seconds": 3.800583000003826,
+      "history": [
+        {
+          "round": 1,
+          "accepted": true,
+          "complex_rmse": 0.11686061330837322
+        },
+        {
+          "round": 2,
+          "accepted": true,
+          "complex_rmse": 0.08900696093459237
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+      "cnn_rmse": 0.22593267657705185,
+      "adapted_rmse": 0.1959605897210386,
+      "cnn_seconds": 0.007504167006118223,
+      "adaptation_seconds": 3.8311495000089053,
+      "history": [
+        {
+          "round": 1,
+          "accepted": true,
+          "complex_rmse": 0.20064570221974545
+        },
+        {
+          "round": 2,
+          "accepted": true,
+          "complex_rmse": 0.1959605897210386
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000005_WIN-5TDSQ03HJNO_2feec7.s2p",
+      "cnn_rmse": 0.11682809034012191,
+      "adapted_rmse": 0.11682809034012191,
+      "cnn_seconds": 0.007286749983904883,
+      "adaptation_seconds": 1.8500665420142468,
+      "history": [
+        {
+          "round": 1,
+          "accepted": false,
+          "complex_rmse": 0.11823414249639946
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000006_WIN-5TDSQ03HJNO_06bdad.s2p",
+      "cnn_rmse": 0.1384491336537165,
+      "adapted_rmse": 0.1384491336537165,
+      "cnn_seconds": 0.0073886250029318035,
+      "adaptation_seconds": 1.8508271670143586,
+      "history": [
+        {
+          "round": 1,
+          "accepted": false,
+          "complex_rmse": 0.14151342136448455
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000007_WIN-5TDSQ03HJNO_6b5101.s2p",
+      "cnn_rmse": 0.11777281459344728,
+      "adapted_rmse": 0.09167685407048573,
+      "cnn_seconds": 0.007642999989911914,
+      "adaptation_seconds": 3.6795907500199974,
+      "history": [
+        {
+          "round": 1,
+          "accepted": true,
+          "complex_rmse": 0.09554791962893959
+        },
+        {
+          "round": 2,
+          "accepted": true,
+          "complex_rmse": 0.09167685407048573
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000008_WIN-5TDSQ03HJNO_424238.s2p",
+      "cnn_rmse": 0.21229536352621248,
+      "adapted_rmse": 0.20374543703875483,
+      "cnn_seconds": 0.00800183298997581,
+      "adaptation_seconds": 3.6639492079848424,
+      "history": [
+        {
+          "round": 1,
+          "accepted": true,
+          "complex_rmse": 0.20374543703875483
+        },
+        {
+          "round": 2,
+          "accepted": false,
+          "complex_rmse": 0.20402578942787242
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000009_WIN-5TDSQ03HJNO_04214c.s2p",
+      "cnn_rmse": 0.16776329365852394,
+      "adapted_rmse": 0.08794639335346328,
+      "cnn_seconds": 0.008410665992414579,
+      "adaptation_seconds": 3.6647602499870118,
+      "history": [
+        {
+          "round": 1,
+          "accepted": true,
+          "complex_rmse": 0.09840571390245911
+        },
+        {
+          "round": 2,
+          "accepted": true,
+          "complex_rmse": 0.08794639335346328
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000012_WIN-5TDSQ03HJNO_aff1ff.s2p",
+      "cnn_rmse": 0.1782357448376063,
+      "adapted_rmse": 0.15827453526349158,
+      "cnn_seconds": 0.007308917003683746,
+      "adaptation_seconds": 3.6613510829920415,
+      "history": [
+        {
+          "round": 1,
+          "accepted": true,
+          "complex_rmse": 0.16848545118046834
+        },
+        {
+          "round": 2,
+          "accepted": true,
+          "complex_rmse": 0.15827453526349158
+        }
+      ]
+    },
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000013_WIN-5TDSQ03HJNO_5a2e76.s2p",
+      "cnn_rmse": 0.26151202463023193,
+      "adapted_rmse": 0.22436026446384844,
+      "cnn_seconds": 0.007474957994418219,
+      "adaptation_seconds": 3.727164125011768,
+      "history": [
+        {
+          "round": 1,
+          "accepted": true,
+          "complex_rmse": 0.22436026446384844
+        },
+        {
+          "round": 2,
+          "accepted": false,
+          "complex_rmse": 0.22630245480591202
+        }
+      ]
+    }
+  ],
+  "note": "Экспериментальные диапазоны train; метки EM отсутствуют."
+}

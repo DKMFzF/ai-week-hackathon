@@ -1,0 +1,138 @@
+{
+  "scenario_id": 8,
+  "priority": 3,
+  "title": "LLM вернула действие вне списка или API недоступен",
+  "expected_chain": "резервное правило, в интерфейсе пометка «резервное правило»",
+  "input": {
+    "catalog": {
+      "base_module": {
+        "name": "extract_mq",
+        "algorithms": [
+          "nn",
+          "nn_refine",
+          "nn_math"
+        ],
+        "params": {
+          "refine_iters": {
+            "type": "int",
+            "min": 0,
+            "max": 50
+          }
+        },
+        "immutable_params": [
+          "sens_step"
+        ]
+      },
+      "addons": [
+        {
+          "name": "tune_config",
+          "uses_llm": true
+        },
+        {
+          "name": "train_request",
+          "uses_llm": true,
+          "has_train_script": true,
+          "allowed_modes": [
+            "finetune"
+          ]
+        },
+        {
+          "name": "report",
+          "uses_llm": true,
+          "agent_selectable": false
+        }
+      ]
+    },
+    "version": {
+      "id": 12,
+      "object": "Ku-12 канал 1",
+      "topology": "12/11/4",
+      "source": "cst",
+      "assembly_state": "standalone"
+    },
+    "history": [
+      {
+        "run_id": 31,
+        "module": "extract_mq",
+        "algorithm": "nn",
+        "model": "v1.3",
+        "config": {
+          "refine_iters": 0,
+          "sens_step": 0.01
+        },
+        "trust": "red",
+        "checks": {
+          "conditions": {
+            "passed": true
+          },
+          "ranges": {
+            "passed": true
+          },
+          "reconstruction": {
+            "value": 0.018,
+            "threshold": 0.01,
+            "passed": false
+          },
+          "stability": {
+            "weak_params": [],
+            "passed": true
+          }
+        }
+      }
+    ],
+    "decisions": [],
+    "prev_versions": [
+      {
+        "id": 11,
+        "trust": "green",
+        "failed": []
+      }
+    ],
+    "limits": {
+      "steps_left": 3,
+      "allowed": [
+        "tune_config",
+        "train_request",
+        "escalate"
+      ],
+      "tried": [
+        "nn|refine_iters=0"
+      ],
+      "closed": []
+    }
+  },
+  "simulated_failures": [
+    {
+      "case": "invalid_action",
+      "raw_llm_response": {
+        "action": "report",
+        "params": {},
+        "explanation": "Недопустимое действие",
+        "based_on": [
+          "run:31"
+        ]
+      }
+    },
+    {
+      "case": "api_unavailable",
+      "error": "URLError: API недоступен / timeout"
+    }
+  ],
+  "expected_output": {
+    "action": "tune_config",
+    "params": {
+      "algorithm": "nn_refine",
+      "config": {
+        "refine_iters": 20
+      },
+      "expect": "reconstruction"
+    },
+    "explanation": "Резервное правило: запускаем следующий незакрытый алгоритм nn_refine для улучшения reconstruction.",
+    "based_on": [
+      "run:31",
+      "check:reconstruction"
+    ],
+    "fallback": true,
+    "ui_badge": "резервное правило"
+  }
+}

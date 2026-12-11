@@ -1,0 +1,379 @@
+{
+  "split": "em",
+  "selection": "первые записи манифеста",
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "summary": {
+    "cnn": {
+      "attempted": 3,
+      "succeeded": 3,
+      "mean_response_rmse": 0.1828606857752014,
+      "mean_seconds_all": 0.5135846106762377
+    },
+    "trf": {
+      "attempted": 3,
+      "succeeded": 3,
+      "mean_response_rmse": 0.05261455675387471,
+      "mean_seconds_all": 35.79707077799443
+    },
+    "cnn_trf": {
+      "attempted": 3,
+      "succeeded": 3,
+      "mean_response_rmse": 0.048294733452665994,
+      "mean_seconds_all": 8.524286694339631
+    },
+    "de_trf": {
+      "attempted": 3,
+      "succeeded": 3,
+      "mean_response_rmse": 0.09931752865215075,
+      "mean_seconds_all": 12.445334069683062
+    },
+    "cnn_local": {
+      "attempted": 3,
+      "succeeded": 3,
+      "mean_response_rmse": 0.16552009785548932,
+      "mean_seconds_all": 4.376188124995679
+    }
+  },
+  "samples": {
+    "cnn": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 0.07725329103413969,
+        "error": null,
+        "response_rmse": 0.19910033509440986,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.04215295804897323,
+          "method": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+        "status": "ok",
+        "seconds": 0.03955912502715364,
+        "error": null,
+        "response_rmse": 0.1304847385148257,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.020476791949477047,
+          "method": {}
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+        "status": "ok",
+        "seconds": 1.4239414159674197,
+        "error": null,
+        "response_rmse": 0.21899698371636864,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.026063208002597094,
+          "method": {}
+        }
+      }
+    ],
+    "trf": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 44.31551608396694,
+        "error": null,
+        "response_rmse": 0.15138457934135716,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 44.29860724997707,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.2119997671537307,
+                "seconds": 17.63082195899915,
+                "forward_calls": 2552,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.16368072516713825,
+                "seconds": 9.318013458978385,
+                "forward_calls": 1397,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.15138457934135716,
+                "seconds": 17.339516832958907,
+                "forward_calls": 2606,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+        "status": "ok",
+        "seconds": 32.05710849998286,
+        "error": null,
+        "response_rmse": 0.0021402159909658875,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 32.03810870903544,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.0021402159909658875,
+                "seconds": 3.304403749993071,
+                "forward_calls": 498,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.07580843271860285,
+                "seconds": 7.381814000022132,
+                "forward_calls": 1118,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 2,
+                "success": false,
+                "status": 0,
+                "complex_rmse": 0.01540257138279017,
+                "seconds": 21.337903458043,
+                "forward_calls": 3102,
+                "message": "The maximum number of function evaluations is exceeded."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+        "status": "ok",
+        "seconds": 31.018587750033475,
+        "error": null,
+        "response_rmse": 0.004318874929301077,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 30.998669791966677,
+          "method": {
+            "attempts": [
+              {
+                "index": 0,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.004318874930689977,
+                "seconds": 4.850526791007724,
+                "forward_calls": 653,
+                "message": "`ftol` termination condition is satisfied."
+              },
+              {
+                "index": 1,
+                "success": false,
+                "status": 0,
+                "complex_rmse": 0.11356450703539192,
+                "seconds": 20.154055374965537,
+                "forward_calls": 2892,
+                "message": "The maximum number of function evaluations is exceeded."
+              },
+              {
+                "index": 2,
+                "success": true,
+                "status": 2,
+                "complex_rmse": 0.004318874929301077,
+                "seconds": 5.9832153340103105,
+                "forward_calls": 901,
+                "message": "`ftol` termination condition is satisfied."
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "cnn_trf": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 9.46370520797791,
+        "error": null,
+        "response_rmse": 0.06631067444912249,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 9.388853707991075,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 1428
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+        "status": "ok",
+        "seconds": 3.8792203750344925,
+        "error": null,
+        "response_rmse": 0.0021402159909694597,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.7685155420331284,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 467
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+        "status": "ok",
+        "seconds": 12.229934500006493,
+        "error": null,
+        "response_rmse": 0.07643330991790603,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 12.02680254203733,
+          "method": {
+            "optimizer_status": 2,
+            "forward_calls": 1862
+          }
+        }
+      }
+    ],
+    "de_trf": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 12.807404374994803,
+        "error": null,
+        "response_rmse": 0.15138457953342582,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 12.790304166963324,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 1918
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+        "status": "ok",
+        "seconds": 19.415723250014707,
+        "error": null,
+        "response_rmse": 0.07729169571940292,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 19.104472292005084,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 2941
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+        "status": "ok",
+        "seconds": 5.112874584039673,
+        "error": null,
+        "response_rmse": 0.06927631070362353,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.095283167029265,
+          "method": {
+            "de_converged": false,
+            "forward_calls": 802
+          }
+        }
+      }
+    ],
+    "cnn_local": [
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+        "status": "ok",
+        "seconds": 5.179536833951715,
+        "error": null,
+        "response_rmse": 0.19527823559299953,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 5.161035957979038,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.19527823559299953
+              },
+              {
+                "round": 2,
+                "accepted": false,
+                "complex_rmse": 0.20053936670848974
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000003_WIN-5TDSQ03HJNO_6d686d.s2p",
+        "status": "ok",
+        "seconds": 4.213032208033837,
+        "error": null,
+        "response_rmse": 0.11881302992988456,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.842509665992111,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.11881302992988456
+              },
+              {
+                "round": 2,
+                "accepted": false,
+                "complex_rmse": 0.124102190268709
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000004_WIN-5TDSQ03HJNO_ee6806.s2p",
+        "status": "ok",
+        "seconds": 3.7359953330014832,
+        "error": null,
+        "response_rmse": 0.1824690280435839,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 3.7175492090173066,
+          "method": {
+            "rounds": [
+              {
+                "round": 1,
+                "accepted": true,
+                "complex_rmse": 0.1824690280435839
+              },
+              {
+                "round": 2,
+                "accepted": false,
+                "complex_rmse": 0.18311409688967345
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "note": "Эмпирические границы с запасом не являются физическими. Бюджеты методов различаются; время включает загрузку модели и сериализацию ответа."
+}

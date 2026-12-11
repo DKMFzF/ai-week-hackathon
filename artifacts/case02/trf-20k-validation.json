@@ -1,0 +1,244 @@
+{
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "max_nfev": 100,
+  "split": "val",
+  "manifest": null,
+  "attempted": 10,
+  "completed": 9,
+  "failures": [
+    {
+      "path": "val/va_000006.s2p",
+      "error": "Начальные параметры вне границ"
+    }
+  ],
+  "samples": [
+    {
+      "path": "val/va_000000.s2p",
+      "cnn_rmse": 0.2885022202760801,
+      "refined_rmse": 0.15248240976639327,
+      "cnn_seconds": 0.11186395800905302,
+      "refinement_seconds": 1.0043011249799747,
+      "forward_calls": 1149,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2917720902090271,
+        "near": 0.02844092520800504,
+        "cross": 0.0038019553758203983,
+        "ports": 0.003474712371826172
+      },
+      "refined_m_errors": {
+        "diagonal": 0.4152009255118984,
+        "near": 0.05759917554712364,
+        "cross": 0.009844279914977955,
+        "ports": 0.013479029123013575
+      },
+      "cnn_q_ape": 0.16292977407926573,
+      "refined_q_ape": 0.0310984036447775
+    },
+    {
+      "path": "val/va_000001.s2p",
+      "cnn_rmse": 0.1592061253365007,
+      "refined_rmse": 0.020598359451076777,
+      "cnn_seconds": 0.0014564160082954913,
+      "refinement_seconds": 1.2435001670091879,
+      "forward_calls": 1552,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.25518258986994624,
+        "near": 0.03848306970162825,
+        "cross": 0.0040241864044219255,
+        "ports": 0.006366729736328125
+      },
+      "refined_m_errors": {
+        "diagonal": 0.15987470316596886,
+        "near": 0.055661932377980054,
+        "cross": 0.008249197320057869,
+        "ports": 9.199885906985283e-05
+      },
+      "cnn_q_ape": 0.20114260152480384,
+      "refined_q_ape": 0.032652937133630086
+    },
+    {
+      "path": "val/va_000002.s2p",
+      "cnn_rmse": 0.17168015079651577,
+      "refined_rmse": 3.56518980118366e-05,
+      "cnn_seconds": 0.0011831249867100269,
+      "refinement_seconds": 1.8447984579834156,
+      "forward_calls": 2451,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.23280309420078993,
+        "near": 0.022607361728494816,
+        "cross": 0.0055303554981946945,
+        "ports": 0.011965394020080566
+      },
+      "refined_m_errors": {
+        "diagonal": 1.9449153976246192e-05,
+        "near": 1.0684719321444023e-05,
+        "cross": 6.299267331149813e-06,
+        "ports": 3.0723724158132626e-06
+      },
+      "cnn_q_ape": 0.0223817658574905,
+      "refined_q_ape": 4.47430664244882e-06
+    },
+    {
+      "path": "val/va_000003.s2p",
+      "cnn_rmse": 0.2141929422598406,
+      "refined_rmse": 4.4647265214951205e-05,
+      "cnn_seconds": 0.0011906250147148967,
+      "refinement_seconds": 0.5829753330035601,
+      "forward_calls": 778,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2634415279802245,
+        "near": 0.029123452576723965,
+        "cross": 0.004254066152498126,
+        "ports": 0.008900761604309082
+      },
+      "refined_m_errors": {
+        "diagonal": 5.297350332640673e-05,
+        "near": 4.5055569972847614e-05,
+        "cross": 8.578260275242519e-06,
+        "ports": 1.4419013291133709e-06
+      },
+      "cnn_q_ape": 0.14690092657353598,
+      "refined_q_ape": 5.0548064382498424e-08
+    },
+    {
+      "path": "val/va_000004.s2p",
+      "cnn_rmse": 0.19326522859355455,
+      "refined_rmse": 3.665518613011126e-05,
+      "cnn_seconds": 0.0012112080003134906,
+      "refinement_seconds": 1.2189832080039196,
+      "forward_calls": 1615,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.27999963886880624,
+        "near": 0.044148380106145683,
+        "cross": 0.003718234598636627,
+        "ports": 0.009405672550201416
+      },
+      "refined_m_errors": {
+        "diagonal": 6.580032916051377e-05,
+        "near": 2.5202723188803716e-05,
+        "cross": 2.9319586773721932e-05,
+        "ports": 8.39963693488599e-07
+      },
+      "cnn_q_ape": 0.07383027785453947,
+      "refined_q_ape": 4.223032194492641e-06
+    },
+    {
+      "path": "val/va_000005.s2p",
+      "cnn_rmse": 0.18663347345675574,
+      "refined_rmse": 0.07309079934601628,
+      "cnn_seconds": 0.0011724169889930636,
+      "refinement_seconds": 1.2055831250036135,
+      "forward_calls": 1428,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.24550967135777077,
+        "near": 0.03128822825171731,
+        "cross": 0.006134159513749182,
+        "ports": 0.0046877264976501465
+      },
+      "refined_m_errors": {
+        "diagonal": 0.30256874742021195,
+        "near": 0.06364634308594284,
+        "cross": 0.018100019582197993,
+        "ports": 0.007484290379289216
+      },
+      "cnn_q_ape": 0.05169249511630723,
+      "refined_q_ape": 0.12346714080690172
+    },
+    {
+      "path": "val/va_000007.s2p",
+      "cnn_rmse": 0.1689046644193759,
+      "refined_rmse": 0.029204005420324326,
+      "cnn_seconds": 0.0011120419949293137,
+      "refinement_seconds": 0.5676195000123698,
+      "forward_calls": 715,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2794456894819935,
+        "near": 0.041115454652092674,
+        "cross": 0.007199920481070876,
+        "ports": 0.004791557788848877
+      },
+      "refined_m_errors": {
+        "diagonal": 0.32951349540016533,
+        "near": 0.03931019182782685,
+        "cross": 0.013348031011992126,
+        "ports": 0.002249579415080305
+      },
+      "cnn_q_ape": 0.0025349506309406146,
+      "refined_q_ape": 0.05147266738756748
+    },
+    {
+      "path": "val/va_000008.s2p",
+      "cnn_rmse": 0.17342809470977472,
+      "refined_rmse": 0.058092625584288786,
+      "cnn_seconds": 0.0012649169948417693,
+      "refinement_seconds": 0.5276372919906862,
+      "forward_calls": 684,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.31175013274575275,
+        "near": 0.045581243254921654,
+        "cross": 0.005014239344745874,
+        "ports": 0.016392767429351807
+      },
+      "refined_m_errors": {
+        "diagonal": 0.3213114868260042,
+        "near": 0.06140714215200758,
+        "cross": 0.011278556205517733,
+        "ports": 0.0017902349644444149
+      },
+      "cnn_q_ape": 0.12606796046041646,
+      "refined_q_ape": 0.05174622792769637
+    },
+    {
+      "path": "val/va_000009.s2p",
+      "cnn_rmse": 0.20176927043285223,
+      "refined_rmse": 0.07144532799920322,
+      "cnn_seconds": 0.0013617920049000531,
+      "refinement_seconds": 0.714711582986638,
+      "forward_calls": 963,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.22487288711514944,
+        "near": 0.034223870797590775,
+        "cross": 0.0017866764683276415,
+        "ports": 0.004118025302886963
+      },
+      "refined_m_errors": {
+        "diagonal": 0.19962577959437822,
+        "near": 0.054636911880919174,
+        "cross": 0.009503044677880277,
+        "ports": 0.00400250932018531
+      },
+      "cnn_q_ape": 0.026876542527279952,
+      "refined_q_ape": 0.07196541951553641
+    }
+  ],
+  "note": "Экспериментальные границы по train; success=false означает отсутствие сходимости."
+}

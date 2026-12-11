@@ -1,0 +1,143 @@
+{
+  "sets": [
+    {
+      "set": "synthetic",
+      "n_total": 1000,
+      "n_success": 1000,
+      "n_failed": 0,
+      "failure_reasons": [],
+      "grid_points": 256,
+      "response_metrics": {
+        "r2": 0.9997389337617663,
+        "magnitude_mae": 0.0003259169451945206
+      },
+      "lsq_converged_share": 0.983,
+      "time_per_example_s": {
+        "preprocess_s": {
+          "mean": 0.008825019400857854,
+          "median": 0.009248299989849329,
+          "p95": 0.012404799985233694,
+          "max": 0.016482399951200932
+        },
+        "cnn_s": {
+          "mean": 0.002978108600189444,
+          "median": 0.003456999984337017,
+          "p95": 0.005697084954590536,
+          "max": 0.014190499961841851
+        },
+        "refine_s": {
+          "mean": 2.3348759858996493,
+          "median": 1.6791654499829747,
+          "p95": 6.3559483699471455,
+          "max": 22.68175790004898
+        },
+        "forward_s": {
+          "mean": 0.003589701299672015,
+          "median": 0.004027699993457645,
+          "p95": 0.004916125003364868,
+          "max": 0.010593299986794591
+        },
+        "total_s": {
+          "mean": 2.3502688152003683,
+          "median": 1.6958463999908417,
+          "p95": 6.369850629990106,
+          "max": 22.70110379997641
+        }
+      },
+      "best_example": {
+        "file": "hidden_000600.s2p",
+        "sq_error": 2.0268198415780543e-06
+      },
+      "worst_example": {
+        "file": "hidden_000672.s2p",
+        "sq_error": 5.801461381950396
+      },
+      "sq_error_quantiles": {
+        "p50": 3.631197819357524e-05,
+        "p90": 0.00011610077369832019,
+        "p99": 0.8398409487404963
+      }
+    },
+    {
+      "set": "electrodynamic",
+      "n_total": 1000,
+      "n_success": 1000,
+      "n_failed": 0,
+      "failure_reasons": [],
+      "grid_points": 2001,
+      "response_metrics": {
+        "r2": 0.9998805290701117,
+        "magnitude_mae": 0.0012521521212172637
+      },
+      "lsq_converged_share": 1.0,
+      "time_per_example_s": {
+        "preprocess_s": {
+          "mean": 0.02337291890033521,
+          "median": 0.021936949982773513,
+          "p95": 0.03818841496249661,
+          "max": 0.06551049998961389
+        },
+        "cnn_s": {
+          "mean": 0.0019491801989497616,
+          "median": 0.0012986999936401844,
+          "p95": 0.004022635010187513,
+          "max": 0.055599600018467754
+        },
+        "refine_s": {
+          "mean": 0.8555725678008749,
+          "median": 0.7001063500065356,
+          "p95": 1.6262249049905213,
+          "max": 3.8675815000315197
+        },
+        "forward_s": {
+          "mean": 0.023802632600069047,
+          "median": 0.022627500002272427,
+          "p95": 0.0355508550070226,
+          "max": 0.05726939998567104
+        },
+        "total_s": {
+          "mean": 0.9046972995002288,
+          "median": 0.747003800002858,
+          "p95": 1.6984395100211247,
+          "max": 3.9200280000222847
+        }
+      },
+      "best_example": {
+        "file": "em_hidden_000516.s2p",
+        "sq_error": 0.018580211294274257
+      },
+      "worst_example": {
+        "file": "em_hidden_000908.s2p",
+        "sq_error": 0.303991466163895
+      },
+      "sq_error_quantiles": {
+        "p50": 0.07639205683920566,
+        "p90": 0.160126913747206,
+        "p99": 0.23700783250243207
+      }
+    }
+  ],
+  "environment": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 16,
+    "torch": "2.15.0+cpu",
+    "torch_threads": 12,
+    "device": "cpu",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-rf": "2.3.0"
+  },
+  "sha256": {
+    "inference.py": "71c5e5885681dacddadef729defdd9c153dc1196219b404883415c807c78e8b7",
+    "model.py": "de09fd0eb3970386dc40d079efa9868011b53abc00c0b3a516b3e76aa090e79d",
+    "parameter_info.py": "0eb8c481abc364b12398f1ef49bf34611eeb9635fda56cb75b9e5bdcc9322b11",
+    "case02_reference.py": "eb744683f3f2b4c8b3f1eea825e9ae08c29f3e4b31ede2151f9bfb16efb3fa0f",
+    "model.pth": "377bd3019bbfd3a324f02ada11948b1d1c8c768cd7f619d77403aa01bc6f6197"
+  },
+  "max_nfev": 100,
+  "prior_weight": 0.0001,
+  "model_load_s": 0.023066499968990684,
+  "train_info": "не измеряется этим скриптом - указать вручную (время обучения, оборудование, число эпох)"
+}

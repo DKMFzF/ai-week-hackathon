@@ -1,0 +1,1244 @@
+{
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "max_nfev": 100,
+  "split": "val",
+  "manifest": null,
+  "attempted": 50,
+  "completed": 49,
+  "failures": [
+    {
+      "path": "val/va_000006.s2p",
+      "error": "Начальные параметры вне границ"
+    }
+  ],
+  "samples": [
+    {
+      "path": "val/va_000000.s2p",
+      "cnn_rmse": 0.2885022202760801,
+      "refined_rmse": 0.15248240976639327,
+      "cnn_seconds": 0.04400587498093955,
+      "refinement_seconds": 0.9954272090108134,
+      "forward_calls": 1149,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2917720902090271,
+        "near": 0.02844092520800504,
+        "cross": 0.0038019553758203983,
+        "ports": 0.003474712371826172
+      },
+      "refined_m_errors": {
+        "diagonal": 0.4152009255118984,
+        "near": 0.05759917554712364,
+        "cross": 0.009844279914977955,
+        "ports": 0.013479029123013575
+      },
+      "cnn_q_ape": 0.16292977407926573,
+      "refined_q_ape": 0.0310984036447775
+    },
+    {
+      "path": "val/va_000001.s2p",
+      "cnn_rmse": 0.1592061253365007,
+      "refined_rmse": 0.020598359451076777,
+      "cnn_seconds": 0.0013949580024927855,
+      "refinement_seconds": 1.3127173329994548,
+      "forward_calls": 1552,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.25518258986994624,
+        "near": 0.03848306970162825,
+        "cross": 0.0040241864044219255,
+        "ports": 0.006366729736328125
+      },
+      "refined_m_errors": {
+        "diagonal": 0.15987470316596886,
+        "near": 0.055661932377980054,
+        "cross": 0.008249197320057869,
+        "ports": 9.199885906985283e-05
+      },
+      "cnn_q_ape": 0.20114260152480384,
+      "refined_q_ape": 0.032652937133630086
+    },
+    {
+      "path": "val/va_000002.s2p",
+      "cnn_rmse": 0.17168015079651577,
+      "refined_rmse": 3.56518980118366e-05,
+      "cnn_seconds": 0.0014057910011615604,
+      "refinement_seconds": 2.0940570419770665,
+      "forward_calls": 2451,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.23280309420078993,
+        "near": 0.022607361728494816,
+        "cross": 0.0055303554981946945,
+        "ports": 0.011965394020080566
+      },
+      "refined_m_errors": {
+        "diagonal": 1.9449153976246192e-05,
+        "near": 1.0684719321444023e-05,
+        "cross": 6.299267331149813e-06,
+        "ports": 3.0723724158132626e-06
+      },
+      "cnn_q_ape": 0.0223817658574905,
+      "refined_q_ape": 4.47430664244882e-06
+    },
+    {
+      "path": "val/va_000003.s2p",
+      "cnn_rmse": 0.2141929422598406,
+      "refined_rmse": 4.4647265214951205e-05,
+      "cnn_seconds": 0.001366083015454933,
+      "refinement_seconds": 0.6656190000066999,
+      "forward_calls": 778,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2634415279802245,
+        "near": 0.029123452576723965,
+        "cross": 0.004254066152498126,
+        "ports": 0.008900761604309082
+      },
+      "refined_m_errors": {
+        "diagonal": 5.297350332640673e-05,
+        "near": 4.5055569972847614e-05,
+        "cross": 8.578260275242519e-06,
+        "ports": 1.4419013291133709e-06
+      },
+      "cnn_q_ape": 0.14690092657353598,
+      "refined_q_ape": 5.0548064382498424e-08
+    },
+    {
+      "path": "val/va_000004.s2p",
+      "cnn_rmse": 0.19326522859355455,
+      "refined_rmse": 3.665518613011126e-05,
+      "cnn_seconds": 0.001216583012137562,
+      "refinement_seconds": 1.3696828329993878,
+      "forward_calls": 1615,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.27999963886880624,
+        "near": 0.044148380106145683,
+        "cross": 0.003718234598636627,
+        "ports": 0.009405672550201416
+      },
+      "refined_m_errors": {
+        "diagonal": 6.580032916051377e-05,
+        "near": 2.5202723188803716e-05,
+        "cross": 2.9319586773721932e-05,
+        "ports": 8.39963693488599e-07
+      },
+      "cnn_q_ape": 0.07383027785453947,
+      "refined_q_ape": 4.223032194492641e-06
+    },
+    {
+      "path": "val/va_000005.s2p",
+      "cnn_rmse": 0.18663347345675574,
+      "refined_rmse": 0.07309079934601628,
+      "cnn_seconds": 0.0012612920254468918,
+      "refinement_seconds": 1.2095164589991327,
+      "forward_calls": 1428,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.24550967135777077,
+        "near": 0.03128822825171731,
+        "cross": 0.006134159513749182,
+        "ports": 0.0046877264976501465
+      },
+      "refined_m_errors": {
+        "diagonal": 0.30256874742021195,
+        "near": 0.06364634308594284,
+        "cross": 0.018100019582197993,
+        "ports": 0.007484290379289216
+      },
+      "cnn_q_ape": 0.05169249511630723,
+      "refined_q_ape": 0.12346714080690172
+    },
+    {
+      "path": "val/va_000007.s2p",
+      "cnn_rmse": 0.1689046644193759,
+      "refined_rmse": 0.029204005420324326,
+      "cnn_seconds": 0.001254125003470108,
+      "refinement_seconds": 0.6033681660192087,
+      "forward_calls": 715,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2794456894819935,
+        "near": 0.041115454652092674,
+        "cross": 0.007199920481070876,
+        "ports": 0.004791557788848877
+      },
+      "refined_m_errors": {
+        "diagonal": 0.32951349540016533,
+        "near": 0.03931019182782685,
+        "cross": 0.013348031011992126,
+        "ports": 0.002249579415080305
+      },
+      "cnn_q_ape": 0.0025349506309406146,
+      "refined_q_ape": 0.05147266738756748
+    },
+    {
+      "path": "val/va_000008.s2p",
+      "cnn_rmse": 0.17342809470977472,
+      "refined_rmse": 0.058092625584288786,
+      "cnn_seconds": 0.0014967919851187617,
+      "refinement_seconds": 0.5817007920122705,
+      "forward_calls": 684,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.31175013274575275,
+        "near": 0.045581243254921654,
+        "cross": 0.005014239344745874,
+        "ports": 0.016392767429351807
+      },
+      "refined_m_errors": {
+        "diagonal": 0.3213114868260042,
+        "near": 0.06140714215200758,
+        "cross": 0.011278556205517733,
+        "ports": 0.0017902349644444149
+      },
+      "cnn_q_ape": 0.12606796046041646,
+      "refined_q_ape": 0.05174622792769637
+    },
+    {
+      "path": "val/va_000009.s2p",
+      "cnn_rmse": 0.20176927043285223,
+      "refined_rmse": 0.07144532799920322,
+      "cnn_seconds": 0.0017147500184364617,
+      "refinement_seconds": 0.7954754999955185,
+      "forward_calls": 963,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.22487288711514944,
+        "near": 0.034223870797590775,
+        "cross": 0.0017866764683276415,
+        "ports": 0.004118025302886963
+      },
+      "refined_m_errors": {
+        "diagonal": 0.19962577959437822,
+        "near": 0.054636911880919174,
+        "cross": 0.009503044677880277,
+        "ports": 0.00400250932018531
+      },
+      "cnn_q_ape": 0.026876542527279952,
+      "refined_q_ape": 0.07196541951553641
+    },
+    {
+      "path": "val/va_000010.s2p",
+      "cnn_rmse": 0.1728808520934474,
+      "refined_rmse": 4.2203680803861415e-05,
+      "cnn_seconds": 0.0013355000119190663,
+      "refinement_seconds": 0.47709374999976717,
+      "forward_calls": 560,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.1875781409908086,
+        "near": 0.02711011604829268,
+        "cross": 0.003828916000202298,
+        "ports": 0.0020899176597595215
+      },
+      "refined_m_errors": {
+        "diagonal": 2.1381208873130313e-05,
+        "near": 1.2119880590749139e-05,
+        "cross": 7.413811384823863e-06,
+        "ports": 1.7228916999734167e-06
+      },
+      "cnn_q_ape": 0.06569685782702504,
+      "refined_q_ape": 1.0428901084423995e-06
+    },
+    {
+      "path": "val/va_000011.s2p",
+      "cnn_rmse": 0.1648720507279947,
+      "refined_rmse": 0.02919440165475881,
+      "cnn_seconds": 0.001524582999991253,
+      "refinement_seconds": 2.694257708993973,
+      "forward_calls": 3102,
+      "optimizer_success": false,
+      "optimizer_status": 0,
+      "optimizer_message": "The maximum number of function evaluations is exceeded.",
+      "cnn_m_errors": {
+        "diagonal": 0.327357470523566,
+        "near": 0.04185009544545954,
+        "cross": 0.0060792111326009035,
+        "ports": 0.005899906158447266
+      },
+      "refined_m_errors": {
+        "diagonal": 0.3799426062646904,
+        "near": 0.0863738493632068,
+        "cross": 0.0061445516303553094,
+        "ports": 0.0017904940581127127
+      },
+      "cnn_q_ape": 0.013275137478010316,
+      "refined_q_ape": 0.05776076148830917
+    },
+    {
+      "path": "val/va_000012.s2p",
+      "cnn_rmse": 0.20924674076098695,
+      "refined_rmse": 0.11293494812512357,
+      "cnn_seconds": 0.0014249169907998294,
+      "refinement_seconds": 0.8331604590057395,
+      "forward_calls": 963,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.22163959282139936,
+        "near": 0.051497464830225166,
+        "cross": 0.0062585052801296115,
+        "ports": 0.020309150218963623
+      },
+      "refined_m_errors": {
+        "diagonal": 0.23561198546427345,
+        "near": 0.076860462283899,
+        "cross": 0.017782797958352595,
+        "ports": 0.010403329854660415
+      },
+      "cnn_q_ape": 0.06930216979425079,
+      "refined_q_ape": 0.2650848718375555
+    },
+    {
+      "path": "val/va_000013.s2p",
+      "cnn_rmse": 0.22381236438958588,
+      "refined_rmse": 4.5138887428799825e-05,
+      "cnn_seconds": 0.0014806670078542084,
+      "refinement_seconds": 0.9910435419878922,
+      "forward_calls": 1056,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.18498741389097026,
+        "near": 0.028052495284513992,
+        "cross": 0.004231304337736219,
+        "ports": 0.003949880599975586
+      },
+      "refined_m_errors": {
+        "diagonal": 4.003820901011685e-05,
+        "near": 2.8953676972991044e-05,
+        "cross": 6.092725097237538e-06,
+        "ports": 1.2140971489271735e-06
+      },
+      "cnn_q_ape": 0.10591281523824167,
+      "refined_q_ape": 6.79517086077914e-06
+    },
+    {
+      "path": "val/va_000014.s2p",
+      "cnn_rmse": 0.22989489889293513,
+      "refined_rmse": 0.118438964244418,
+      "cnn_seconds": 0.001703291985904798,
+      "refinement_seconds": 0.6135585000156425,
+      "forward_calls": 715,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2633787435479462,
+        "near": 0.032138418067585335,
+        "cross": 0.004022226436063647,
+        "ports": 0.007623851299285889
+      },
+      "refined_m_errors": {
+        "diagonal": 0.3157858367076382,
+        "near": 0.051052913512974585,
+        "cross": 0.013067377914558158,
+        "ports": 0.004035913953305714
+      },
+      "cnn_q_ape": 0.1297478475372741,
+      "refined_q_ape": 0.05199934768283049
+    },
+    {
+      "path": "val/va_000015.s2p",
+      "cnn_rmse": 0.18827486505650645,
+      "refined_rmse": 4.047344498410884e-05,
+      "cnn_seconds": 0.0013662919809576124,
+      "refinement_seconds": 0.814458666020073,
+      "forward_calls": 932,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.22145191517968973,
+        "near": 0.03787540847604925,
+        "cross": 0.006367630325257778,
+        "ports": 0.013731241226196289
+      },
+      "refined_m_errors": {
+        "diagonal": 1.841055579041249e-05,
+        "near": 1.3014414048122132e-05,
+        "cross": 9.703613405381839e-06,
+        "ports": 6.62915082716431e-07
+      },
+      "cnn_q_ape": 0.05379359334767711,
+      "refined_q_ape": 4.381114407317666e-06
+    },
+    {
+      "path": "val/va_000016.s2p",
+      "cnn_rmse": 0.1360905956163981,
+      "refined_rmse": 3.719244846181434e-05,
+      "cnn_seconds": 0.0013518340128939599,
+      "refinement_seconds": 1.4520580830285326,
+      "forward_calls": 1707,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.24263543371732035,
+        "near": 0.01828972047025507,
+        "cross": 0.0061423288425430655,
+        "ports": 0.013544559478759766
+      },
+      "refined_m_errors": {
+        "diagonal": 2.4284061158873677e-05,
+        "near": 7.430554710187064e-06,
+        "cross": 1.6143145821539452e-05,
+        "ports": 6.666029553903385e-07
+      },
+      "cnn_q_ape": 0.00816625051100754,
+      "refined_q_ape": 1.222557463739859e-05
+    },
+    {
+      "path": "val/va_000017.s2p",
+      "cnn_rmse": 0.24742637625078198,
+      "refined_rmse": 0.05027251326843724,
+      "cnn_seconds": 0.0014795829774811864,
+      "refinement_seconds": 0.7508366670226678,
+      "forward_calls": 901,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.3330156079027802,
+        "near": 0.024248299273577602,
+        "cross": 0.0028692963533103466,
+        "ports": 0.013465404510498047
+      },
+      "refined_m_errors": {
+        "diagonal": 0.26928037526456977,
+        "near": 0.036738166288469716,
+        "cross": 0.011327978428263531,
+        "ports": 0.002080755898867581
+      },
+      "cnn_q_ape": 0.15288709914420037,
+      "refined_q_ape": 0.10445545326191795
+    },
+    {
+      "path": "val/va_000018.s2p",
+      "cnn_rmse": 0.2153157899813516,
+      "refined_rmse": 0.04928471444917291,
+      "cnn_seconds": 0.0013669159961864352,
+      "refinement_seconds": 2.600022375001572,
+      "forward_calls": 3102,
+      "optimizer_success": false,
+      "optimizer_status": 0,
+      "optimizer_message": "The maximum number of function evaluations is exceeded.",
+      "cnn_m_errors": {
+        "diagonal": 0.303195596827815,
+        "near": 0.05778798460960388,
+        "cross": 0.004289720905944705,
+        "ports": 0.01808333396911621
+      },
+      "refined_m_errors": {
+        "diagonal": 0.16079898126798775,
+        "near": 0.03504266106157473,
+        "cross": 0.010535123340955986,
+        "ports": 0.00149439169187926
+      },
+      "cnn_q_ape": 0.13499600563019487,
+      "refined_q_ape": 0.11690996531063859
+    },
+    {
+      "path": "val/va_000019.s2p",
+      "cnn_rmse": 0.18719399743436954,
+      "refined_rmse": 0.04723955246933427,
+      "cnn_seconds": 0.0013452499988488853,
+      "refinement_seconds": 0.565058832988143,
+      "forward_calls": 653,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.32921231840737164,
+        "near": 0.03089335560798645,
+        "cross": 0.007492352044209838,
+        "ports": 0.011010944843292236
+      },
+      "refined_m_errors": {
+        "diagonal": 0.30541007916817775,
+        "near": 0.06404240862161738,
+        "cross": 0.011875021223959415,
+        "ports": 0.0017025074494085857
+      },
+      "cnn_q_ape": 0.002390265941685352,
+      "refined_q_ape": 0.10859335055935979
+    },
+    {
+      "path": "val/va_000020.s2p",
+      "cnn_rmse": 0.1594018283902257,
+      "refined_rmse": 0.07526693856753004,
+      "cnn_seconds": 0.0012633329606615007,
+      "refinement_seconds": 2.552538125019055,
+      "forward_calls": 3012,
+      "optimizer_success": false,
+      "optimizer_status": 0,
+      "optimizer_message": "The maximum number of function evaluations is exceeded.",
+      "cnn_m_errors": {
+        "diagonal": 0.2215670191993316,
+        "near": 0.039823849092830314,
+        "cross": 0.005404176190495491,
+        "ports": 0.01717400550842285
+      },
+      "refined_m_errors": {
+        "diagonal": 0.29231890913506997,
+        "near": 0.07198063454369742,
+        "cross": 0.011227382378327794,
+        "ports": 0.0071659783626927265
+      },
+      "cnn_q_ape": 0.04455705565877532,
+      "refined_q_ape": 0.05793909528330672
+    },
+    {
+      "path": "val/va_000021.s2p",
+      "cnn_rmse": 0.14467544305569308,
+      "refined_rmse": 3.821377697251485e-05,
+      "cnn_seconds": 0.001281291013583541,
+      "refinement_seconds": 0.6426647919579409,
+      "forward_calls": 778,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.19783085336287817,
+        "near": 0.03897263245149092,
+        "cross": 0.006192302564159036,
+        "ports": 0.005218446254730225
+      },
+      "refined_m_errors": {
+        "diagonal": 9.226962324188417e-05,
+        "near": 9.250921769305875e-05,
+        "cross": 1.3883015877523379e-06,
+        "ports": 2.3207436519179225e-06
+      },
+      "cnn_q_ape": 0.043303283852788185,
+      "refined_q_ape": 1.8456214265794104e-05
+    },
+    {
+      "path": "val/va_000022.s2p",
+      "cnn_rmse": 0.1556783189383643,
+      "refined_rmse": 3.536378574491649e-05,
+      "cnn_seconds": 0.0016462499625049531,
+      "refinement_seconds": 1.9879190000356175,
+      "forward_calls": 2389,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.25591304805129766,
+        "near": 0.02714715220711448,
+        "cross": 0.003389400546438992,
+        "ports": 0.014650046825408936
+      },
+      "refined_m_errors": {
+        "diagonal": 2.1515105592156275e-05,
+        "near": 1.301691179066523e-05,
+        "cross": 1.3489562878410107e-05,
+        "ports": 1.8492373521361571e-06
+      },
+      "cnn_q_ape": 0.1440125353916206,
+      "refined_q_ape": 1.1798360921275561e-06
+    },
+    {
+      "path": "val/va_000023.s2p",
+      "cnn_rmse": 0.14611133180710217,
+      "refined_rmse": 3.586098783912416e-05,
+      "cnn_seconds": 0.001697624975349754,
+      "refinement_seconds": 2.320921999984421,
+      "forward_calls": 2762,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.24272194597870111,
+        "near": 0.03170825676484541,
+        "cross": 0.005294853588566184,
+        "ports": 0.010954737663269043
+      },
+      "refined_m_errors": {
+        "diagonal": 3.6713518562679626e-05,
+        "near": 2.0833100781961463e-05,
+        "cross": 8.225280039653084e-06,
+        "ports": 1.2361028702834176e-06
+      },
+      "cnn_q_ape": 0.14149928480424417,
+      "refined_q_ape": 2.325773668198659e-06
+    },
+    {
+      "path": "val/va_000024.s2p",
+      "cnn_rmse": 0.16728693050574903,
+      "refined_rmse": 0.06337203302802688,
+      "cnn_seconds": 0.0024764579720795155,
+      "refinement_seconds": 0.8520509999943897,
+      "forward_calls": 994,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2581183658912778,
+        "near": 0.036028840325095436,
+        "cross": 0.006020582281053066,
+        "ports": 0.025746524333953857
+      },
+      "refined_m_errors": {
+        "diagonal": 0.3826234871635556,
+        "near": 0.044547351652733554,
+        "cross": 0.009595339667796306,
+        "ports": 0.003125966238065936
+      },
+      "cnn_q_ape": 0.02358350767811629,
+      "refined_q_ape": 0.17275143836043028
+    },
+    {
+      "path": "val/va_000025.s2p",
+      "cnn_rmse": 0.20918535375828523,
+      "refined_rmse": 4.309221291738789e-05,
+      "cnn_seconds": 0.0015396249946206808,
+      "refinement_seconds": 0.6716752920183353,
+      "forward_calls": 808,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.22214611060917377,
+        "near": 0.050826378844001076,
+        "cross": 0.00508816190995276,
+        "ports": 0.014923274517059326
+      },
+      "refined_m_errors": {
+        "diagonal": 4.049639894962981e-05,
+        "near": 2.257478621250162e-05,
+        "cross": 1.316400134205014e-05,
+        "ports": 2.500788042869573e-06
+      },
+      "cnn_q_ape": 0.05364543924195448,
+      "refined_q_ape": 7.618509179674481e-06
+    },
+    {
+      "path": "val/va_000026.s2p",
+      "cnn_rmse": 0.21225021874369426,
+      "refined_rmse": 4.7217117351908185e-05,
+      "cnn_seconds": 0.0015908749774098396,
+      "refinement_seconds": 1.1138758750166744,
+      "forward_calls": 1335,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2733319048226501,
+        "near": 0.036724933169104836,
+        "cross": 0.004608711926266551,
+        "ports": 0.0026704072952270508
+      },
+      "refined_m_errors": {
+        "diagonal": 3.0489967677601686e-05,
+        "near": 1.1789073371096501e-05,
+        "cross": 3.584661832079731e-05,
+        "ports": 5.222569110174824e-06
+      },
+      "cnn_q_ape": 0.05092101851545414,
+      "refined_q_ape": 4.2576443717234295e-06
+    },
+    {
+      "path": "val/va_000027.s2p",
+      "cnn_rmse": 0.22272048774707412,
+      "refined_rmse": 3.9062960706236053e-05,
+      "cnn_seconds": 0.001419625012204051,
+      "refinement_seconds": 0.6171960000065155,
+      "forward_calls": 746,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.27964686633398134,
+        "near": 0.025234130295840176,
+        "cross": 0.0051726410165429115,
+        "ports": 0.004581809043884277
+      },
+      "refined_m_errors": {
+        "diagonal": 3.750071599800444e-05,
+        "near": 1.6578004774124956e-05,
+        "cross": 7.581682615390422e-06,
+        "ports": 2.6956294691959926e-06
+      },
+      "cnn_q_ape": 0.13717930268116996,
+      "refined_q_ape": 8.389812330852445e-06
+    },
+    {
+      "path": "val/va_000028.s2p",
+      "cnn_rmse": 0.21994006169867014,
+      "refined_rmse": 4.6636397877398575e-05,
+      "cnn_seconds": 0.0014675419661216438,
+      "refinement_seconds": 1.169585499970708,
+      "forward_calls": 1398,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.3308638383120221,
+        "near": 0.03809339078989896,
+        "cross": 0.006556415464729071,
+        "ports": 0.0006758570671081543
+      },
+      "refined_m_errors": {
+        "diagonal": 0.00010169386687388596,
+        "near": 0.0001057696935442806,
+        "cross": 2.2907714617417287e-05,
+        "ports": 1.8730592118432199e-06
+      },
+      "cnn_q_ape": 0.14559111272741893,
+      "refined_q_ape": 1.728810108207411e-05
+    },
+    {
+      "path": "val/va_000029.s2p",
+      "cnn_rmse": 0.18917341182087946,
+      "refined_rmse": 0.02869066766534614,
+      "cnn_seconds": 0.0012949579977430403,
+      "refinement_seconds": 2.649302167003043,
+      "forward_calls": 3102,
+      "optimizer_success": false,
+      "optimizer_status": 0,
+      "optimizer_message": "The maximum number of function evaluations is exceeded.",
+      "cnn_m_errors": {
+        "diagonal": 0.2781474670628086,
+        "near": 0.03327945687554099,
+        "cross": 0.007361445343121886,
+        "ports": 0.010391414165496826
+      },
+      "refined_m_errors": {
+        "diagonal": 0.04130631671611607,
+        "near": 0.030509935290399234,
+        "cross": 0.007810734511323667,
+        "ports": 0.000848200663254639
+      },
+      "cnn_q_ape": 0.06212848509356496,
+      "refined_q_ape": 0.09400653831266542
+    },
+    {
+      "path": "val/va_000030.s2p",
+      "cnn_rmse": 0.24282834236289663,
+      "refined_rmse": 5.066552798594984e-05,
+      "cnn_seconds": 0.0017271660035476089,
+      "refinement_seconds": 0.25180491601349786,
+      "forward_calls": 312,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.14820013738547763,
+        "near": 0.03360462188720703,
+        "cross": 0.006670670583844185,
+        "ports": 0.017440378665924072
+      },
+      "refined_m_errors": {
+        "diagonal": 1.945400517709463e-05,
+        "near": 3.4109488014077982e-06,
+        "cross": 8.879139804323331e-06,
+        "ports": 2.304834818112056e-06
+      },
+      "cnn_q_ape": 0.14524507939275055,
+      "refined_q_ape": 4.607253895463554e-06
+    },
+    {
+      "path": "val/va_000031.s2p",
+      "cnn_rmse": 0.18161186551329409,
+      "refined_rmse": 4.45368414234266e-05,
+      "cnn_seconds": 0.0013559579965658486,
+      "refinement_seconds": 0.8356620410340838,
+      "forward_calls": 994,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.1418708980975983,
+        "near": 0.020618614825335415,
+        "cross": 0.0019903420470654964,
+        "ports": 0.005509614944458008
+      },
+      "refined_m_errors": {
+        "diagonal": 2.3081267006795463e-05,
+        "near": 1.0854748772528364e-05,
+        "cross": 1.0943358944722273e-05,
+        "ports": 3.057971083908484e-06
+      },
+      "cnn_q_ape": 0.07727658347112128,
+      "refined_q_ape": 7.649944025497533e-07
+    },
+    {
+      "path": "val/va_000032.s2p",
+      "cnn_rmse": 0.16879166400809179,
+      "refined_rmse": 3.48687943017678e-05,
+      "cnn_seconds": 0.0012622910435311496,
+      "refinement_seconds": 0.7349229580140673,
+      "forward_calls": 902,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2670151779117684,
+        "near": 0.04248998381874778,
+        "cross": 0.005180292064324021,
+        "ports": 0.012524008750915527
+      },
+      "refined_m_errors": {
+        "diagonal": 2.7898723186062697e-05,
+        "near": 7.876786436973719e-06,
+        "cross": 1.236061135308263e-05,
+        "ports": 1.9835611497764916e-06
+      },
+      "cnn_q_ape": 0.03213144655069465,
+      "refined_q_ape": 7.765710758574771e-07
+    },
+    {
+      "path": "val/va_000033.s2p",
+      "cnn_rmse": 0.21219801048893291,
+      "refined_rmse": 0.025700530973540303,
+      "cnn_seconds": 0.0014641659799963236,
+      "refinement_seconds": 0.9001279170042835,
+      "forward_calls": 1087,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.29728861859378714,
+        "near": 0.04084439440207048,
+        "cross": 0.004427033709362149,
+        "ports": 0.012061536312103271
+      },
+      "refined_m_errors": {
+        "diagonal": 0.11492023739554519,
+        "near": 0.05986968474336147,
+        "cross": 0.007729682068302791,
+        "ports": 0.00026067258757833667
+      },
+      "cnn_q_ape": 0.06317229334862862,
+      "refined_q_ape": 0.004674812802286349
+    },
+    {
+      "path": "val/va_000034.s2p",
+      "cnn_rmse": 0.1595615699859426,
+      "refined_rmse": 0.027373922978273978,
+      "cnn_seconds": 0.0012268749997019768,
+      "refinement_seconds": 1.7708633749862202,
+      "forward_calls": 2086,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2249423616255323,
+        "near": 0.03711596131324768,
+        "cross": 0.004197661415673792,
+        "ports": 0.006606757640838623
+      },
+      "refined_m_errors": {
+        "diagonal": 0.32783272759927373,
+        "near": 0.03355204767712273,
+        "cross": 0.007619697841583352,
+        "ports": 0.0018125026824991064
+      },
+      "cnn_q_ape": 0.009437065274575811,
+      "refined_q_ape": 0.04022174659555026
+    },
+    {
+      "path": "val/va_000035.s2p",
+      "cnn_rmse": 0.2698778053080581,
+      "refined_rmse": 4.6264239165839744e-05,
+      "cnn_seconds": 0.0020566669991239905,
+      "refinement_seconds": 1.8551405830075964,
+      "forward_calls": 2265,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.32869839676034945,
+        "near": 0.04631307992068204,
+        "cross": 0.002875363687053323,
+        "ports": 0.01109987497329712
+      },
+      "refined_m_errors": {
+        "diagonal": 0.00013481629531362656,
+        "near": 8.675438286530713e-05,
+        "cross": 3.320808853250236e-06,
+        "ports": 3.988566276591499e-06
+      },
+      "cnn_q_ape": 0.06711098351016077,
+      "refined_q_ape": 1.2674373834627726e-05
+    },
+    {
+      "path": "val/va_000036.s2p",
+      "cnn_rmse": 0.2020266451793079,
+      "refined_rmse": 0.010426367597066725,
+      "cnn_seconds": 0.0012074160040356219,
+      "refinement_seconds": 2.629853666003328,
+      "forward_calls": 3102,
+      "optimizer_success": false,
+      "optimizer_status": 0,
+      "optimizer_message": "The maximum number of function evaluations is exceeded.",
+      "cnn_m_errors": {
+        "diagonal": 0.30121320408458513,
+        "near": 0.03821848739277233,
+        "cross": 0.005992206919472665,
+        "ports": 0.002438366413116455
+      },
+      "refined_m_errors": {
+        "diagonal": 0.5174924440596174,
+        "near": 0.05753128356007395,
+        "cross": 0.003038340284047011,
+        "ports": 0.0007136955688531454
+      },
+      "cnn_q_ape": 0.025778373512989363,
+      "refined_q_ape": 0.005450553505758743
+    },
+    {
+      "path": "val/va_000037.s2p",
+      "cnn_rmse": 0.15004458117373362,
+      "refined_rmse": 3.688248332776992e-05,
+      "cnn_seconds": 0.00157270795898512,
+      "refinement_seconds": 1.0071089999983087,
+      "forward_calls": 1211,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2158774466564258,
+        "near": 0.04313056848265908,
+        "cross": 0.003936705878004432,
+        "ports": 0.01392507553100586
+      },
+      "refined_m_errors": {
+        "diagonal": 8.041124900638856e-05,
+        "near": 5.285018561966433e-05,
+        "cross": 1.1230373013928433e-05,
+        "ports": 1.2947230534354759e-06
+      },
+      "cnn_q_ape": 0.12153761372982018,
+      "refined_q_ape": 1.2907349554536792e-08
+    },
+    {
+      "path": "val/va_000038.s2p",
+      "cnn_rmse": 0.23217660345328106,
+      "refined_rmse": 3.7892648432469004e-05,
+      "cnn_seconds": 0.0017975419759750366,
+      "refinement_seconds": 0.589550708013121,
+      "forward_calls": 715,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.22375410861180475,
+        "near": 0.03304285081950101,
+        "cross": 0.004379340447485447,
+        "ports": 0.012242734432220459
+      },
+      "refined_m_errors": {
+        "diagonal": 4.42583857690858e-05,
+        "near": 1.5500045282390573e-05,
+        "cross": 1.6615637633951054e-05,
+        "ports": 4.723836523057301e-06
+      },
+      "cnn_q_ape": 0.1963919037414439,
+      "refined_q_ape": 1.2834115402137003e-06
+    },
+    {
+      "path": "val/va_000039.s2p",
+      "cnn_rmse": 0.2266681341865908,
+      "refined_rmse": 4.478233196996436e-05,
+      "cnn_seconds": 0.0011482920381240547,
+      "refinement_seconds": 1.0692670830176212,
+      "forward_calls": 1304,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2673067164917787,
+        "near": 0.025246568701483986,
+        "cross": 0.006505698664113879,
+        "ports": 0.010642766952514648
+      },
+      "refined_m_errors": {
+        "diagonal": 2.025015915988378e-05,
+        "near": 1.2569395530202179e-05,
+        "cross": 8.086905950782956e-06,
+        "ports": 1.6419598806161062e-06
+      },
+      "cnn_q_ape": 0.09387894495419263,
+      "refined_q_ape": 1.5093267840342717e-06
+    },
+    {
+      "path": "val/va_000040.s2p",
+      "cnn_rmse": 0.23575446385174584,
+      "refined_rmse": 0.022389340298319783,
+      "cnn_seconds": 0.001337417052127421,
+      "refinement_seconds": 2.4715458329883404,
+      "forward_calls": 3009,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.3185777769734462,
+        "near": 0.04651475494558161,
+        "cross": 0.005686535849235952,
+        "ports": 0.0020903944969177246
+      },
+      "refined_m_errors": {
+        "diagonal": 0.05451558697303677,
+        "near": 0.02269639460081613,
+        "cross": 0.005789648410598612,
+        "ports": 0.0004968104508268345
+      },
+      "cnn_q_ape": 0.048218472071282936,
+      "refined_q_ape": 0.034473434140269175
+    },
+    {
+      "path": "val/va_000041.s2p",
+      "cnn_rmse": 0.19333208306579092,
+      "refined_rmse": 4.521616060077644e-05,
+      "cnn_seconds": 0.001172457996290177,
+      "refinement_seconds": 0.48921566596254706,
+      "forward_calls": 591,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.19513806966521466,
+        "near": 0.035937301137230614,
+        "cross": 0.00571395069709979,
+        "ports": 0.005012571811676025
+      },
+      "refined_m_errors": {
+        "diagonal": 2.7830017883728162e-05,
+        "near": 1.097434170069497e-05,
+        "cross": 5.499665179233969e-06,
+        "ports": 1.7077348041238949e-06
+      },
+      "cnn_q_ape": 0.03154541965726566,
+      "refined_q_ape": 1.7551111227889243e-05
+    },
+    {
+      "path": "val/va_000042.s2p",
+      "cnn_rmse": 0.15517844210669124,
+      "refined_rmse": 0.05366035507442951,
+      "cnn_seconds": 0.0011871249880641699,
+      "refinement_seconds": 2.588606624980457,
+      "forward_calls": 3102,
+      "optimizer_success": false,
+      "optimizer_status": 0,
+      "optimizer_message": "The maximum number of function evaluations is exceeded.",
+      "cnn_m_errors": {
+        "diagonal": 0.3643904143245891,
+        "near": 0.038852959871292114,
+        "cross": 0.0024133555125445127,
+        "ports": 0.009938180446624756
+      },
+      "refined_m_errors": {
+        "diagonal": 0.6584115534714147,
+        "near": 0.05351686038218635,
+        "cross": 0.01012570001037869,
+        "ports": 0.004302378229362636
+      },
+      "cnn_q_ape": 0.11756024059103788,
+      "refined_q_ape": 0.06856968405250703
+    },
+    {
+      "path": "val/va_000043.s2p",
+      "cnn_rmse": 0.2298505296628905,
+      "refined_rmse": 0.02691234422224432,
+      "cnn_seconds": 0.0012494580005295575,
+      "refinement_seconds": 1.857388665957842,
+      "forward_calls": 2234,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.3583117094822228,
+        "near": 0.03661599484356967,
+        "cross": 0.0052489894442260265,
+        "ports": 0.009047150611877441
+      },
+      "refined_m_errors": {
+        "diagonal": 0.2238996864808127,
+        "near": 0.05447953799106861,
+        "cross": 0.012939688206183091,
+        "ports": 0.0013178611695038311
+      },
+      "cnn_q_ape": 0.05089649166113757,
+      "refined_q_ape": 0.04766174622447365
+    },
+    {
+      "path": "val/va_000044.s2p",
+      "cnn_rmse": 0.16050526658774342,
+      "refined_rmse": 0.04209582942555938,
+      "cnn_seconds": 0.0015012919902801514,
+      "refinement_seconds": 1.0749140410334803,
+      "forward_calls": 1304,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.30476391478441656,
+        "near": 0.028512255711988968,
+        "cross": 0.006323936162516475,
+        "ports": 0.015447139739990234
+      },
+      "refined_m_errors": {
+        "diagonal": 0.22865826757573135,
+        "near": 0.059922298927435495,
+        "cross": 0.01596807552559766,
+        "ports": 0.0032269954896049224
+      },
+      "cnn_q_ape": 0.09112024145004685,
+      "refined_q_ape": 0.06937421452132408
+    },
+    {
+      "path": "val/va_000045.s2p",
+      "cnn_rmse": 0.14634151702085452,
+      "refined_rmse": 3.932352449567602e-05,
+      "cnn_seconds": 0.001777874946128577,
+      "refinement_seconds": 0.6242716249544173,
+      "forward_calls": 747,
+      "optimizer_success": true,
+      "optimizer_status": 1,
+      "optimizer_message": "`gtol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2339533370298644,
+        "near": 0.03506801345131614,
+        "cross": 0.0042058543767780066,
+        "ports": 0.009770691394805908
+      },
+      "refined_m_errors": {
+        "diagonal": 8.967056179864524e-05,
+        "near": 0.0001061871684780497,
+        "cross": 1.4002641535594117e-05,
+        "ports": 3.021505144751302e-06
+      },
+      "cnn_q_ape": 0.07885190455118593,
+      "refined_q_ape": 6.971357432593213e-06
+    },
+    {
+      "path": "val/va_000046.s2p",
+      "cnn_rmse": 0.1786428250043243,
+      "refined_rmse": 0.05772105935254392,
+      "cnn_seconds": 0.0014755000011064112,
+      "refinement_seconds": 0.8409501250134781,
+      "forward_calls": 1025,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.33444900465353083,
+        "near": 0.041588390415365044,
+        "cross": 0.006009926553815603,
+        "ports": 0.008845627307891846
+      },
+      "refined_m_errors": {
+        "diagonal": 0.31231316230694184,
+        "near": 0.07419902798984104,
+        "cross": 0.011634651049958672,
+        "ports": 0.003233922158058289
+      },
+      "cnn_q_ape": 0.06951260130399002,
+      "refined_q_ape": 0.14247067775517053
+    },
+    {
+      "path": "val/va_000047.s2p",
+      "cnn_rmse": 0.1603163592683562,
+      "refined_rmse": 0.043810376523430304,
+      "cnn_seconds": 0.001437333005014807,
+      "refinement_seconds": 2.392309207993094,
+      "forward_calls": 2832,
+      "optimizer_success": false,
+      "optimizer_status": 0,
+      "optimizer_message": "The maximum number of function evaluations is exceeded.",
+      "cnn_m_errors": {
+        "diagonal": 0.27050360028321546,
+        "near": 0.03825299577279524,
+        "cross": 0.0035410060081630945,
+        "ports": 0.013667821884155273
+      },
+      "refined_m_errors": {
+        "diagonal": 0.16884187635424155,
+        "near": 0.06409012131022912,
+        "cross": 0.009941072548834234,
+        "ports": 0.0011429746680970965
+      },
+      "cnn_q_ape": 0.05918067248124022,
+      "refined_q_ape": 0.08687144666498084
+    },
+    {
+      "path": "val/va_000048.s2p",
+      "cnn_rmse": 0.19006444496022104,
+      "refined_rmse": 0.041357553436332586,
+      "cnn_seconds": 0.0014530000044032931,
+      "refinement_seconds": 0.7891177919809707,
+      "forward_calls": 901,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.2745464537292719,
+        "near": 0.04034974900158969,
+        "cross": 0.005644896300509572,
+        "ports": 0.004686415195465088
+      },
+      "refined_m_errors": {
+        "diagonal": 0.3234256699545597,
+        "near": 0.07736699548274704,
+        "cross": 0.005979237213614392,
+        "ports": 0.001933459818115768
+      },
+      "cnn_q_ape": 0.12377018795654678,
+      "refined_q_ape": 0.06693362475638906
+    },
+    {
+      "path": "val/va_000049.s2p",
+      "cnn_rmse": 0.15591455874446397,
+      "refined_rmse": 0.033016137759606566,
+      "cnn_seconds": 0.0016966250259429216,
+      "refinement_seconds": 1.6927805000450462,
+      "forward_calls": 1986,
+      "optimizer_success": true,
+      "optimizer_status": 2,
+      "optimizer_message": "`ftol` termination condition is satisfied.",
+      "cnn_m_errors": {
+        "diagonal": 0.24715232204956314,
+        "near": 0.03570225563916293,
+        "cross": 0.005635766428895295,
+        "ports": 0.00614696741104126
+      },
+      "refined_m_errors": {
+        "diagonal": 0.27825818028214877,
+        "near": 0.06677619628534416,
+        "cross": 0.011572530354307137,
+        "ports": 0.0012300715641986315
+      },
+      "cnn_q_ape": 0.10554260324426483,
+      "refined_q_ape": 0.06274082041518413
+    }
+  ],
+  "note": "Экспериментальные границы по train; success=false означает отсутствие сходимости."
+}

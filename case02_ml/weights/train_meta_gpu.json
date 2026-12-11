@@ -1,0 +1,8 @@
+{
+ "seed0_train_seconds": 2600.892875432968,
+ "seed1_train_seconds": 2321.7290558815002,
+ "seed2_train_seconds": 2275.214691877365,
+ "device": "cuda:0",
+ "batch": 512,
+ "lr": 0.001
+}

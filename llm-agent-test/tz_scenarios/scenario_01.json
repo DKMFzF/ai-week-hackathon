@@ -1,0 +1,110 @@
+{
+  "scenario_id": 1,
+  "priority": 1,
+  "title": "Синтетика, все проверки пройдены",
+  "expected_chain": "accept_result -> отчёт",
+  "input": {
+    "catalog": {
+      "base_module": {
+        "name": "extract_mq",
+        "algorithms": [
+          "nn",
+          "nn_refine",
+          "nn_math"
+        ],
+        "params": {
+          "refine_iters": {
+            "type": "int",
+            "min": 0,
+            "max": 50
+          }
+        },
+        "immutable_params": [
+          "sens_step"
+        ]
+      },
+      "addons": [
+        {
+          "name": "tune_config",
+          "uses_llm": true
+        },
+        {
+          "name": "train_request",
+          "uses_llm": true,
+          "has_train_script": true,
+          "allowed_modes": [
+            "finetune"
+          ]
+        },
+        {
+          "name": "report",
+          "uses_llm": true,
+          "agent_selectable": false
+        }
+      ]
+    },
+    "version": {
+      "id": 1,
+      "object": "Ku-12 канал 1",
+      "topology": "12/11/4",
+      "source": "synthetic",
+      "assembly_state": "standalone"
+    },
+    "history": [
+      {
+        "run_id": 10,
+        "module": "extract_mq",
+        "algorithm": "nn",
+        "model": "v1.3",
+        "config": {
+          "refine_iters": 0,
+          "sens_step": 0.01
+        },
+        "trust": "green",
+        "checks": {
+          "conditions": {
+            "passed": true
+          },
+          "ranges": {
+            "passed": true
+          },
+          "reconstruction": {
+            "value": 0.004,
+            "threshold": 0.01,
+            "passed": true
+          },
+          "stability": {
+            "weak_params": [],
+            "passed": true
+          }
+        }
+      }
+    ],
+    "decisions": [],
+    "prev_versions": [],
+    "limits": {
+      "steps_left": 3,
+      "allowed": [
+        "accept_result"
+      ],
+      "tried": [
+        "nn|refine_iters=0"
+      ],
+      "closed": []
+    }
+  },
+  "expected_output": {
+    "action": "accept_result",
+    "params": {
+      "caveats": []
+    },
+    "explanation": "Последний запуск run:10 имеет статус green: все 4 проверки пройдены, ошибка восстановления 0.004 ниже порога 0.010.",
+    "based_on": [
+      "run:10",
+      "check:conditions",
+      "check:ranges",
+      "check:reconstruction",
+      "check:stability"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "report_engineer": {
+    "passed": true,
+    "latency_s": 13.97,
+    "output": {
+      "title": "Отчёт по версии 102: Ku-12 канал 2",
+      "what_computed": "Объект Ku-12 канал 2, версия 102, топология 12/11/4, источник cst, состояние сборки in_assembly. Выполнен запуск run_id 202: модуль extract_mq, алгоритм nn, модель v1.3, refine_iters=0, sens_step=0.01.",
+      "trust_summary": "Статус доверия: yellow. Проверки: conditions — passed=true; ranges — passed=true; reconstruction — value=0.007 при threshold=0.01, passed=true; stability — passed=false, weak_params=[M2_11, M3_10]. Fallback=false.",
+      "unreliable_and_caveats": "Проверка stability не пройдена из-за слабых параметров M2_11 и M3_10; они же перечислены в caveats. Учитывать состояние сборки in_assembly.",
+      "decision_and_next_step": "Инженер принял результат: action=accept_result, outcome=accepted, fallback=false. Далее: использовать результат с оговорками по M2_11 и M3_10; перед финальным применением перепроверить/уточнить эти параметры."
+    }
+  },
+  "report_customer": {
+    "passed": true,
+    "latency_s": 16.34,
+    "output": {
+      "title": "Отчёт по Ku-12 канал 2, версия 102",
+      "what_computed": "Объект: Ku-12 канал 2; версия: 102; топология: 12/11/4; источник: cst; состояние сборки: in_assembly. Выполнен 1 запуск (run_id 202): модуль extract_mq, алгоритм nn, модель v1.3, refine_iters=0, sens_step=0.01.",
+      "trust_summary": "Статус доверия: жёлтый. Проверки: условия — пройдено; диапазоны — пройдено; восстановление — значение 0.007 при пороге 0.01, пройдено; стабильность — не пройдена.",
+      "unreliable_and_caveats": "Проверка стабильности не пройдена. Слабые параметры: M2_11, M3_10. Они же указаны как оговорки к результату.",
+      "decision_and_next_step": "Решение: результат принят (accepted) с оговорками по M2_11 и M3_10. Дальше: использовать результат с учётом этих оговорок и контролировать указанные параметры."
+    }
+  },
+  "train_recipe": {
+    "passed": true,
+    "latency_s": 11.37,
+    "output": {
+      "mode": "finetune",
+      "base_model": "v1.3",
+      "topology": "12/11/4",
+      "data_sources": [
+        105,
+        104,
+        103
+      ],
+      "ranges": "Расширить диапазоны по параметрам M5_8 и M12_12 (они вне текущих границ, out_of_range в run 220); остальные диапазоны оставить без изменений",
+      "reason": "Базовая модель v1.3 (run 220, algorithm nn, config refine_iters=0, sens_step=0.01) прошла проверки conditions (passed=true), reconstruction (0.008 < threshold 0.01, passed=true) и stability (weak_params=[], passed=true), но провалила ranges: out_of_range=[M5_8, M12_12]. Тот же отказ ranges повторяется у prev_versions 104 и 103, то есть дефицит покрытия диапазонов систематический, а не связан с качеством модели — поэтому нужен finetune на данных версий 105, 104, 103 с расширением диапазонов M5_8 и M12_12, а не retrain под новую топологию. Конфигурация nn|refine_iters=0 уже испробована (limits.tried), при steps_left=3 имеет смысл дообучение с refine_iters>0 в допустимом диапазоне 0..50 при неизменном sens_step (immutable_params).",
+      "target_status": "draft"
+    }
+  }
+}

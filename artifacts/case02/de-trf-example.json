@@ -1,0 +1,40 @@
+{
+  "de": {
+    "Q": 6945.976079092769,
+    "complex_rmse": 0.3563099312997039,
+    "success": false,
+    "message": "Maximum number of iterations has been exceeded.",
+    "forward_calls": 180,
+    "seconds": 0.15025466599036008,
+    "seed": 42,
+    "maxiter": 2,
+    "popsize": 2,
+    "m_errors": {
+      "diagonal": 0.4682768318034359,
+      "near": 0.07578070115832265,
+      "cross": 0.007955731937662896,
+      "ports": 0.0790453733468538
+    },
+    "q_ape": 0.26209083648311243
+  },
+  "trf": {
+    "Q": 5332.395352803296,
+    "initial_complex_rmse": 0.3563099312997039,
+    "complex_rmse": 0.06284479802569781,
+    "success": true,
+    "status": 2,
+    "message": "`ftol` termination condition is satisfied.",
+    "nfev": 45,
+    "forward_calls": 1397,
+    "seconds": 1.1602380420081317,
+    "m_errors": {
+      "diagonal": 0.2434732273152275,
+      "near": 0.053315300374976005,
+      "cross": 0.009844279914977955,
+      "ports": 0.002535182239971401
+    },
+    "q_ape": 0.0310984036447775
+  },
+  "total_seconds": 1.3104927079984918,
+  "total_forward_calls": 1577
+}

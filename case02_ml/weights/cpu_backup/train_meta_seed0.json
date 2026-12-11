@@ -1,0 +1,6 @@
+{
+ "seed0_train_seconds": 8807.406334400177,
+ "device": "cpu:0",
+ "batch": 512,
+ "lr": 0.001
+}

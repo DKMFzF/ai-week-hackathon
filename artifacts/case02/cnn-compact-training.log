@@ -1,0 +1,16 @@
+device=mps train=20000 val=1000
+epoch=1 train_loss=0.360438 val_loss=0.320668
+epoch=2 train_loss=0.310251 val_loss=0.307122
+epoch=3 train_loss=0.294064 val_loss=0.289055
+epoch=4 train_loss=0.279761 val_loss=0.280713
+epoch=5 train_loss=0.269676 val_loss=0.269547
+epoch=6 train_loss=0.262322 val_loss=0.267046
+epoch=7 train_loss=0.258914 val_loss=0.262810
+epoch=8 train_loss=0.255005 val_loss=0.259305
+epoch=9 train_loss=0.251517 val_loss=0.253980
+epoch=10 train_loss=0.247531 val_loss=0.252164
+epoch=11 train_loss=0.243532 val_loss=0.253119
+epoch=12 train_loss=0.240091 val_loss=0.251426
+epoch=13 train_loss=0.235330 val_loss=0.245105
+epoch=14 train_loss=0.229302 val_loss=0.239143
+epoch=15 train_loss=0.223451 val_loss=0.233667

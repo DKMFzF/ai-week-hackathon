@@ -1,0 +1,25 @@
+{
+  "checkpoint": "artifacts/case02/cnn.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "max_nfev": 10,
+  "split": "em",
+  "manifest": "artifacts/case02/em-splits/dev.json",
+  "attempted": 1,
+  "completed": 1,
+  "failures": [],
+  "samples": [
+    {
+      "path": "asmbl_Ku_BP_12order_sim_pts_lhs_N0_1000/sparams_000002_WIN-5TDSQ03HJNO_5f29be.s2p",
+      "cnn_rmse": 0.2513407865729023,
+      "refined_rmse": 0.07580729661056611,
+      "cnn_seconds": 0.008252875006292015,
+      "refinement_seconds": 1.9479868749913294,
+      "forward_calls": 312,
+      "optimizer_success": false,
+      "optimizer_status": 0,
+      "optimizer_message": "The maximum number of function evaluations is exceeded."
+    }
+  ],
+  "note": "Экспериментальные границы по train; success=false означает отсутствие сходимости."
+}

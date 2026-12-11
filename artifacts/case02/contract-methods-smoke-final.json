@@ -1,0 +1,47 @@
+{
+  "split": "val",
+  "selection": "первые записи манифеста",
+  "checkpoint": "artifacts/case02/cnn-20k.pt",
+  "ranges": "artifacts/case02/parameter-ranges.json",
+  "margin": 0.1,
+  "summary": {
+    "cnn": {
+      "attempted": 1,
+      "succeeded": 1,
+      "mean_response_rmse": 0.2885022202760801,
+      "mean_seconds_all": 0.06530000001657754,
+      "mean_q_ape_percent": 16.29297740792657,
+      "mean_m_group_mae": {
+        "diagonal": 0.2917720902090271,
+        "near": 0.02844092520800504,
+        "cross": 0.0038019553758203983,
+        "ports": 0.003474712371826172
+      }
+    }
+  },
+  "samples": {
+    "cnn": [
+      {
+        "path": "val/va_000000.s2p",
+        "status": "ok",
+        "seconds": 0.06530000001657754,
+        "error": null,
+        "response_rmse": 0.2885022202760801,
+        "confidence": "unknown",
+        "diagnostics": {
+          "duration_seconds": 0.03477395902154967,
+          "method": {},
+          "options": {}
+        },
+        "m_group_mae": {
+          "diagonal": 0.2917720902090271,
+          "near": 0.02844092520800504,
+          "cross": 0.0038019553758203983,
+          "ports": 0.003474712371826172
+        },
+        "q_ape_percent": 16.29297740792657
+      }
+    ]
+  },
+  "note": "Эмпирические границы с запасом не являются физическими. Бюджеты методов различаются; время включает загрузку модели и сериализацию ответа."
+}

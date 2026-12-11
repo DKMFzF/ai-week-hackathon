@@ -1,0 +1,14 @@
+{
+ "method": "Qc",
+ "split": "em_dev",
+ "n_ok": 1000,
+ "n_total": 1000,
+ "R2": 0.99988142945277,
+ "mae_mag": 0.001247204236073293,
+ "R2_ci_low": 0.9998766330679397,
+ "R2_ci_high": 0.999886030977182,
+ "time_per_example_s": 2.071724542617798,
+ "batch_size": 100,
+ "lm_iterations": 200,
+ "hardware": "Kaggle CPU 4 vCPU, JAX float64"
+}

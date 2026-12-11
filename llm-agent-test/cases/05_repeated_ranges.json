@@ -1,0 +1,35 @@
+{
+  "catalog": {
+    "base_module": {
+      "name": "extract_mq",
+      "algorithms": ["nn", "nn_refine", "nn_math"],
+      "params": {"refine_iters": {"type": "int", "min": 0, "max": 50}},
+      "immutable_params": ["sens_step"]
+    },
+    "addons": [
+      {"name": "tune_config", "uses_llm": true},
+      {"name": "train_request", "uses_llm": true, "has_train_script": true, "allowed_modes": ["finetune"]},
+      {"name": "report", "uses_llm": true, "agent_selectable": false}
+    ]
+  },
+  "version": {"id": 105, "object": "Ku-12 канал 6", "topology": "12/11/4", "source": "cst", "assembly_state": "standalone"},
+  "history": [
+    {
+      "run_id": 220, "module": "extract_mq", "algorithm": "nn", "model": "v1.3",
+      "config": {"refine_iters": 0, "sens_step": 0.01},
+      "trust": "yellow",
+      "checks": {
+        "conditions": {"passed": true},
+        "ranges": {"passed": false, "out_of_range": ["M5_8", "M12_12"]},
+        "reconstruction": {"value": 0.008, "threshold": 0.010, "passed": true},
+        "stability": {"weak_params": [], "passed": true}
+      }
+    }
+  ],
+  "decisions": [],
+  "prev_versions": [
+    {"id": 104, "trust": "yellow", "failed": ["ranges"]},
+    {"id": 103, "trust": "yellow", "failed": ["ranges"]}
+  ],
+  "limits": {"steps_left": 3, "allowed": ["tune_config", "train_request", "escalate"], "tried": ["nn|refine_iters=0"], "closed": []}
+}
